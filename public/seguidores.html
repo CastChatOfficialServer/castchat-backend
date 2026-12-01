@@ -96,6 +96,23 @@ body {
   flex-shrink: 0;
 }
 
+.user-info img.position-img {
+  width: 86px;
+  height: 86px;
+  border-radius: 0;
+  background: transparent;
+  object-fit: contain;
+  flex-shrink: 0;
+}
+
+.user-info img.avatar-list {
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  background: #ccc;
+  flex-shrink: 0;
+}
+  
 .follow-btn {
   background: #ffd400;
   border: none;
@@ -437,7 +454,6 @@ async function seguirUsuario(alvoId) {
 /* =========================
    CRIAR LINHA
 ========================== */
-
 async function criarLinhaRanking(
   posicao,
   uid,
@@ -451,13 +467,25 @@ async function criarLinhaRanking(
 
   row.innerHTML = `
     <div class="user-info">
-      <img src="${avatar || 'avatar_default.png'}">
+
+      <img
+        class="position-img"
+        src="posicao${posicao}.png"
+        alt="Posição ${posicao}"
+      >
+
+      <img
+        class="avatar-list"
+        src="${avatar || 'avatar_default.png'}"
+        alt="Avatar"
+      >
 
       <div>
-        <strong>${posicao}º ${nome}</strong>
+        <strong>${nome}</strong>
         <div class="selos"></div>
         <div>❤️ ${curtidas}</div>
       </div>
+
     </div>
 
     <div class="follow-container"></div>
