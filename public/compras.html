@@ -553,6 +553,23 @@ h2.section{
   font-size: 20px;
   cursor: pointer;
 }
+
+.pix-copy-btn {
+  margin-top: 12px;
+  width: 100%;
+  padding: 12px;
+  border: none;
+  border-radius: 10px;
+  background: #6f49ff;
+  color: white;
+  font-size: 15px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.pix-copy-btn:active {
+  transform: scale(0.97);
+}  
 </style>
 
 </head>
@@ -708,6 +725,10 @@ h2.section{
       Após o pagamento, os diamantes serão liberados automaticamente.
     </p>
 
+    <button class="pix-copy-btn" onclick="copiarChavePix()">
+      📋 Copiar chave Pix
+    </button>
+
   </div>
 </div>
 
@@ -772,6 +793,13 @@ const db = firebase.firestore();
 
 let meuPerfilID = null;
 
+function ehContaEspecial(data) {
+  return (
+    String(meuPerfilID) === "10000" &&
+    String(data.discordID || "") === "908775623135219734"
+  );
+}
+  
 async function carregarPerfilCompras(){
 
   const uidLocal =
@@ -798,34 +826,15 @@ function iniciarCarteira(){
 
   db.collection("usuarios")
     .doc(String(meuPerfilID))
-    .onSnapshot(async (doc) => {
+    .onSnapshot((doc) => {
 
       if (!doc.exists) return;
 
       const data = doc.data() || {};
 
-      const infinitoAtivo =
-        String(meuPerfilID) === "10000" &&
-        String(data.discordID) === "908775623135219734" &&
-        data.infinito === true;
-
-      let coins = Number(data.coins || 0);
-      let diamonds = Number(data.diamonds || 0);
-      let orbs = Number(data.discordOrbs || 0);
-
-      if (infinitoAtivo) {
-        coins = 999999;
-        diamonds = 999999;
-        orbs = 999999;
-
-        await db.collection("usuarios")
-          .doc("10000")
-          .set({
-            coins: 999999,
-            diamonds: 999999,
-            discordOrbs: 999999
-          }, { merge:true });
-      }
+      const coins = Number(data.coins || 0);
+      const diamonds = Number(data.diamonds || 0);
+      const orbs = Number(data.discordOrbs || 0);
 
       const coinEl = document.getElementById("coins");
       const diamondEl = document.getElementById("diamonds");
@@ -887,10 +896,7 @@ async function comprarOvo(nome, custo) {
 
   const data = doc.data() || {};
 
-  const infinitoAtivo =
-    String(meuPerfilID) === "10000" &&
-    String(data.discordID) === "908775623135219734" &&
-    data.infinito === true;
+  const infinitoAtivo = ehContaEspecial(data);
 
   const diamonds =
     Number(data.diamonds || 0);
@@ -927,19 +933,15 @@ const COOLDOWN = 60 * 60 * 1000;
 
 async function assistirAnuncio() {
 
-  const now = Date.now();
-
   if (!meuPerfilID) {
     alert("Erro ao identificar o usuário.");
     return;
   }
 
-  const ref =
-    db.collection("usuarios")
-      .doc(String(meuPerfilID));
+  const ref = db.collection("usuarios")
+    .doc(String(meuPerfilID));
 
-  const doc =
-    await ref.get();
+  const doc = await ref.get();
 
   if (!doc.exists) {
     alert("Perfil não encontrado.");
@@ -947,87 +949,75 @@ async function assistirAnuncio() {
   }
 
   const data = doc.data() || {};
+  const infinitoAtivo = ehContaEspecial(data);
 
-  const last =
-    Number(data.freeAdTimestamp || 0);
+  const now = Date.now();
+  const last = Number(data.freeAdTimestamp || 0);
 
-  if (last && now - last < COOLDOWN) {
+  // Usuários comuns continuam respeitando 1 hora.
+  if (!infinitoAtivo && last && now - last < COOLDOWN) {
     alert("⏳ Aguarde o tempo acabar para assistir outro anúncio.");
     return;
   }
 
-  const infinitoAtivo =
-    String(meuPerfilID) === "10000" &&
-    String(data.discordID) === "908775623135219734" &&
-    data.infinito === true;
+  let diamonds = Number(data.diamonds || 0);
+  diamonds += 10;
 
-  let diamonds =
-    Number(data.diamonds || 0);
+  const atualizacao = {
+    diamonds: diamonds
+  };
 
+  // Só registra o horário para usuários comuns.
   if (!infinitoAtivo) {
-    diamonds += 10;
-
-    await ref.set({
-      diamonds: diamonds,
-      freeAdTimestamp: now
-    }, { merge:true });
-  } else {
-    await ref.set({
-      freeAdTimestamp: now
-    }, { merge:true });
+    atualizacao.freeAdTimestamp = now;
   }
+
+  await ref.set(atualizacao, { merge: true });
 
   updateFreeTimerUI();
 
-  alert("✨ Você assistiu o anúncio e ganhou 10 diamantes!");
+  alert("✨ Você ganhou 10 diamantes!");
 
 }
 
 async function updateFreeTimerUI() {
 
-  const adIcon =
-    document.getElementById("adIcon");
-
-  const timer =
-    document.getElementById("freeTimer");
+  const adIcon = document.getElementById("adIcon");
+  const timer = document.getElementById("freeTimer");
 
   if (!meuPerfilID) return;
 
-  const doc =
-    await db.collection("usuarios")
-      .doc(String(meuPerfilID))
-      .get();
+  const doc = await db.collection("usuarios")
+    .doc(String(meuPerfilID))
+    .get();
 
-  const data =
-    doc.exists ? doc.data() || {} : {};
+  const data = doc.exists ? doc.data() || {} : {};
 
-  const last =
-    Number(data.freeAdTimestamp || 0);
+  // Conta especial: botão sempre disponível.
+  if (ehContaEspecial(data)) {
 
-  const now =
-    Date.now();
+    if (adIcon) adIcon.style.display = "inline";
+    if (timer) timer.textContent = "";
+
+    return;
+  }
+
+  const last = Number(data.freeAdTimestamp || 0);
+  const now = Date.now();
 
   if (!last || now - last >= COOLDOWN) {
 
-    if (adIcon)
-      adIcon.style.display = "inline";
-
-    if (timer)
-      timer.textContent = "";
+    if (adIcon) adIcon.style.display = "inline";
+    if (timer) timer.textContent = "";
 
   } else {
 
-    const remaining =
-      Math.ceil(
-        (COOLDOWN - (now - last)) / 1000
-      );
+    const remaining = Math.ceil(
+      (COOLDOWN - (now - last)) / 1000
+    );
 
-    if (adIcon)
-      adIcon.style.display = "none";
-
-    if (timer)
-      timer.textContent =
-        secondsToHMS(remaining);
+    if (adIcon) adIcon.style.display = "none";
+    if (timer) timer.textContent = secondsToHMS(remaining);
 
   }
 
@@ -1253,10 +1243,7 @@ async function comprarMoedas(item, custo) {
 
   const data = doc.data() || {};
 
-  const infinitoAtivo =
-    String(meuPerfilID) === "10000" &&
-    String(data.discordID) === "908775623135219734" &&
-    data.infinito === true;
+  const infinitoAtivo = ehContaEspecial(data);
 
   const coins = Number(data.coins || 0);
 
@@ -1496,7 +1483,7 @@ async function comprarMoedas(item, custo) {
     { id:169, nome:"Cogumelo", desc:"", img:"cogumelo.png", raridade:"Comum"},
     { id:168, nome:"Pipoca", desc:"", img:"pipoca.png", raridade:"Comum"},
     { id:167, nome:"Porco Apaixonado", desc:"", img:"porcoapaixonado.png", raridade:"Legendário"},
-    { id:166, nome:"Guachinim Vermelho", desc:"", img:"guachinimVermelho.png", raridade:"Legendário"},
+    { id:166, nome:"Panda Vermelho", desc:"", img:"guachinimVermelho.png", raridade:"Legendário"},
     { id:165, nome:"Planta Carnivora", desc:"", img:"plantacarnivora.png", raridade:"Raro"},
     { id:164, nome:"Serpente", desc:"", img:"cobra.png", raridade:"Raro"},
     { id:163, nome:"Cavalo Marinho", desc:"", img:"cavalomarinho.png", raridade:"Comum"},
@@ -1693,15 +1680,48 @@ function fecharPopupPets() {
 
 let pixDiamantes = 0;
 
-function abrirPix(diamantes, valor) {
+async function abrirPix(diamantes, valor) {
+
+  if (!meuPerfilID) {
+    alert("Erro ao identificar o usuário.");
+    return;
+  }
+
+  const ref = db.collection("usuarios")
+    .doc(String(meuPerfilID));
+
+  const doc = await ref.get();
+
+  if (!doc.exists) {
+    alert("Perfil não encontrado.");
+    return;
+  }
+
+  const data = doc.data() || {};
+
+  // Conta especial recebe o pacote gratuitamente.
+  if (ehContaEspecial(data)) {
+
+    const saldoAtual = Number(data.diamonds || 0);
+    const novoSaldo = saldoAtual + Number(diamantes);
+
+    await ref.set({
+      diamonds: novoSaldo
+    }, { merge: true });
+
+    alert(
+      `💎 Você recebeu ${diamantes.toLocaleString("pt-BR")} diamantes gratuitamente!`
+    );
+
+    return;
+  }
+
+  // Demais usuários continuam no fluxo de pagamento.
   pixDiamantes = diamantes;
+
   document.getElementById("pixValor").textContent = valor;
   document.getElementById("pixModal").classList.remove("hidden");
-}
 
-function fecharPix() {
-  pixDiamantes = 0;
-  document.getElementById("pixModal").classList.add("hidden");
 }
 
 async function confirmarPagamentoPix() {
@@ -1743,6 +1763,27 @@ async function confirmarPagamentoPix() {
   iniciarCarteira();
 })();
 
+async function copiarChavePix() {
+  const chavePix = "d833f7a4-a4b0-436f-92a9-9230ba1ee8a4";
+
+  try {
+    await navigator.clipboard.writeText(chavePix);
+    alert("✅ Chave Pix copiada com sucesso!");
+  } catch (erro) {
+    const campo = document.createElement("textarea");
+    campo.value = chavePix;
+    campo.style.position = "fixed";
+    campo.style.opacity = "0";
+
+    document.body.appendChild(campo);
+    campo.select();
+    document.execCommand("copy");
+    campo.remove();
+
+    alert("✅ Chave Pix copiada!");
+  }
+}
+  
 </script>
 </body>
 </html>
