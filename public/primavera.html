@@ -633,24 +633,21 @@ btnRank.onclick = () => {
 LIKE SYSTEM 
 ================= */
 
-async function isLiked(id){
 
-  if (currentUser.isAdmin) {
-    return true;
-  }
+async function isLiked(id){
 
   if (!currentUser || !currentUser.id) {
     return false;
   }
 
-  const likeDoc =
-    await db.collection("eventos_primavera_likes")
-      .doc(`${currentUser.id}_${id}`)
-      .get();
+  const likeDoc = await db.collection("eventos_primavera_likes")
+    .doc(`${currentUser.id}_${id}`)
+    .get();
 
   return likeDoc.exists;
-
 }
+
+
 
 async function handleLike(id){
 
@@ -659,55 +656,52 @@ async function handleLike(id){
     return;
   }
 
-  const meuId =
-    String(currentUser.id);
+  const meuId = String(currentUser.id);
+  const itemId = String(id);
 
-  const itemId =
-    String(id);
+  const likeRef = db.collection("eventos_primavera_likes")
+    .doc(`${meuId}_${itemId}`);
 
-  const likeRef =
-    db.collection("eventos_primavera_likes")
-      .doc(`${meuId}_${itemId}`);
+  const rankRef = db.collection("eventos_primavera_rank")
+    .doc(itemId);
 
-  const likeDoc =
-    await likeRef.get();
+  try {
 
-  if (!currentUser.isAdmin && likeDoc.exists) {
-    return;
+    await db.runTransaction(async (transaction) => {
+
+      const likeDoc = await transaction.get(likeRef);
+      const rankDoc = await transaction.get(rankRef);
+
+      if (likeDoc.exists) return;
+
+      if (!rankDoc.exists) return;
+
+      const data = rankDoc.data() || {};
+      const likes = Number(data.likes || 0) + 1;
+
+      transaction.set(rankRef, {
+        likes: likes
+      }, { merge: true });
+
+      transaction.set(likeRef, {
+        userId: meuId,
+        rankId: itemId,
+        criadoEm: Date.now()
+      });
+
+    });
+
+    await renderRank();
+
+  } catch (err) {
+
+    console.error("ERRO AO CURTIR:", err);
+    alert("Não foi possível curtir: " + err.message);
+
   }
 
-  const rankRef =
-    db.collection("eventos_primavera_rank")
-      .doc(itemId);
-
-  await db.runTransaction(async (transaction) => {
-
-    const rankDoc =
-      await transaction.get(rankRef);
-
-    if (!rankDoc.exists) return;
-
-    const data =
-      rankDoc.data() || {};
-
-    const likes =
-      Number(data.likes || 0) + 1;
-
-    transaction.set(rankRef, {
-      likes: likes
-    }, { merge:true });
-
-    transaction.set(likeRef, {
-      userId: meuId,
-      rankId: itemId,
-      criadoEm: Date.now()
-    }, { merge:true });
-
-  });
-
-  await renderRank();
-
 }
+
 
 /* ================= 
 ADMIN EDIT 
