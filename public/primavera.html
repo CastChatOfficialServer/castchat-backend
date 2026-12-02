@@ -586,7 +586,7 @@ STORAGE
 async function getRank(){
 
   const snap =
-    await db.collection("primavera_rank")
+    await db.collection("eventos_primavera_rank")
       .get();
 
   const rank = [];
@@ -644,7 +644,7 @@ async function isLiked(id){
   }
 
   const likeDoc =
-    await db.collection("primavera_likes")
+    await db.collection("eventos_primavera_likes")
       .doc(`${currentUser.id}_${id}`)
       .get();
 
