@@ -701,10 +701,30 @@
 </div><!-- FIM modal -->
 
 
+<script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-app.js"></script>
+<script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-auth.js"></script>
+<script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-firestore.js"></script>
+
 <script src="./pets.js"></script>
 <script src="./render/namorados.js"></script>
 
 <script>
+const firebaseConfig = {
+  apiKey: "AIzaSyBAOQC_mEjF-m5fdEO2no1-XfsQUjZc2mU",
+  authDomain: "amongchat-848f9.firebaseapp.com",
+  projectId: "amongchat-848f9",
+  storageBucket: "amongchat-848f9.firebasestorage.app",
+  messagingSenderId: "317096866187",
+  appId: "1:317096866187:web:fc4be8871cc5a9e7f43f8e",
+  measurementId: "G-ZFE9C5E595"
+};
+
+if (!firebase.apps.length) {
+  firebase.initializeApp(firebaseConfig);
+}
+
+const db = firebase.firestore();
+
 // ==================================================
 // VALENTINE EVENT — INICIALIZAÇÃO
 // ==================================================
@@ -777,15 +797,51 @@ function montarCasais(listaIds) {
 // LISTAS PREMIUM E FREE
 // ==================================================
 
-const todosAnimaisPremium =
-  eventoNamoradosAtual?.ativo === true
-    ? montarCasais(eventoNamoradosAtual.premium || [])
-    : [];
+let todosAnimaisPremium = [];
+let todosAnimaisFree = [];
 
-const todosAnimaisFree =
-  eventoNamoradosAtual?.ativo === true
-    ? montarCasais(eventoNamoradosAtual.free || [])
-    : [];
+// ==================================================
+// ATIVAÇÃO GLOBAL PELO FIRESTORE
+// ==================================================
+
+db.collection("configuracoes")
+  .doc("eventos")
+  .onSnapshot((doc) => {
+
+    const dados = doc.exists ? doc.data() : {};
+    const eventoAtivo = dados.evento_namorados === true;
+
+    if (eventoAtivo && eventoNamoradosAtual) {
+      todosAnimaisPremium = montarCasais(
+        eventoNamoradosAtual.premium || []
+      );
+
+      todosAnimaisFree = montarCasais(
+        eventoNamoradosAtual.free || []
+      );
+    } else {
+      todosAnimaisPremium = [];
+      todosAnimaisFree = [];
+    }
+
+    renderizarEstante("estantePremium", todosAnimaisPremium);
+    renderizarEstante("estanteFree", todosAnimaisFree);
+
+    console.log("Evento dos Namorados:", eventoAtivo ? "ATIVO" : "DESATIVADO");
+    console.log("Casais Premium:", todosAnimaisPremium.length);
+    console.log("Casais Free:", todosAnimaisFree.length);
+
+  }, (erro) => {
+
+    console.error("Erro ao consultar evento dos Namorados:", erro);
+
+    todosAnimaisPremium = [];
+    todosAnimaisFree = [];
+
+    renderizarEstante("estantePremium", []);
+    renderizarEstante("estanteFree", []);
+
+  });
 
 // ==================================================
 // RENDERIZAR ESTANTES
@@ -848,10 +904,6 @@ function renderizarEstante(elementoId, listaCasais) {
     estante.appendChild(card);
   }
 }
-
-// Renderizar as duas estantes
-renderizarEstante("estantePremium", todosAnimaisPremium);
-renderizarEstante("estanteFree", todosAnimaisFree);
 
 // ==================================================
 // ELEMENTOS DA PÁGINA
