@@ -706,7 +706,7 @@
 <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-firestore.js"></script>
 
 <script src="./pets.js"></script>
-<script src="./render/namorados.js"></script>
+<script src="./namorados.js"></script>
 
 <script>
 const firebaseConfig = {
@@ -810,12 +810,6 @@ db.collection("configuracoes")
 
     const dados = doc.exists ? doc.data() : {};
     const eventoAtivo = dados.evento_namorados === true;
-
-console.log("Documento recebido do Firestore:", dados);
-console.log("Evento ativado:", dados.evento_namorados === true);
-console.log("Ano selecionado:", EVENTO_NAMORADOS_ATUAL);
-console.log("Evento carregado:", eventoNamoradosAtual);
-console.log("Quantidade de pets:", listaPetsNamorados.length);
     
     if (eventoAtivo && eventoNamoradosAtual) {
       todosAnimaisPremium = montarCasais(
