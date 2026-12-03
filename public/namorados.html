@@ -32,6 +32,8 @@
   .content {
     padding: 12px;
     background: linear-gradient(180deg,#f8c2e0 0%, #ffd7ee 100%);
+    position: relative;
+    margin-top: -500px;
   }
 
   .row {
@@ -106,161 +108,887 @@
     body{padding:18px;}
     .phone{width:94%;}
   }
+
+
+/* BOTÃO VOLTAR */
+.namorados-back {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  z-index: 100;
+  width: 36px;
+  height: 36px;
+}
+
+.namorados-back img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+/* ABAS */
+.namorados-tabs {
+  display: flex;
+  width: 100%;
+  background: #f47bd1;
+  border: 1px solid #32152d;
+  box-sizing: border-box;
+}
+
+.namorados-tab {
+  flex: 1;
+  min-width: 0;
+  height: 43px;
+  border: none;
+  border-right: 1px solid #32152d;
+  background: #f47bd1;
+  color: #000;
+  font-size: 12px;
+  font-weight: 800;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  position: relative;
+}
+
+.namorados-tab:last-child {
+  border-right: none;
+}
+
+.namorados-tab img {
+  width: 15px;
+  height: 15px;
+}
+
+.namorados-tab.active::after {
+  content: "";
+  position: absolute;
+  bottom: 5px;
+  left: 35%;
+  width: 30%;
+  height: 2px;
+  background: #000;
+  border-radius: 5px;
+}
+
+.namorados-tab:active {
+  opacity: 0.85;
+}
+
+
+.hero-wrapper {
+  position: relative;
+  width: 100%;
+  line-height: 0;
+}
+
+.hero-wrapper .hero {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.namorados-tabs {
+  position: absolute;
+  left: 0;
+  bottom: 280px; /* sobe a faixa */
+  width: 100%;
+  height: 50px;
+  display: flex;
+  z-index: 10;
+
+  transform: scaleY(1.15);
+    transform-origin: top;
+
+  background: #f47bd1;
+  border: 1px solid #32152d;
+  box-sizing: border-box;
+}
+
+.namorados-tab {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  padding: 0;
+  border: none;
+  background: #f47bd1;
+  color: #000;
+  font-size: 12px;
+  font-weight: 800;
+  cursor: pointer;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+}
+
+.namorados-tab + .namorados-tab {
+  border-left: 1px solid #32152d;
+}
+
+.namorados-tab img {
+  width: 15px;
+  height: 15px;
+  object-fit: contain;
+}
+
+.namorados-tab.active {
+  background: #f47bd1;
+  color: #000;
+}
+
+/* ÁREA DA ESTANTE PREMIUM */
+.premium-wrapper {
+  position: relative;
+  width: 100%;
+}
+
+.premium-wrapper .hero-2 {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+/* CONTEÚDO SOBRE A ESTANTE */
+.premium-overlay {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+/* TÍTULO DO RANKING */
+.rank-titulo {
+  color: #4a032f;
+  text-align: center;
+  margin: 0;
+  padding: 12px 0;
+  font-size: 20px;
+  font-weight: 800;
+}
+
+/* POSIÇÕES DOS CASAIS */
+.rank-posicoes {
+  padding: 0 12px;
+}
+
+.rank-area {
+  width: 100%;
+  min-height: 400px;
+  background: #f47bd1;
+  box-sizing: border-box;
+  padding: 20px 12px;
+  text-align: center;
+  margin-top: -570px;
+  position: relative;
+  z-index: 5;
+}
+
+.rank-area h2 {
+  color: #4a032f;
+  margin: 0 0 20px;
+  font-size: 20px;
+  font-weight: 800;
+}
+
+/* ESTANTES DOS CASAIS */
+.estantes-container {
+  position: relative;
+  isolation: isolate;
+  background: transparent;
+}
+
+.estantes-container::before {
+  content: "";
+  position: absolute;
+  top: -250px;
+  left: 0;
+  width: 100%;
+  height: calc(100% + 150px);
+  background: linear-gradient(180deg, #f8c2e0 0%, #ffd7ee 100%);
+  z-index: -1;
+}
+
+.estante-bloco {
+  margin-bottom: 20px;
+  padding: 10px 7px 14px;
+  background: linear-gradient(180deg, #e99ac8, #f8c2e0);
+  border: 2px solid #9c356f;
+  border-radius: 12px;
+  box-shadow: 0 4px 0 rgba(74, 3, 47, 0.2);
+
+  position: relative;
+  top: -541px;
+}
+
+.estante-titulo {
+  color: #4a032f;
+  font-size: 18px;
+  font-weight: 900;
+  text-align: center;
+  margin: 0 0 12px;
+}
+
+.estante-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px 8px;
+}
+
+.estante-item {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.estante-casal {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  width: 100%;
+}
+
+.estante-slot {
+  width: 48px;
+  height: 55px;
+  flex-shrink: 0;
+  background-image: url("ic_bg_produce_img.png");
+  background-size: 100% 100%;
+  background-position: center;
+  background-repeat: no-repeat;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  padding: 5px;
+}
+
+.estante-slot img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.estante-coracao {
+  font-size: 15px;
+  flex-shrink: 0;
+}
+
+.estante-numero {
+  color: #642044;
+  font-size: 11px;
+  font-weight: 800;
+  text-align: center;
+  margin-top: 4px;
+}
+
+/* CARD DE PAGAMENTO E RESULTADO */
+.modal-card {
+  position: relative;
+  width: calc(100% - 36px);
+  max-width: 320px;
+  box-sizing: border-box;
+  background: #3b0033;
+  color: #fff;
+  border-radius: 16px;
+  padding: 22px 18px;
+  text-align: center;
+  box-shadow: 0 8px 30px rgba(0,0,0,0.6);
+}
+
+.modal-close {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  margin: 0 !important;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+}
+
+.modal-close img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.payment-title {
+  color: #ffd7ee;
+  font-size: 18px;
+  font-weight: 800;
+  margin: 12px 0;
+}
+
+.pix-image {
+  display: block;
+  width: 210px;
+  max-width: 100%;
+  height: auto;
+  margin: 12px auto;
+  padding: 8px;
+  box-sizing: border-box;
+  background: #fff;
+  border-radius: 10px;
+}
+
+.pix-price {
+  color: #ffd7ee;
+  font-size: 26px;
+  font-weight: 900;
+  margin: 10px 0;
+}
+
+.pix-key {
+  padding: 10px;
+  background: #ffffff18;
+  border-radius: 8px;
+  font-size: 11px;
+  overflow-wrap: anywhere;
+  margin: 10px 0;
+}
+
+.modal-action {
+  width: 100%;
+  padding: 11px;
+  margin-top: 10px;
+  border: none;
+  border-radius: 10px;
+  background: #ff6fb1;
+  color: #fff;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.modal-secondary {
+  background: #ffd7ee;
+  color: #3b0033;
+}
+
+.test-confirmation {
+  margin-top: 18px;
+  padding-top: 12px;
+  border-top: 1px dashed #ffffff55;
+}
+
+.test-confirmation small {
+  display: block;
+  color: #ffd7ee;
+  font-size: 10px;
+  margin-bottom: 6px;
+}
+
+.modal-card [hidden] {
+  display: none !important;
+}
+
 </style>
 </head>
+
 <body>
 
-  <div class="phone" role="application" aria-label="Evento Dia dos Namorados">
-    <div class="viewport">
+ 
+<div class="phone" role="application" aria-label="Evento Dia dos Namorados">
+  <div class="viewport">
 
-      <!-- IMAGEM 1 -->
+    <!-- IMAGEM 1 E BOTÕES SOBREPOSTOS -->
+    <div class="hero-wrapper">
+
       <img class="hero" src="namorados(3).png" alt="Evento Namorados - top">
 
-      <!-- IMAGEM 2 -->
-      <img class="hero-2" src="namorados.png" alt="Evento Namorados - parte 2">
+      <!-- BOTÃO VOLTAR -->
+      <a href="home.html" class="namorados-back">
+        <img src="ic_back_gray_bg.png" alt="Voltar">
+      </a>
 
-      <!-- área com botões -->
-      <div class="content">
-        <div style="display:flex;align-items:center;justify-content:space-between;">
-          <div style="font-weight:800;color:#4a032f;">Valentine Event</div>
-          <div class="badge">Evento</div>
-        </div>
+        <!-- ABAS DO EVENTO -->
+    <div class="namorados-tabs">
 
-        <p class="muted">Gire para ganhar um casal de mascotes.<br>FREE: 1 vez por dia • Pago: R$26,00</p>
+      <button
+        id="btnDuplaCoracao"
+        class="namorados-tab active"
+        onclick="abrirAbaNamorados('dupla')">
+        Dupla do Coração
+        <img src="https://discord.com/assets/1b861891be1e2cf7.svg" alt="💞">
+      </button>
 
-        <div class="row">
-          <button id="btnFree" class="btn btn-free">FREE</button>
-          <button id="btnPaid" class="btn btn-paid">R$ 26,00</button>
-        </div>
+      <button
+        id="btnRankCasais"
+        class="namorados-tab"
+        onclick="abrirAbaNamorados('rank')">
+        Rank dos Casais
+        <img src="https://discord.com/assets/1b861891be1e2cf7.svg" alt="💞">
+      </button>
 
-        <div style="font-size:12px;color:#2b0b17;text-align:center;margin-top:8px;">
-          <small>Quando ganhar, abrirá um card com os pets sorteados.</small>
-        </div>
-      </div>
     </div>
+
+    <!-- ESTANTE PREMIUM COMPARTILHADA -->
+<div class="premium-wrapper">
+
+  <img class="hero-2"
+       src="namorados.png"
+       alt="Estante Premium">
+
+  <!-- CONTEÚDO: DUPLA DO CORAÇÃO -->
+<!-- CONTEÚDO: DUPLA DO CORAÇÃO -->
+<div id="duplaContent">
+
+  <div class="estantes-container">
+
+    <!-- ESTANTE PREMIUM -->
+    <div class="estante-bloco">
+      <h2 class="estante-titulo">💎 Premium 💎</h2>
+      <div id="estantePremium" class="estante-grid"></div>
+    </div>
+
+    <!-- ESTANTE FREE -->
+    <div class="estante-bloco">
+      <h2 class="estante-titulo">💕 FREE 💕</h2>
+      <div id="estanteFree" class="estante-grid"></div>
+    </div>
+
   </div>
 
-  <!-- modal resultado -->
-  <div id="modal" class="modal" role="dialog" aria-modal="true">
-    <div class="modal-card">
-      <h3>Você ganhou!</h3>
+  <!-- EVENTO -->
+  <div class="content">
+
+    <div style="display:flex;align-items:center;justify-content:space-between;">
+      <div style="font-weight:800;color:#4a032f;">Valentine Event</div>
+      <div class="badge">Evento</div>
+    </div>
+
+    <p class="muted">
+      Gire para ganhar um casal de mascotes.<br>
+      FREE: 1 vez por dia • Pago: R$26,00
+    </p>
+
+    <div class="row">
+      <button id="btnFree" class="btn btn-free">FREE</button>
+      <button id="btnPaid" class="btn btn-paid">R$ 26,00</button>
+    </div>
+
+    <div style="font-size:12px;color:#2b0b17;text-align:center;margin-top:8px;">
+      <small>Quando ganhar, abrirá um card com os pets sorteados.</small>
+    </div>
+
+  </div>
+
+</div>
+
+<!-- CONTEÚDO: RANK DOS CASAIS -->
+<div id="rankCasaisContent" style="display:none;">
+  <div class="rank-area">
+    <h2>Rank dos Casais 💞</h2>
+
+    <!-- O ranking será colocado aqui -->
+  </div>
+</div>
+  </div>
+</div>
+
+<!-- MODAL DE PAGAMENTO E RESULTADO -->
+<div id="modal" class="modal" role="dialog" aria-modal="true">
+
+  <div class="modal-card">
+
+    <button id="btnClose" class="modal-close" aria-label="Fechar">
+      <img src="ic_user_profile_close.png" alt="Fechar">
+    </button>
+
+    <!-- ETAPA 1: PAGAMENTO -->
+    <div id="paymentView" hidden>
+
+      <h3 class="payment-title">Comprar casal Premium</h3>
+
+      <img
+        class="pix-image"
+        src="qrcode_pix.png"
+        alt="QR Code para pagamento Pix">
+
+      <div class="pix-price">R$ 26,00</div>
+
+      <p style="font-size:12px;color:#ffd7ee;">
+        Escaneie o QR Code ou copie a chave Pix abaixo.
+      </p>
+
+      <div class="pix-key">
+        <strong>Chave Pix aleatória</strong>
+        <div id="pixKey">
+          d833f7a4-a4b0-436f-92a9-9230ba1ee8a4
+        </div>
+      </div>
+
+      <button id="btnCopyPix" class="modal-action">
+        Copiar chave Pix
+      </button>
+
+      <p id="copyStatus" style="font-size:11px;color:#ffd7ee;"></p>
+
+      <!-- SOMENTE PARA TESTE LOCAL -->
+      <div class="test-confirmation">
+        <small>ÁREA DE TESTE LOCAL — NÃO CONFIRMA UM PIX REAL</small>
+        <button id="btnConfirmLocal" class="modal-action modal-secondary">
+          Simular confirmação do pagamento
+        </button>
+      </div>
+
+    </div>
+
+    <!-- ETAPA 2: CASAL RECEBIDO -->
+    <div id="pairView" hidden>
+
+      <h3 class="payment-title">Você ganhou!</h3>
+
       <div id="pair" class="pair"></div>
 
-      <div style="display:flex;gap:8px;justify-content:center;">
-        <button id="btnAdd" style="background:#ffd7ee;color:#3b0033;border-radius:8px;">Adicionar aos meus pets</button>
-        <button id="btnClose" style="background:#ffffff33;color:#fff;border-radius:8px;">Fechar</button>
-      </div>
+      <p style="font-size:12px;color:#ffd7ee;">
+        Os dois mascotes foram adicionados aos seus pets!
+      </p>
+
     </div>
+
   </div>
+</div>
 
 <script>
-const freePairs = [
-  ["among rosa.png", "among azul.png"],
-  ["CachorroCaramelo.png", "Cadelacaramela.png"],
-  ["Caixadeleite.png", "mamadeira.png"],
-  ["Livro.png", "LivrodeReceita.png"]
+// =====================
+// PREMIUM — R$ 26,00
+// =====================
+const todosAnimaisPremium = [
+  ["", ""], // Casal 1
+  ["", ""], // Casal 2
+  ["", ""], // Casal 3
+  ["", ""], // Casal 4
+  ["", ""], // Casal 5
+  ["", ""]  // Casal 6
 ];
 
-const paidPairs = [
-  ["CachorroMarron.png", "CadelaBranca.png"],
-  ["CupidoAzul.png", "CupidoRosa.png"],
-  ["Florvermelha.png", "Florbranca.png"],
-  ["PorcoApaixonado.png", "GuachinimVermelho.png"],
-  ["PlantaCarnivora.png", "Cobra.png"],
-  ["Golfinho.png", "CavaloMarinho.png"]
+const todosAnimaisFree = [
+  ["", ""], // Casal 1
+  ["", ""], // Casal 2
+  ["", ""], // Casal 3
+  ["", ""], // Casal 4
+  ["", ""], // Casal 5
+  ["", ""]  // Casal 6
 ];
 
+// =====================
+// MONTAR AS ESTANTES
+// =====================
+function renderizarEstante(elementoId, listaCasais) {
+  const estante = document.getElementById(elementoId);
+
+  if (!estante) return;
+
+  estante.innerHTML = "";
+
+  // Cada estante possui 6 casais, com 2 ícones por casal.
+  for (let i = 0; i < 6; i++) {
+    const casal = listaCasais[i] || ["", ""];
+
+    const card = document.createElement("div");
+    card.className = "estante-item";
+
+    const dupla = document.createElement("div");
+    dupla.className = "estante-casal";
+
+    casal.forEach((nomePet, index) => {
+      // Um ícone individual para cada pet.
+      const slot = document.createElement("div");
+      slot.className = "estante-slot";
+
+      // Só mostra a imagem se houver um pet escolhido.
+      if (nomePet && String(nomePet).trim() !== "") {
+        const img = document.createElement("img");
+        img.src = nomePet;
+        img.alt = "Mascote do casal";
+
+        slot.appendChild(img);
+      }
+
+      dupla.appendChild(slot);
+
+      // Coração entre os dois ícones.
+      if (index === 0) {
+        const coracao = document.createElement("span");
+        coracao.className = "estante-coracao";
+        coracao.textContent = "❤️";
+
+        dupla.appendChild(coracao);
+      }
+    });
+
+    const numero = document.createElement("div");
+    numero.className = "estante-numero";
+    numero.textContent = "Casal " + (i + 1);
+
+    card.appendChild(dupla);
+    card.appendChild(numero);
+
+    estante.appendChild(card);
+  }
+}
+
+// Renderiza as duas estantes
+renderizarEstante("estantePremium", todosAnimaisPremium);
+renderizarEstante("estanteFree", todosAnimaisFree);
+
+// =====================
+// ELEMENTOS DA PÁGINA
+// =====================
 const btnFree = document.getElementById('btnFree');
 const btnPaid = document.getElementById('btnPaid');
+
 const modal = document.getElementById('modal');
 const pairEl = document.getElementById('pair');
-const btnAdd = document.getElementById('btnAdd');
 const btnClose = document.getElementById('btnClose');
 
-let currentPair = null;
+const paymentView = document.getElementById('paymentView');
+const pairView = document.getElementById('pairView');
 
-function getAdquiridos(){
+const btnCopyPix = document.getElementById('btnCopyPix');
+const btnConfirmLocal = document.getElementById('btnConfirmLocal');
+const copyStatus = document.getElementById('copyStatus');
+
+let casalPremiumPendente = null;
+
+// =====================
+// PETS ADQUIRIDOS
+// =====================
+function getAdquiridos() {
   try {
-    const data = JSON.parse(localStorage.getItem('castchat_pets_adquiridos') || '[]');
+    const data = JSON.parse(
+      localStorage.getItem('castchat_pets_adquiridos') || '[]'
+    );
+
     return Array.isArray(data) ? data : [];
-  } catch { return []; }
-}
-function setAdquiridos(arr){
-  localStorage.setItem('castchat_pets_adquiridos', JSON.stringify(arr));
-}
-
-function nomeFromFilename(fn){
-  return fn.replace(/\.[^.]+$/,'').replace(/[_-]/g,' ').trim();
+  } catch {
+    return [];
+  }
 }
 
-function sorteia(arr){ return arr[Math.floor(Math.random()*arr.length)]; }
+function setAdquiridos(arr) {
+  localStorage.setItem(
+    'castchat_pets_adquiridos',
+    JSON.stringify(arr)
+  );
+}
 
-function isFreeUsedToday(){
+// =====================
+// FUNÇÕES AUXILIARES
+// =====================
+function nomeFromFilename(fn) {
+  return fn
+    .replace(/\.[^.]+$/, '')
+    .replace(/[_-]/g, ' ')
+    .trim();
+}
+
+function sorteia(arr) {
+  const disponiveis = arr.filter(par =>
+    Array.isArray(par) &&
+    par.length === 2 &&
+    typeof par[0] === "string" &&
+    typeof par[1] === "string" &&
+    par[0].trim() !== "" &&
+    par[1].trim() !== ""
+  );
+
+  if (disponiveis.length === 0) {
+    return null;
+  }
+
+  return disponiveis[
+    Math.floor(Math.random() * disponiveis.length)
+  ];
+}
+
+// =====================
+// CONTROLE FREE
+// =====================
+function isFreeUsedToday() {
   const d = localStorage.getItem('namorados_free_date');
-  if(!d) return false;
-  const today = new Date().toISOString().slice(0,10);
+
+  if (!d) return false;
+
+  const today = new Date().toISOString().slice(0, 10);
+
   return d === today;
 }
 
-function markFreeToday(){
-  const today = new Date().toISOString().slice(0,10);
+function markFreeToday() {
+  const today = new Date().toISOString().slice(0, 10);
+
   localStorage.setItem('namorados_free_date', today);
 }
 
-function showPair(pair){
-  currentPair = pair;
-  pairEl.innerHTML = '';
-  pair.forEach(fn=>{
-    const img = document.createElement('img');
-    img.src = fn;
-    img.alt = nomeFromFilename(fn);
-    pairEl.appendChild(img);
-  });
-  modal.style.display = 'flex';
-}
+// =====================
+// SALVAR E MOSTRAR CASAL
+// =====================
+function showPair(pair) {
+  if (!pair || pair.length !== 2) return;
 
-btnAdd.addEventListener('click', ()=>{
-  if(!currentPair) return;
   const adquiridos = getAdquiridos();
-  currentPair.forEach(fn=>{
-    if(!adquiridos.find(a => String(a.img || '').toLowerCase() === fn.toLowerCase())){
+
+  pair.forEach(fn => {
+    const jaExiste = adquiridos.some(
+      a => String(a.img || '').toLowerCase() === fn.toLowerCase()
+    );
+
+    if (!jaExiste) {
       adquiridos.unshift({
-        id: Date.now() + Math.floor(Math.random()*1000),
+        id: Date.now() + Math.floor(Math.random() * 100000),
         nome: nomeFromFilename(fn),
         img: fn
       });
     }
   });
+
   setAdquiridos(adquiridos);
-  alert('Pets adicionados aos seus adquiridos!');
+
+  pairEl.innerHTML = '';
+
+  pair.forEach(fn => {
+    const img = document.createElement('img');
+    img.src = fn;
+    img.alt = nomeFromFilename(fn);
+    pairEl.appendChild(img);
+  });
+
+  paymentView.hidden = true;
+  pairView.hidden = false;
+
+  modal.style.display = 'flex';
+}
+
+// =====================
+// FECHAR MODAL
+// =====================
+btnClose.addEventListener('click', () => {
   modal.style.display = 'none';
+  casalPremiumPendente = null;
+  copyStatus.textContent = '';
 });
 
-btnClose.addEventListener('click', ()=> modal.style.display = 'none');
+// Fechar clicando fora do card
+modal.addEventListener('click', (e) => {
+  if (e.target === modal) {
+    modal.style.display = 'none';
+    casalPremiumPendente = null;
+    copyStatus.textContent = '';
+  }
+});
 
-btnFree.addEventListener('click', ()=>{
-  if(isFreeUsedToday()){
+// =====================
+// BOTÃO FREE
+// =====================
+btnFree.addEventListener('click', () => {
+  if (isFreeUsedToday()) {
     alert('Você já usou a rodada FREE hoje. Volte amanhã!');
     return;
   }
-  const pair = sorteia(freePairs);
+
+  const pair = sorteia(todosAnimaisFree);
+
+  if (!pair) {
+    alert('Ainda não há casais FREE cadastrados.');
+    return;
+  }
+
   showPair(pair);
   markFreeToday();
 });
 
-btnPaid.addEventListener('click', ()=>{
-  const ok = confirm('Pagar R$26,00 para girar e ganhar um casal? (Simulação)');
-  if(!ok) return;
-  const pair = sorteia(paidPairs);
-  showPair(pair);
+// =====================
+// BOTÃO PREMIUM — PIX
+// =====================
+btnPaid.addEventListener('click', () => {
+  const pair = sorteia(todosAnimaisPremium);
+
+  if (!pair) {
+    alert('Ainda não há casais Premium cadastrados.');
+    return;
+  }
+
+  // Guarda o casal até a confirmação de teste.
+  casalPremiumPendente = pair;
+
+  pairView.hidden = true;
+  paymentView.hidden = false;
+
+  copyStatus.textContent = '';
+
+  modal.style.display = 'flex';
 });
 
-modal.addEventListener('click', (e)=>{
-  if(e.target === modal) modal.style.display = 'none';
+// =====================
+// COPIAR CHAVE PIX
+// =====================
+btnCopyPix.addEventListener('click', async () => {
+  const chave = document.getElementById('pixKey').textContent.trim();
+
+  try {
+    await navigator.clipboard.writeText(chave);
+    copyStatus.textContent = 'Chave Pix copiada!';
+  } catch (erro) {
+    const campo = document.createElement('textarea');
+
+    campo.value = chave;
+    document.body.appendChild(campo);
+    campo.select();
+
+    const copiou = document.execCommand('copy');
+    campo.remove();
+
+    copyStatus.textContent = copiou
+      ? 'Chave Pix copiada!'
+      : 'Não foi possível copiar. Selecione a chave manualmente.';
+    }
+  });
+
+// =====================
+// FECHAR CLICANDO FORA
+// =====================
+modal.addEventListener('click', (e) => {
+  if (e.target === modal) {
+    modal.style.display = 'none';
+  }
 });
 
-function atualizarUI(){
-  if(isFreeUsedToday()){
+// =====================
+// CONFIRMAÇÃO PREMIUM — TESTE LOCAL
+// =====================
+btnConfirmLocal.addEventListener('click', () => {
+  if (!casalPremiumPendente) {
+    alert('Não existe compra pendente.');
+    return;
+  }
+
+  const confirmar = confirm(
+    'SIMULAÇÃO LOCAL: deseja liberar o casal Premium?'
+  );
+
+  if (!confirmar) return;
+
+  const casalLiberado = casalPremiumPendente;
+
+  casalPremiumPendente = null;
+
+  showPair(casalLiberado);
+});
+
+// =====================
+// ATUALIZAR BOTÃO FREE
+// =====================
+function atualizarUI() {
+  if (isFreeUsedToday()) {
     btnFree.textContent = 'FREE (usado hoje)';
     btnFree.style.opacity = '0.85';
   } else {
@@ -268,8 +996,41 @@ function atualizarUI(){
     btnFree.style.opacity = '1';
   }
 }
+
+// =====================
+// TROCAR ABAS
+// =====================
+function abrirAbaNamorados(aba) {
+  const dupla = document.getElementById('duplaContent');
+  const rank = document.getElementById('rankCasaisContent');
+
+  const btnDupla = document.getElementById('btnDuplaCoracao');
+  const btnRank = document.getElementById('btnRankCasais');
+
+  if (!dupla || !rank || !btnDupla || !btnRank) return;
+
+  if (aba === 'dupla') {
+    dupla.style.display = 'block';
+    rank.style.display = 'none';
+
+    btnDupla.classList.add('active');
+    btnRank.classList.remove('active');
+  } else if (aba === 'rank') {
+    dupla.style.display = 'none';
+    rank.style.display = 'block';
+
+    btnRank.classList.add('active');
+    btnDupla.classList.remove('active');
+  }
+}
+
+// =====================
+// INICIALIZAÇÃO
+// =====================
 atualizarUI();
 setInterval(atualizarUI, 1000);
 </script>
+
+
 </body>
 </html>
