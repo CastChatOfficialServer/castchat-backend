@@ -811,6 +811,12 @@ db.collection("configuracoes")
     const dados = doc.exists ? doc.data() : {};
     const eventoAtivo = dados.evento_namorados === true;
 
+console.log("Documento recebido do Firestore:", dados);
+console.log("Evento ativado:", dados.evento_namorados === true);
+console.log("Ano selecionado:", EVENTO_NAMORADOS_ATUAL);
+console.log("Evento carregado:", eventoNamoradosAtual);
+console.log("Quantidade de pets:", listaPetsNamorados.length);
+    
     if (eventoAtivo && eventoNamoradosAtual) {
       todosAnimaisPremium = montarCasais(
         eventoNamoradosAtual.premium || []
