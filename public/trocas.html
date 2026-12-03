@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+
+<title>Trocas</title>
+
+<style>
+body{
+  margin:0;
+  background:#000;
+  font-family:Arial;
+  color:#fff;
+  display:flex;
+  justify-content:center;
+}
+
+/* container estilo celular */
+.phone{
+  width:420px;
+  max-width:100%;
+  min-height:100vh;
+
+  background:#0f0f0f;
+  border-radius:18px;
+  overflow:hidden;
+}
+
+/* topo */
+.header{
+  display:flex;
+  align-items:center;
+  gap:12px;
+
+  padding:16px;
+  border-bottom:1px solid #222;
+}
+
+.header img{
+  width:22px;
+  cursor:pointer;
+}
+
+.header span{
+  font-size:16px;
+  font-weight:700;
+}
+
+/* itens */
+.item{
+  padding:18px;
+  border-bottom:1px solid #1a1a1a;
+  font-size:15px;
+  cursor:pointer;
+}
+
+.item:hover{
+  background:#ffd700;
+  color:#000;
+}
+
+.items{
+  display:flex;
+  justify-content:space-around; /* espaça bonito */
+}
+</style>
+</head>
+
+<body>
+
+<div class="phone">
+
+  <div class="header">
+    <img src="hyprmx_inactive_back_arrow.png"
+         onclick="voltar()">
+
+    <span>Trocas</span>
+  </div>
+
+  <div class="items">
+
+  <div class="item" onclick="abrir('recebendo')">
+    Recebendo
+  </div>
+
+  <div class="item" onclick="abrir('enviando')">
+    Enviando
+  </div>
+
+  <div class="item" onclick="abrir('concluido')">
+    Concluído
+  </div>
+
+</div>
+
+<script>
+function voltar(){
+  window.location.href = "perfil.html";
+}
+
+function abrir(tipo){
+  alert("Abrir: " + tipo);
+}
+</script>
+
+</body>
+</html>
