@@ -2403,6 +2403,852 @@ app.get(
 );
 
 
+/* ==========================================
+   CASTCHAT 2.0 — NAMORADOS PREMIUM
+   Compra e aprovação manual via Firestore
+   Valor: R$ 26,00
+========================================== */
+
+const NAMORADOS_PREMIUM_VALOR = 2600; // centavos
+
+const NAMORADOS_PIX_KEY =
+  "d833f7a4-a4b0-436f-92a9-9230ba1ee8a4";
+
+const NAMORADOS_PEDIDOS =
+  db.collection("pedidos_namorados_premium");
+
+
+/* ==========================================
+   AUTENTICAÇÃO PARA O EVENTO
+
+   Aceita:
+   - Firebase ID Token (Google)
+   - Firebase Custom Token convertido em ID Token (Discord)
+   - JWT legado do CastChat
+========================================== */
+
+async function autenticarNamorados(req, res, next) {
+
+  try {
+
+    const authorization = req.headers.authorization || "";
+    const match = authorization.match(/^Bearer (.+)$/);
+
+    if (!match) {
+      return res.status(401).json({
+        ok: false,
+        erro: "Autenticação necessária."
+      });
+    }
+
+    const token = match[1].trim();
+
+    let perfilID = "";
+    let provider = "";
+    let discordID = null;
+    let role = "user";
+    let isACClub = false;
+
+    let firebaseDecoded = null;
+
+    // Primeiro tenta validar como Firebase ID Token.
+    try {
+      firebaseDecoded =
+        await admin.auth().verifyIdToken(token, true);
+    } catch {
+      firebaseDecoded = null;
+    }
+
+    if (firebaseDecoded) {
+
+      const tipoLogin =
+        firebaseDecoded.firebase?.sign_in_provider;
+
+      role = firebaseDecoded.role || "user";
+      isACClub = firebaseDecoded.isACClub === true;
+      discordID = firebaseDecoded.discordID
+        ? String(firebaseDecoded.discordID)
+        : null;
+
+      if (tipoLogin === "google.com") {
+
+        provider = "google";
+
+        const vinculo = await db
+          .collection("authLinks")
+          .doc(firebaseDecoded.uid)
+          .get();
+
+        if (!vinculo.exists) {
+          return res.status(403).json({
+            ok: false,
+            erro: "Vínculo Google não encontrado."
+          });
+        }
+
+        const dados = vinculo.data();
+
+        if (
+          dados.provider !== "google" ||
+          String(dados.firebaseUID) !== String(firebaseDecoded.uid)
+        ) {
+          return res.status(403).json({
+            ok: false,
+            erro: "Vínculo Google inválido."
+          });
+        }
+
+        perfilID = String(dados.perfilID);
+
+      } else if (tipoLogin === "custom") {
+
+        provider = "discord";
+
+        perfilID = String(firebaseDecoded.perfilID || "");
+        discordID = String(firebaseDecoded.discordID || "");
+
+        if (
+          !perfilID ||
+          !discordID ||
+          String(firebaseDecoded.uid) !== perfilID
+        ) {
+          return res.status(403).json({
+            ok: false,
+            erro: "Identificação Discord inválida."
+          });
+        }
+
+        const vinculo = await db
+          .collection("authLinks")
+          .doc(`discord:${discordID}`)
+          .get();
+
+        if (!vinculo.exists) {
+          return res.status(403).json({
+            ok: false,
+            erro: "Vínculo Discord não encontrado."
+          });
+        }
+
+        const dados = vinculo.data();
+
+        if (
+          dados.provider !== "discord" ||
+          String(dados.perfilID) !== perfilID
+        ) {
+          return res.status(403).json({
+            ok: false,
+            erro: "Vínculo Discord inválido."
+          });
+        }
+
+      } else {
+
+        return res.status(403).json({
+          ok: false,
+          erro: "Provedor de autenticação não permitido."
+        });
+
+      }
+
+    } else {
+
+      // Compatibilidade com o JWT legado do CastChat.
+      const legado = decodeToken(token);
+
+      if (!legado) {
+        return res.status(401).json({
+          ok: false,
+          erro: "Token inválido ou expirado."
+        });
+      }
+
+      perfilID = String(legado.uid || legado.id || "");
+      provider = "legacy";
+      discordID = legado.discordID
+        ? String(legado.discordID)
+        : null;
+
+      role = legado.role || "user";
+      isACClub = legado.isACClub === true;
+
+    }
+
+    if (!/^\d+$/.test(perfilID)) {
+      return res.status(403).json({
+        ok: false,
+        erro: "ID de perfil inválido."
+      });
+    }
+
+    const usuarioRef = db
+      .collection("usuarios")
+      .doc(perfilID);
+
+    const usuarioSnap = await usuarioRef.get();
+
+    if (!usuarioSnap.exists) {
+      return res.status(403).json({
+        ok: false,
+        erro: "Perfil CastChat não encontrado."
+      });
+    }
+
+    const dadosUsuario = usuarioSnap.data() || {};
+
+    // Confere suspensão.
+    const moderacaoSnap = await db
+      .collection("moderacao_usuarios")
+      .doc(perfilID)
+      .get();
+
+    if (moderacaoSnap.exists) {
+
+      const moderacao = moderacaoSnap.data() || {};
+      const suspensoAte = moderacao.suspensoAte;
+
+      if (
+        moderacao.suspenso === true &&
+        suspensoAte
+      ) {
+
+        const dataFinal =
+          typeof suspensoAte.toDate === "function"
+            ? suspensoAte.toDate()
+            : new Date(suspensoAte);
+
+        if (
+          !Number.isNaN(dataFinal.getTime()) &&
+          dataFinal > new Date()
+        ) {
+          return res.status(403).json({
+            ok: false,
+            suspenso: true,
+            erro: "Sua conta está suspensa."
+          });
+        }
+
+      }
+
+    }
+
+    req.participante = {
+      perfilID,
+      provider,
+      discordID,
+      role,
+      isACClub,
+      dadosUsuario
+    };
+
+    next();
+
+  } catch (erro) {
+
+    console.error(
+      "Erro na autenticação do evento Namorados:",
+      erro
+    );
+
+    return res.status(401).json({
+      ok: false,
+      erro: "Não foi possível autenticar sua conta."
+    });
+
+  }
+
+}
+
+
+/* ==========================================
+   VERIFICAÇÃO DO ADMINISTRADOR OFICIAL
+
+   Não confia somente nos dados enviados
+   pelo navegador ou nas claims do token.
+========================================== */
+
+async function verificarAdminNamorados(req, res, next) {
+
+  try {
+
+    const participante = req.participante;
+
+    if (
+      !participante ||
+      participante.perfilID !== "10000" ||
+      participante.role !== "admin" ||
+      participante.isACClub !== true ||
+      participante.discordID !== AC_Official_001_DISCORD_ID
+    ) {
+      return res.status(403).json({
+        ok: false,
+        erro: "Somente o administrador oficial pode realizar esta ação."
+      });
+    }
+
+    const adminRef = db
+      .collection("usuarios")
+      .doc("10000");
+
+    const adminSnap = await adminRef.get();
+
+    if (!adminSnap.exists) {
+      return res.status(403).json({
+        ok: false,
+        erro: "Perfil administrativo não encontrado."
+      });
+    }
+
+    const dadosAdmin = adminSnap.data() || {};
+
+    if (
+      String(dadosAdmin.discordID || "") !== AC_Official_001_DISCORD_ID ||
+      dadosAdmin.role !== "admin" ||
+      dadosAdmin.isACClub !== true
+    ) {
+      return res.status(403).json({
+        ok: false,
+        erro: "As permissões do administrador não foram confirmadas."
+      });
+    }
+
+    const vinculo = await db
+      .collection("authLinks")
+      .doc(`discord:${AC_Official_001_DISCORD_ID}`)
+      .get();
+
+    if (
+      !vinculo.exists ||
+      String(vinculo.data().perfilID) !== "10000"
+    ) {
+      return res.status(403).json({
+        ok: false,
+        erro: "Vínculo oficial do administrador inválido."
+      });
+    }
+
+    next();
+
+  } catch (erro) {
+
+    console.error("Erro ao verificar administrador:", erro);
+
+    return res.status(500).json({
+      ok: false,
+      erro: "Não foi possível validar as permissões administrativas."
+    });
+
+  }
+
+}
+
+
+/* ==========================================
+   CRIAR PEDIDO PREMIUM
+
+   O comprador não pode escolher o preço,
+   o status ou o ID de outro usuário.
+========================================== */
+
+app.post(
+  "/api/namorados/premium/pedidos",
+  autenticarNamorados,
+  async (req, res) => {
+
+    try {
+
+      const compradorID =
+        String(req.participante.perfilID);
+
+      const casal = req.body?.casal;
+
+      if (
+        !Array.isArray(casal) ||
+        casal.length !== 2 ||
+        casal.some(nome =>
+          typeof nome !== "string" ||
+          nome.length > 150 ||
+          nome.trim() !== nome ||
+          !/^[a-zA-Z0-9_\-(). ]+\.(png|jpg|jpeg|webp|gif)$/i.test(nome)
+        ) ||
+        casal[0] === casal[1]
+      ) {
+        return res.status(400).json({
+          ok: false,
+          erro: "Casal Premium inválido."
+        });
+      }
+
+      // Impede pedidos duplicados enquanto existe
+      // outro pedido pendente para o mesmo comprador.
+      const pendentes = await NAMORADOS_PEDIDOS
+        .where("compradorID", "==", compradorID)
+        .where("status", "==", "pendente")
+        .limit(1)
+        .get();
+
+      if (!pendentes.empty) {
+        return res.status(409).json({
+          ok: false,
+          erro: "Você já possui um pedido Premium aguardando confirmação.",
+          pedidoID: pendentes.docs[0].id
+        });
+      }
+
+      const pedidoRef = NAMORADOS_PEDIDOS.doc();
+
+      await pedidoRef.set({
+
+        compradorID,
+
+        casal: casal.map(nome => nome.trim()),
+
+        valor: NAMORADOS_PREMIUM_VALOR,
+
+        moeda: "BRL",
+
+        status: "pendente",
+
+        criadoEm:
+          admin.firestore.FieldValue.serverTimestamp(),
+
+        atualizadoEm:
+          admin.firestore.FieldValue.serverTimestamp()
+
+      });
+
+      return res.status(201).json({
+
+        ok: true,
+
+        pedidoID: pedidoRef.id,
+
+        status: "pendente",
+
+        valor: NAMORADOS_PREMIUM_VALOR,
+
+        chavePix: NAMORADOS_PIX_KEY,
+
+        mensagem: "Pedido criado. Realize o pagamento e aguarde a confirmação."
+
+      });
+
+    } catch (erro) {
+
+      console.error("Erro ao criar pedido Premium:", erro);
+
+      return res.status(500).json({
+        ok: false,
+        erro: "Não foi possível criar seu pedido Premium."
+      });
+
+    }
+
+  }
+);
+
+
+/* ==========================================
+   CONSULTAR PEDIDOS DO COMPRADOR
+========================================== */
+
+app.get(
+  "/api/namorados/premium/meus-pedidos",
+  autenticarNamorados,
+  async (req, res) => {
+
+    try {
+
+      const compradorID =
+        String(req.participante.perfilID);
+
+      const resultado = await NAMORADOS_PEDIDOS
+        .where("compradorID", "==", compradorID)
+        .orderBy("criadoEm", "desc")
+        .limit(30)
+        .get();
+
+      const pedidos = resultado.docs.map(doc => ({
+        pedidoID: doc.id,
+        ...doc.data()
+      }));
+
+      return res.json({
+        ok: true,
+        pedidos
+      });
+
+    } catch (erro) {
+
+      console.error("Erro ao consultar pedidos:", erro);
+
+      return res.status(500).json({
+        ok: false,
+        erro: "Não foi possível consultar seus pedidos."
+      });
+
+    }
+
+  }
+);
+
+
+/* ==========================================
+   LISTAR PETS DE NAMORADOS DO COMPRADOR
+========================================== */
+
+app.get(
+  "/api/namorados/premium/meus-pets",
+  autenticarNamorados,
+  async (req, res) => {
+
+    try {
+
+      const perfilID =
+        String(req.participante.perfilID);
+
+      const resultado = await db
+        .collection("usuarios")
+        .doc(perfilID)
+        .collection("pets_namorados")
+        .orderBy("adquiridoEm", "desc")
+        .get();
+
+      const pets = resultado.docs.map(doc => ({
+        id: doc.id,
+        ...doc.data()
+      }));
+
+      return res.json({
+        ok: true,
+        pets
+      });
+
+    } catch (erro) {
+
+      console.error("Erro ao consultar pets Premium:", erro);
+
+      return res.status(500).json({
+        ok: false,
+        erro: "Não foi possível carregar seus pets."
+      });
+
+    }
+
+  }
+);
+
+
+/* ==========================================
+   LISTAR PEDIDOS PENDENTES — ADMIN
+========================================== */
+
+app.get(
+  "/api/namorados/premium/admin/pedidos",
+  autenticarNamorados,
+  verificarAdminNamorados,
+  async (req, res) => {
+
+    try {
+
+      const resultado = await NAMORADOS_PEDIDOS
+        .where("status", "==", "pendente")
+        .orderBy("criadoEm", "asc")
+        .limit(100)
+        .get();
+
+      const pedidos = await Promise.all(
+        resultado.docs.map(async doc => {
+
+          const dados = doc.data();
+
+          const comprador = await db
+            .collection("usuarios")
+            .doc(String(dados.compradorID))
+            .get();
+
+          const perfil = comprador.exists
+            ? comprador.data()
+            : {};
+
+          return {
+            pedidoID: doc.id,
+            ...dados,
+            comprador: {
+              perfilID: String(dados.compradorID),
+              nickname: perfil.nickname || perfil.nome || "Usuário",
+              avatar: perfil.avatar || null
+            }
+          };
+
+        })
+      );
+
+      return res.json({
+        ok: true,
+        pedidos
+      });
+
+    } catch (erro) {
+
+      console.error("Erro ao listar pedidos administrativos:", erro);
+
+      return res.status(500).json({
+        ok: false,
+        erro: "Não foi possível carregar os pedidos."
+      });
+
+    }
+
+  }
+);
+
+
+/* ==========================================
+   APROVAR PEDIDO — ADMIN OFICIAL
+
+   A aprovação salva os dois pets no perfil
+   do comprador dentro do Firestore.
+========================================== */
+
+app.post(
+  "/api/namorados/premium/admin/:pedidoID/aprovar",
+  autenticarNamorados,
+  verificarAdminNamorados,
+  async (req, res) => {
+
+    try {
+
+      const pedidoID =
+        String(req.params.pedidoID || "");
+
+      if (!/^[a-zA-Z0-9_-]{10,150}$/.test(pedidoID)) {
+        return res.status(400).json({
+          ok: false,
+          erro: "Identificador do pedido inválido."
+        });
+      }
+
+      const pedidoRef =
+        NAMORADOS_PEDIDOS.doc(pedidoID);
+
+      const resultado = await db.runTransaction(
+        async transaction => {
+
+          const pedidoSnap =
+            await transaction.get(pedidoRef);
+
+          if (!pedidoSnap.exists) {
+            throw new Error("PEDIDO_NAO_ENCONTRADO");
+          }
+
+          const pedido = pedidoSnap.data();
+
+          if (pedido.status !== "pendente") {
+            throw new Error("PEDIDO_JA_PROCESSADO");
+          }
+
+          const compradorID =
+            String(pedido.compradorID || "");
+
+          if (!/^\d+$/.test(compradorID)) {
+            throw new Error("COMPRADOR_INVALIDO");
+          }
+
+          if (
+            pedido.valor !== NAMORADOS_PREMIUM_VALOR ||
+            !Array.isArray(pedido.casal) ||
+            pedido.casal.length !== 2
+          ) {
+            throw new Error("DADOS_PEDIDO_INVALIDOS");
+          }
+
+          const usuarioRef = db
+            .collection("usuarios")
+            .doc(compradorID);
+
+          const usuarioSnap =
+            await transaction.get(usuarioRef);
+
+          if (!usuarioSnap.exists) {
+            throw new Error("COMPRADOR_NAO_ENCONTRADO");
+          }
+
+          const petsRef = usuarioRef
+            .collection("pets_namorados");
+
+          const agora =
+            admin.firestore.Timestamp.now();
+
+          pedido.casal.forEach((imagem, indice) => {
+
+            const petID = `${pedidoID}_${indice + 1}`;
+
+            const petRef = petsRef.doc(petID);
+
+            transaction.set(petRef, {
+
+              nome: imagem.replace(/\.[^.]+$/, ""),
+
+              img: imagem,
+
+              evento: "namorados",
+
+              tipo: "premium",
+
+              pedidoID,
+
+              adquiridoEm: agora
+
+            });
+
+          });
+
+          transaction.update(pedidoRef, {
+
+            status: "aprovado",
+
+            aprovadoPor: "10000",
+
+            aprovadoEm:
+              admin.firestore.FieldValue.serverTimestamp(),
+
+            atualizadoEm:
+              admin.firestore.FieldValue.serverTimestamp()
+
+          });
+
+          return {
+            compradorID,
+            casal: pedido.casal
+          };
+
+        }
+      );
+
+      return res.json({
+
+        ok: true,
+
+        mensagem: "Pagamento aprovado e casal Premium liberado.",
+
+        compradorID: resultado.compradorID,
+
+        casal: resultado.casal
+
+      });
+
+    } catch (erro) {
+
+      console.error("Erro ao aprovar pedido Premium:", erro);
+
+      const errosConhecidos = {
+        PEDIDO_NAO_ENCONTRADO: [404, "Pedido não encontrado."],
+        PEDIDO_JA_PROCESSADO: [409, "Este pedido já foi processado."],
+        COMPRADOR_INVALIDO: [400, "ID do comprador inválido."],
+        DADOS_PEDIDO_INVALIDOS: [400, "Dados do pedido inválidos."],
+        COMPRADOR_NAO_ENCONTRADO: [404, "Perfil do comprador não encontrado."]
+      };
+
+      const conhecido = errosConhecidos[erro.message];
+
+      return res.status(conhecido ? conhecido[0] : 500).json({
+        ok: false,
+        erro: conhecido
+          ? conhecido[1]
+          : "Não foi possível aprovar o pedido."
+      });
+
+    }
+
+  }
+);
+
+
+/* ==========================================
+   REJEITAR PEDIDO — ADMIN OFICIAL
+========================================== */
+
+app.post(
+  "/api/namorados/premium/admin/:pedidoID/rejeitar",
+  autenticarNamorados,
+  verificarAdminNamorados,
+  async (req, res) => {
+
+    try {
+
+      const pedidoID =
+        String(req.params.pedidoID || "");
+
+      if (!/^[a-zA-Z0-9_-]{10,150}$/.test(pedidoID)) {
+        return res.status(400).json({
+          ok: false,
+          erro: "Identificador do pedido inválido."
+        });
+      }
+
+      const pedidoRef =
+        NAMORADOS_PEDIDOS.doc(pedidoID);
+
+      await db.runTransaction(async transaction => {
+
+        const pedidoSnap =
+          await transaction.get(pedidoRef);
+
+        if (!pedidoSnap.exists) {
+          throw new Error("PEDIDO_NAO_ENCONTRADO");
+        }
+
+        if (pedidoSnap.data().status !== "pendente") {
+          throw new Error("PEDIDO_JA_PROCESSADO");
+        }
+
+        transaction.update(pedidoRef, {
+
+          status: "rejeitado",
+
+          rejeitadoPor: "10000",
+
+          rejeitadoEm:
+            admin.firestore.FieldValue.serverTimestamp(),
+
+          atualizadoEm:
+            admin.firestore.FieldValue.serverTimestamp()
+
+        });
+
+      });
+
+      return res.json({
+        ok: true,
+        mensagem: "Pedido rejeitado."
+      });
+
+    } catch (erro) {
+
+      console.error("Erro ao rejeitar pedido:", erro);
+
+      const status = erro.message === "PEDIDO_NAO_ENCONTRADO"
+        ? 404
+        : erro.message === "PEDIDO_JA_PROCESSADO"
+          ? 409
+          : 500;
+
+      return res.status(status).json({
+        ok: false,
+        erro: status === 404
+          ? "Pedido não encontrado."
+          : status === 409
+            ? "Este pedido já foi processado."
+            : "Não foi possível rejeitar o pedido."
+      });
+
+    }
+
+  }
+);
+
+
 // ===============================
 // START
 // ===============================
