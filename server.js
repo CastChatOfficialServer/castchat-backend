@@ -3249,6 +3249,50 @@ app.post(
 );
 
 
+function calcularIdade(birth) {
+    if (typeof birth !== "string" ||
+        !/^\d{4}-\d{2}-\d{2}$/.test(birth)) {
+        return null;
+    }
+
+    const [ano, mes, dia] = birth.split("-").map(Number);
+    const nascimento = new Date(Date.UTC(ano, mes - 1, dia));
+
+    // Impede datas inválidas.
+    if (
+        nascimento.getUTCFullYear() !== ano ||
+        nascimento.getUTCMonth() !== mes - 1 ||
+        nascimento.getUTCDate() !== dia
+    ) {
+        return null;
+    }
+
+    const hoje = new Date();
+    let idade = hoje.getUTCFullYear() - ano;
+
+    const aindaNaoFezAniversario =
+        hoje.getUTCMonth() + 1 < mes ||
+        (hoje.getUTCMonth() + 1 === mes && hoje.getUTCDate() < dia);
+
+    if (aindaNaoFezAniversario) idade--;
+
+    if (idade < 0 || idade > 120) return null;
+
+    return idade;
+}
+
+async function obterIdadeUsuario(perfilID) {
+    const doc = await db.collection("usuarios")
+        .doc(String(perfilID))
+        .get();
+
+    if (!doc.exists) return null;
+
+    const dados = doc.data();
+    return calcularIdade(dados.birth);
+}
+
+
 // ===============================
 // START
 // ===============================
