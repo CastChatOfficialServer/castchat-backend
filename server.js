@@ -259,7 +259,6 @@ if (snap.exists) {
 
 }
 
-
 // ==========================================
 // GOOGLE FIREBASE AUTH - CRIAÇÃO SEGURA
 // O servidor controla os vínculos e IDs.
@@ -448,7 +447,6 @@ app.post('/api/auth/google/profile', async (req, res) => {
     });
   }
 });
-
 
 // ===============================
 // GOOGLE LOGIN
@@ -1253,7 +1251,6 @@ async function autenticarParticipante(req, res, next) {
       });
     }
 
-    
 // Verifica se o perfil está suspenso
 const moderacaoRef = db
   .collection("moderacao_usuarios")
@@ -1294,7 +1291,6 @@ if (moderacaoSnap.exists) {
 
 }
 
-
     // Identidade autenticada disponível para as próximas etapas
     req.participante = {
       perfilID,
@@ -1322,7 +1318,6 @@ if (moderacaoSnap.exists) {
   }
 
 }
-
 
 // ===============================
 // 2. IDENTIFICAÇÃO DA CONVERSA
@@ -1355,7 +1350,6 @@ function gerarIDConversa(perfilIDA, perfilIDB) {
   return `${participantes[0]}_${participantes[1]}`;
 
 }
-
 
 /* ===============================
    3. CRIAR OU RECUPERAR CONVERSA
@@ -1490,7 +1484,6 @@ app.post(
 
   }
 );
-
 
 // ===============================
 // 4. ENVIAR MENSAGEM
@@ -1651,7 +1644,6 @@ app.post(
   }
 );
 
-
 // ===============================
 // 5. CARREGAR HISTÓRICO
 // ===============================
@@ -1782,7 +1774,6 @@ app.get(
   }
 );
 
-
 // ===============================
 // 6. MODERAÇÃO DE MENSAGENS
 // ===============================
@@ -1813,7 +1804,6 @@ function normalizarTextoModeracao(texto) {
     .trim();
 
 }
-
 
 // Lista de palavras e expressões proibidas
 const PALAVRAS_PROIBIDAS = [
@@ -1922,7 +1912,6 @@ const PALAVRAS_PROIBIDAS = [
 
 ].map(normalizarTextoModeracao);
 
-
 // Verifica se o texto contém algum termo proibido
 function encontrarTermoProibido(texto) {
 
@@ -1949,7 +1938,6 @@ function encontrarTermoProibido(texto) {
   return null;
 
 }
-
 
 // Função principal utilizada pelo Código 4
 async function moderarMensagem({
@@ -2005,7 +1993,6 @@ async function moderarMensagem({
   };
 
 }
-
 
 // ===============================
 // 7. CONTROLE DE INFRAÇÕES
@@ -2133,7 +2120,6 @@ async function registrarInfracao({
 
 }
 
-
 // ===============================
 // 8. SUSPENSÃO DE 30 DIAS
 // ===============================
@@ -2243,7 +2229,6 @@ async function aplicarSuspensao30Dias(perfilID, motivo) {
   };
 
 }
-
 
 // ===============================
 // 9. LISTAGEM DE CONVERSAS
@@ -2402,7 +2387,6 @@ app.get(
   }
 );
 
-
 /* ==========================================
    CASTCHAT 2.0 — NAMORADOS PREMIUM
    Compra e aprovação manual via Firestore
@@ -2416,7 +2400,6 @@ const NAMORADOS_PIX_KEY =
 
 const NAMORADOS_PEDIDOS =
   db.collection("pedidos_namorados_premium");
-
 
 /* ==========================================
    AUTENTICAÇÃO PARA O EVENTO
@@ -2659,7 +2642,6 @@ async function autenticarNamorados(req, res, next) {
 
 }
 
-
 /* ==========================================
    VERIFICAÇÃO DO ADMINISTRADOR OFICIAL
 
@@ -2741,7 +2723,6 @@ async function verificarAdminNamorados(req, res, next) {
   }
 
 }
-
 
 /* ==========================================
    CRIAR PEDIDO PREMIUM
@@ -2847,7 +2828,6 @@ app.post(
   }
 );
 
-
 /* ==========================================
    CONSULTAR PEDIDOS DO COMPRADOR
 ========================================== */
@@ -2891,7 +2871,6 @@ app.get(
 
   }
 );
-
 
 /* ==========================================
    LISTAR PETS DE NAMORADOS DO COMPRADOR
@@ -2937,7 +2916,6 @@ app.get(
 
   }
 );
-
 
 /* ==========================================
    LISTAR PEDIDOS PENDENTES — ADMIN
@@ -3002,7 +2980,6 @@ app.get(
 
   }
 );
-
 
 /* ==========================================
    APROVAR PEDIDO — ADMIN OFICIAL
@@ -3164,7 +3141,6 @@ app.post(
   }
 );
 
-
 /* ==========================================
    REJEITAR PEDIDO — ADMIN OFICIAL
 ========================================== */
@@ -3248,7 +3224,6 @@ app.post(
   }
 );
 
-
 function calcularIdade(birth) {
     if (typeof birth !== "string" ||
         !/^\d{4}-\d{2}-\d{2}$/.test(birth)) {
@@ -3291,7 +3266,6 @@ async function obterIdadeUsuario(perfilID) {
     const dados = doc.data();
     return calcularIdade(dados.birth);
 }
-
 
 // ===============================
 // START
