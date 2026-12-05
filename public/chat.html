@@ -265,6 +265,14 @@ body{
     border:2px solid #ffd700;
   }
 }
+
+  .backBtn{
+  width:36px;
+  height:36px;
+  flex-shrink:0;
+  object-fit:contain;
+  cursor:pointer;
+}
 </style>
 </head>
 
@@ -272,9 +280,16 @@ body{
 
 <div class="phone">
 
-  <header class="header">
+ <header class="header">
 
-    <div class="userInfo">
+  <img
+    src="ic_back_gray_bg.png"
+    class="backBtn"
+    alt="Voltar"
+    title="Voltar para mensagens"
+    onclick="voltarMensagens()">
+
+  <div class="userInfo">
       <div class="userName" id="userName">Carregando...</div>
 
       <div class="online">
@@ -552,6 +567,14 @@ async function seguirUsuario(){
 }
 
 /* ============================
+   VOLTAR PARA MENSAGENS
+============================ */
+
+function voltarMensagens(){
+  window.location.href = "mensagem.html";
+}
+  
+/* ============================
    MENU
 ============================ */
 
@@ -638,11 +661,6 @@ async function iniciarConversa(){
     );
 
   }
-
-  carregarMensagens();
-}
-
-  conversaID = resultado.conversaID;
 
   carregarMensagens();
 }
