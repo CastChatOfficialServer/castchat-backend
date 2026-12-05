@@ -45,6 +45,91 @@
   width:140px;
   margin-bottom:12px;
 }
+
+/* ===============================
+   CONVERSAS PRIVADAS
+=============================== */
+
+.conversas-area {
+  margin-top: 22px;
+}
+
+.conversas-titulo {
+  color: #ffd700;
+  font-size: 17px;
+  margin: 0 0 14px;
+}
+
+#listaConversas {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.conversa-card {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  background: #141414;
+  border: 1px solid #292929;
+  border-radius: 12px;
+  padding: 12px;
+  cursor: pointer;
+}
+
+.conversa-card:active {
+  background: #222;
+}
+
+.conversa-avatar {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  object-fit: cover;
+  background: #292929;
+  flex-shrink: 0;
+}
+
+.conversa-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.conversa-nome {
+  color: #ffd700;
+  font-size: 14px;
+  font-weight: bold;
+  margin-bottom: 5px;
+}
+
+.conversa-ultima {
+  color: #aaa;
+  font-size: 13px;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.conversa-data {
+  color: #777;
+  font-size: 11px;
+  margin-top: 5px;
+}
+
+.conversas-vazio {
+  color: #888;
+  font-size: 13px;
+  text-align: center;
+  padding: 22px 10px;
+}
+
+.conversas-erro {
+  color: #ff7777;
+  font-size: 13px;
+  text-align: center;
+  padding: 15px;
+}
+  
 </style>
 </head>
 <body>
@@ -69,6 +154,23 @@
       </div>
     </div>
 
+<!-- CONVERSAS PRIVADAS -->
+<div class="conversas-area">
+
+  <h2 class="conversas-titulo">
+    Mensagens privadas
+  </h2>
+
+  <div id="listaConversas">
+
+    <div class="conversas-vazio">
+      Carregando conversas...
+    </div>
+
+  </div>
+
+</div>
+    
     <!-- Presente de moedas -->
     <div class="card" id="presenteCard" style="display:none;" onclick="abrirPresente()">
       <img src="ic_gift_coin.png" alt="gift">
@@ -102,6 +204,7 @@
 </div>
 
 <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-app.js"></script>
+<script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-auth.js"></script>
 <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-firestore.js"></script>
   
 <script>
@@ -124,6 +227,7 @@ if (!firebase.apps.length) {
 }
 
 const db = firebase.firestore();
+const auth = firebase.auth();
 
 // ===============================
 // ELEMENTOS
@@ -142,6 +246,334 @@ const presenteCard =
 // ===============================
 const meuPerfilID =
   localStorage.getItem("perfilID");
+
+  
+// ======================================
+// CONVERSAS PRIVADAS — CASTCHAT
+// ======================================
+
+const API_BASE =
+  "https://castchat-backend.onrender.com";
+
+const listaConversas =
+  document.getElementById("listaConversas");
+
+let usuarioAutenticado = false;
+let carregandoConversas = false;
+let intervaloConversas = null;
+
+// ======================================
+// PROTEÇÃO DE TEXTO HTML
+// ======================================
+
+function escaparHTML(valor) {
+
+  return String(valor ?? "").replace(
+    /[&<>"']/g,
+    caractere => ({
+      "&": "&amp;",
+      "<": "&lt;",
+      ">": "&gt;",
+      '"': "&quot;",
+      "'": "&#039;"
+    })[caractere]
+  );
+
+}
+
+// ======================================
+// DATA DA ÚLTIMA MENSAGEM
+// ======================================
+
+function formatarDataConversa(valor) {
+
+  if (!valor) return "";
+
+  let data = null;
+
+  if (typeof valor === "string" || typeof valor === "number") {
+    data = new Date(valor);
+  } else if (valor.seconds) {
+    data = new Date(valor.seconds * 1000);
+  } else if (valor._seconds) {
+    data = new Date(valor._seconds * 1000);
+  }
+
+  if (!data || isNaN(data.getTime())) {
+    return "";
+  }
+
+  const hoje = new Date();
+
+  if (data.toDateString() === hoje.toDateString()) {
+    return data.toLocaleTimeString("pt-BR", {
+      hour: "2-digit",
+      minute: "2-digit"
+    });
+  }
+
+  return data.toLocaleDateString("pt-BR");
+}
+
+// ======================================
+// TEXTO DA ÚLTIMA MENSAGEM
+// ======================================
+
+function obterTextoUltimaMensagem(ultima) {
+
+  if (!ultima) {
+    return "Inicie uma conversa";
+  }
+
+  if (typeof ultima === "string") {
+    return ultima;
+  }
+
+  return (
+    ultima.texto ||
+    ultima.mensagem ||
+    ultima.conteudo ||
+    ultima.message ||
+    "Mensagem recebida"
+  );
+
+}
+
+// ======================================
+// ABRIR CONVERSA
+// ======================================
+
+function abrirConversaPrivada(participanteID) {
+
+  if (!participanteID) return;
+
+  window.location.href =
+    "chat.html?id=" +
+    encodeURIComponent(participanteID);
+
+}
+
+// ======================================
+// MOSTRAR CONVERSAS
+// ======================================
+
+function renderizarConversas(conversas) {
+
+  listaConversas.innerHTML = "";
+
+  if (!Array.isArray(conversas) || conversas.length === 0) {
+
+    listaConversas.innerHTML = `
+      <div class="conversas-vazio">
+        Você ainda não possui conversas privadas.
+      </div>
+    `;
+
+    return;
+  }
+
+  conversas.forEach(conversa => {
+
+    const participanteID =
+      conversa.participanteID;
+
+    if (!participanteID) return;
+
+    const nome =
+      escaparHTML(conversa.nome || "Usuário");
+
+    const foto =
+      conversa.foto
+        ? escaparHTML(conversa.foto)
+        : "";
+
+    const ultimaMensagem =
+      escaparHTML(
+        obterTextoUltimaMensagem(conversa.ultimaMensagem)
+      );
+
+    const data =
+      formatarDataConversa(
+        conversa.atualizadoEm
+      );
+
+    const card = document.createElement("div");
+
+    card.className = "conversa-card";
+
+    card.innerHTML = `
+      ${
+        foto
+          ? `<img
+              class="conversa-avatar"
+              src="${foto}"
+              alt="Avatar"
+              onerror="this.style.display='none'"
+            >`
+          : `<div class="conversa-avatar"></div>`
+      }
+
+      <div class="conversa-info">
+
+        <div class="conversa-nome">
+          ${nome}
+        </div>
+
+        <div class="conversa-ultima">
+          ${ultimaMensagem}
+        </div>
+
+        <div class="conversa-data">
+          ${escaparHTML(data)}
+        </div>
+
+      </div>
+    `;
+
+    card.addEventListener("click", () => {
+      abrirConversaPrivada(participanteID);
+    });
+
+    listaConversas.appendChild(card);
+
+  });
+
+}
+
+// ======================================
+// BUSCAR CONVERSAS NO BACKEND
+// ======================================
+
+async function carregarConversasPrivadas() {
+
+  if (
+    !usuarioAutenticado ||
+    !auth.currentUser ||
+    !navigator.onLine ||
+    carregandoConversas
+  ) {
+    return;
+  }
+
+  carregandoConversas = true;
+
+  try {
+
+    const token =
+      await auth.currentUser.getIdToken();
+
+    const resposta = await fetch(
+      API_BASE + "/api/chat-privado/conversas",
+      {
+        method: "GET",
+        headers: {
+          "Authorization": "Bearer " + token,
+          "Content-Type": "application/json"
+        },
+        cache: "no-store"
+      }
+    );
+
+    const dados = await resposta.json();
+
+    if (!resposta.ok || dados.sucesso !== true) {
+
+      throw new Error(
+        dados.erro ||
+        "Não foi possível carregar as conversas."
+      );
+
+    }
+
+    renderizarConversas(
+      dados.conversas || []
+    );
+
+  } catch (erro) {
+
+    console.error(
+      "Erro ao carregar conversas privadas:",
+      erro
+    );
+
+    if (!listaConversas.children.length) {
+
+      listaConversas.innerHTML = `
+        <div class="conversas-erro">
+          Não foi possível carregar suas conversas.
+          Tente novamente.
+        </div>
+      `;
+
+    }
+
+  } finally {
+
+    carregandoConversas = false;
+
+  }
+
+}
+
+// ======================================
+// ATUALIZAÇÃO DA PÁGINA
+// ======================================
+
+function carregarPagina() {
+
+  carregarConversasPrivadas();
+
+}
+
+// ======================================
+// AUTENTICAÇÃO FIREBASE
+// ======================================
+
+auth.onAuthStateChanged(async usuario => {
+
+  usuarioAutenticado = !!usuario;
+
+  if (intervaloConversas) {
+
+    clearInterval(intervaloConversas);
+
+    intervaloConversas = null;
+
+  }
+
+  if (!usuario) {
+
+    listaConversas.innerHTML = `
+      <div class="conversas-vazio">
+        Faça login para visualizar suas mensagens.
+      </div>
+    `;
+
+    return;
+  }
+
+  if (!localStorage.getItem("perfilID")) {
+
+    listaConversas.innerHTML = `
+      <div class="conversas-erro">
+        Não foi possível identificar seu perfil.
+      </div>
+    `;
+
+    return;
+  }
+
+  await carregarConversasPrivadas();
+
+  // Atualiza a lista a cada 10 segundos.
+  intervaloConversas = setInterval(() => {
+
+    carregarConversasPrivadas();
+
+  }, 10000);
+
+});
+
 
 // ===============================
 // PRESENTE
