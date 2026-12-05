@@ -1411,8 +1411,20 @@ app.post(
       const resultado = await db.runTransaction(
         async (transaction) => {
 
-          const conversa = await transaction.get(conversaRef);
+          const [
+  conversa,
+  bloqueioMeuSnap,
+  bloqueioAlvoSnap
+] = await Promise.all([
+  transaction.get(conversaRef),
+  transaction.get(bloqueioMeu),
+  transaction.get(bloqueioAlvo)
+]);
 
+if (bloqueioMeuSnap.exists || bloqueioAlvoSnap.exists) {
+  throw new Error("BLOQUEIO_EXISTENTE");
+}
+          
           if (conversa.exists) {
 
             const dados = conversa.data();
@@ -1568,6 +1580,34 @@ app.post(
         });
       }
 
+      // VERIFICA BLOQUEIO NOS DOIS SENTIDOS
+      const bloqueioMeu = referenciaBloqueio(
+        remetenteID,
+        destinatarioID
+      );
+      
+      const bloqueioAlvo = referenciaBloqueio(
+        destinatarioID,
+        remetenteID
+      );
+      
+      const [
+        bloqueioMeuSnap,
+        bloqueioAlvoSnap
+      ] = await Promise.all([
+        bloqueioMeu.get(),
+        bloqueioAlvo.get()
+      ]);
+      
+      if (bloqueioMeuSnap.exists || bloqueioAlvoSnap.exists) {
+        return res.status(403).json({
+          sucesso: false,
+          bloqueado: true,
+          naoEnviada: true,
+          erro: "Esta mensagem não foi enviada."
+        });
+      }
+      
       // MODERAÇÃO:
       // Esta função será implementada na etapa 6.
       // Ela também cuidará da exceção do perfil oficial 10000.
@@ -1580,11 +1620,21 @@ app.post(
 
       // Se a mensagem for proibida, não será entregue nem salva
       if (!moderacao.permitida) {
-        return res.status(moderacao.status || 422).json({
+               return res.status(moderacao.status || 422).json({
+
           sucesso: false,
+
           erro: moderacao.mensagem || "Mensagem não permitida.",
+
           infracoes: moderacao.infracoes || 0,
-          suspensoAte: moderacao.suspensoAte || null
+
+          suspensoAte: moderacao.suspensoAte || null,
+
+          avisoDuracaoMs: moderacao.avisoDuracaoMs || 5000,
+
+          desconectarAposAviso:
+            moderacao.desconectarAposAviso === true
+
         });
       }
 
@@ -1671,6 +1721,17 @@ app.get(
         });
       }
 
+      // Verifica bloqueios nos dois sentidos
+      const bloqueioMeu = referenciaBloqueio(
+        meuID,
+        destinatarioID
+      );
+      
+      const bloqueioAlvo = referenciaBloqueio(
+        destinatarioID,
+        meuID
+      );
+      
       // Localiza a conversa
       const conversaRef = db
         .collection("conversas_privadas")
@@ -2078,7 +2139,7 @@ async function registrarInfracao({
 
     // A terceira infração acionará a suspensão
     // que será implementada no Código 8.
-    if (total >= 3) {
+  if (total >= 3) {
 
       const suspensao = await aplicarSuspensao30Dias(
         idUsuario,
@@ -2086,21 +2147,39 @@ async function registrarInfracao({
       );
 
       return {
+
         infracoes: total,
+
         suspenso: true,
+
         suspensoAte: suspensao.suspensoAte,
-        mensagem:
-          "Você atingiu três infrações. Sua conta foi suspensa por 30 dias."
+
+        avisoDuracaoMs: 5000,
+
+        desconectarAposAviso: true,
+
+        mensagem: "Sua conta será desconectada por 30 dias."
+
       };
 
     }
 
     return {
+
       infracoes: total,
+
       suspenso: false,
+
+      avisoDuracaoMs: 5000,
+
+      desconectarAposAviso: false,
+
       mensagem: total === 1
+
         ? "Primeira infração: sua mensagem foi bloqueada. Atenção às regras do CastChat."
+
         : "Segunda infração: sua mensagem foi bloqueada. Uma nova infração resultará em suspensão."
+
     };
 
   } catch (erro) {
@@ -2386,6 +2465,386 @@ app.get(
 
   }
 );
+
+// =============================================
+// 10. SISTEMA DE SEGUIR E BLOQUEAR
+// =============================================
+
+function referenciaBloqueio(perfilID, outroID) {
+  return db.collection("usuarios")
+    .doc(String(perfilID))
+    .collection("bloqueados")
+    .doc(String(outroID));
+}
+
+function referenciaSeguindo(perfilID, outroID) {
+  return db.collection("usuarios")
+    .doc(String(perfilID))
+    .collection("seguindo")
+    .doc(String(outroID));
+}
+
+function referenciaSeguidor(perfilID, outroID) {
+  return db.collection("usuarios")
+    .doc(String(perfilID))
+    .collection("seguidores")
+    .doc(String(outroID));
+}
+
+// ---------------------------------------------
+// SEGUIR UM PERFIL
+// ---------------------------------------------
+
+app.post(
+  "/api/usuarios/:id/seguir",
+  autenticarParticipante,
+  async (req, res) => {
+
+    const meuID = String(req.participante.perfilID);
+    const alvoID = String(req.params.id);
+
+    if (!/^\d+$/.test(alvoID) || meuID === alvoID) {
+      return res.status(400).json({
+        sucesso: false,
+        erro: "Perfil inválido."
+      });
+    }
+
+    try {
+
+      await db.runTransaction(async (tx) => {
+
+        const meuPerfil = db.collection("usuarios").doc(meuID);
+        const perfilAlvo = db.collection("usuarios").doc(alvoID);
+
+        const seguindo = referenciaSeguindo(meuID, alvoID);
+        const seguidor = referenciaSeguidor(alvoID, meuID);
+
+        const bloqueio1 = referenciaBloqueio(meuID, alvoID);
+        const bloqueio2 = referenciaBloqueio(alvoID, meuID);
+
+        const [
+          meuSnap,
+          alvoSnap,
+          seguindoSnap,
+          seguidorSnap,
+          bloqueio1Snap,
+          bloqueio2Snap
+        ] = await Promise.all([
+          tx.get(meuPerfil),
+          tx.get(perfilAlvo),
+          tx.get(seguindo),
+          tx.get(seguidor),
+          tx.get(bloqueio1),
+          tx.get(bloqueio2)
+        ]);
+
+        if (!meuSnap.exists || !alvoSnap.exists) {
+          throw new Error("Perfil não encontrado.");
+        }
+
+        if (bloqueio1Snap.exists || bloqueio2Snap.exists) {
+          throw new Error("Não é possível seguir este perfil.");
+        }
+
+        if (!seguindoSnap.exists && !seguidorSnap.exists) {
+
+          tx.set(seguindo, {
+            perfilID: alvoID,
+            criadoEm: admin.firestore.FieldValue.serverTimestamp()
+          });
+
+          tx.set(seguidor, {
+            perfilID: meuID,
+            criadoEm: admin.firestore.FieldValue.serverTimestamp()
+          });
+
+          tx.set(meuPerfil, {
+            seguindoCount: admin.firestore.FieldValue.increment(1)
+          }, { merge: true });
+
+          tx.set(perfilAlvo, {
+            followersCount: admin.firestore.FieldValue.increment(1)
+          }, { merge: true });
+
+        } else if (seguindoSnap.exists !== seguidorSnap.exists) {
+
+          // Corrige uma relação incompleta sem alterar contadores.
+
+          if (!seguindoSnap.exists) {
+            tx.set(seguindo, {
+              perfilID: alvoID,
+              criadoEm: admin.firestore.FieldValue.serverTimestamp()
+            });
+          }
+
+          if (!seguidorSnap.exists) {
+            tx.set(seguidor, {
+              perfilID: meuID,
+              criadoEm: admin.firestore.FieldValue.serverTimestamp()
+            });
+          }
+
+        }
+
+      });
+
+      return res.json({
+        sucesso: true,
+        seguindo: true
+      });
+
+    } catch (erro) {
+
+      return res.status(400).json({
+        sucesso: false,
+        erro: erro.message || "Não foi possível seguir."
+      });
+
+    }
+
+  }
+);
+
+// ---------------------------------------------
+// BLOQUEAR UM PERFIL
+// ---------------------------------------------
+
+app.post(
+  "/api/usuarios/:id/bloquear",
+  autenticarParticipante,
+  async (req, res) => {
+
+    const meuID = String(req.participante.perfilID);
+    const alvoID = String(req.params.id);
+
+    if (!/^\d+$/.test(alvoID) || meuID === alvoID) {
+      return res.status(400).json({
+        sucesso: false,
+        erro: "Perfil inválido."
+      });
+    }
+
+    try {
+
+      await db.runTransaction(async (tx) => {
+
+        const meuPerfil = db.collection("usuarios").doc(meuID);
+        const perfilAlvo = db.collection("usuarios").doc(alvoID);
+
+        const bloqueio = referenciaBloqueio(meuID, alvoID);
+
+        const meuSeguindo = referenciaSeguindo(meuID, alvoID);
+        const outroSeguindo = referenciaSeguindo(alvoID, meuID);
+
+        const meuSeguidor = referenciaSeguidor(meuID, alvoID);
+        const outroSeguidor = referenciaSeguidor(alvoID, meuID);
+
+        const [
+          meuSnap,
+          alvoSnap,
+          bloqueioSnap,
+          meuSeguindoSnap,
+          outroSeguindoSnap,
+          meuSeguidorSnap,
+          outroSeguidorSnap
+        ] = await Promise.all([
+          tx.get(meuPerfil),
+          tx.get(perfilAlvo),
+          tx.get(bloqueio),
+          tx.get(meuSeguindo),
+          tx.get(outroSeguindo),
+          tx.get(meuSeguidor),
+          tx.get(outroSeguidor)
+        ]);
+
+        if (!meuSnap.exists || !alvoSnap.exists) {
+          throw new Error("Perfil não encontrado.");
+        }
+
+        tx.set(bloqueio, {
+          perfilID: alvoID,
+          criadoEm: admin.firestore.FieldValue.serverTimestamp()
+        }, { merge: true });
+
+        const euSeguia = meuSeguindoSnap.exists || outroSeguidorSnap.exists;
+        const alvoMeSeguia = outroSeguindoSnap.exists || meuSeguidorSnap.exists;
+
+        // Remove as relações nos dois sentidos.
+
+        tx.delete(meuSeguindo);
+        tx.delete(outroSeguindo);
+        tx.delete(meuSeguidor);
+        tx.delete(outroSeguidor);
+
+        if (euSeguia) {
+
+          tx.set(meuPerfil, {
+            seguindoCount: admin.firestore.FieldValue.increment(-1)
+          }, { merge: true });
+
+          tx.set(perfilAlvo, {
+            followersCount: admin.firestore.FieldValue.increment(-1)
+          }, { merge: true });
+
+        }
+
+        if (alvoMeSeguia) {
+
+          tx.set(perfilAlvo, {
+            seguindoCount: admin.firestore.FieldValue.increment(-1)
+          }, { merge: true });
+
+          tx.set(meuPerfil, {
+            followersCount: admin.firestore.FieldValue.increment(-1)
+          }, { merge: true });
+
+        }
+
+      });
+
+      return res.json({
+        sucesso: true,
+        bloqueado: true
+      });
+
+    } catch (erro) {
+
+      console.error("Erro ao bloquear perfil:", erro);
+
+      return res.status(400).json({
+        sucesso: false,
+        erro: erro.message || "Não foi possível bloquear."
+      });
+
+    }
+
+  }
+);
+
+
+// =============================================
+// 11. LISTAR E DESBLOQUEAR USUÁRIOS
+// =============================================
+
+// ---------------------------------------------
+// LISTAR USUÁRIOS BLOQUEADOS
+// ---------------------------------------------
+
+app.get(
+  "/api/bloqueados",
+  autenticarParticipante,
+  async (req, res) => {
+
+    const meuID = String(req.participante.perfilID);
+
+    try {
+
+      const resultado = await db
+        .collection("usuarios")
+        .doc(meuID)
+        .collection("bloqueados")
+        .get();
+
+      const bloqueados = await Promise.all(
+        resultado.docs.map(async (doc) => {
+
+          const perfilSnap = await db
+            .collection("usuarios")
+            .doc(doc.id)
+            .get();
+
+          if (!perfilSnap.exists) {
+            return null;
+          }
+
+          const perfil = perfilSnap.data();
+
+          return {
+            perfilID: doc.id,
+            nome: perfil.nome || perfil.name || "Usuário",
+            foto: perfil.foto || perfil.avatar || null,
+            bloqueadoEm: doc.data().criadoEm || null
+          };
+
+        })
+      );
+
+      return res.status(200).json({
+        sucesso: true,
+        bloqueados: bloqueados.filter(Boolean),
+        quantidade: bloqueados.filter(Boolean).length
+      });
+
+    } catch (erro) {
+
+      console.error("Erro ao listar bloqueados:", erro);
+
+      return res.status(500).json({
+        sucesso: false,
+        erro: "Não foi possível carregar os usuários bloqueados."
+      });
+
+    }
+
+  }
+);
+
+// ---------------------------------------------
+// DESBLOQUEAR USUÁRIO
+// ---------------------------------------------
+
+app.delete(
+  "/api/bloqueados/:id",
+  autenticarParticipante,
+  async (req, res) => {
+
+    const meuID = String(req.participante.perfilID);
+    const alvoID = String(req.params.id);
+
+    if (!/^\d+$/.test(alvoID) || meuID === alvoID) {
+      return res.status(400).json({
+        sucesso: false,
+        erro: "Perfil inválido."
+      });
+    }
+
+    try {
+
+      const bloqueio = referenciaBloqueio(meuID, alvoID);
+
+      await db.runTransaction(async (tx) => {
+
+        const bloqueioSnap = await tx.get(bloqueio);
+
+        if (!bloqueioSnap.exists) {
+          throw new Error("Este usuário não está bloqueado.");
+        }
+
+        tx.delete(bloqueio);
+
+      });
+
+      return res.status(200).json({
+        sucesso: true,
+        desbloqueado: true
+      });
+
+    } catch (erro) {
+
+      const naoEncontrado =
+        erro.message === "Este usuário não está bloqueado.";
+
+      return res.status(naoEncontrado ? 404 : 500).json({
+        sucesso: false,
+        erro: erro.message || "Não foi possível desbloquear este usuário."
+      });
+
+    }
+
+  }
+);
+
 
 /* ==========================================
    CASTCHAT 2.0 — NAMORADOS PREMIUM
@@ -2949,14 +3408,21 @@ app.get(
             ? comprador.data()
             : {};
 
-          return {
-            pedidoID: doc.id,
-            ...dados,
-            comprador: {
-              perfilID: String(dados.compradorID),
-              nickname: perfil.nickname || perfil.nome || "Usuário",
-              avatar: perfil.avatar || null
-            }
+            return {
+    permitida: false,
+    status: resultado.suspenso ? 403 : 422,
+
+    mensagem: resultado.mensagem ||
+      "Sua mensagem foi bloqueada por conter conteúdo proibido.",
+
+    infracoes: resultado.infracoes || 0,
+
+    suspensoAte: resultado.suspensoAte || null,
+
+    avisoDuracaoMs: 5000,
+
+    desconectarAposAviso: resultado.suspenso === true
+  };
           };
 
         })
