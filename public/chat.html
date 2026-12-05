@@ -622,6 +622,26 @@ async function iniciarConversa(){
     }
   );
 
+  console.log("RESPOSTA AO INICIAR CONVERSA:", resultado);
+
+  conversaID = resultado.conversaID;
+
+  if(!conversaID){
+
+    console.error(
+      "O backend não retornou conversaID:",
+      resultado
+    );
+
+    throw new Error(
+      "O servidor não retornou o ID da conversa."
+    );
+
+  }
+
+  carregarMensagens();
+}
+
   conversaID = resultado.conversaID;
 
   carregarMensagens();
