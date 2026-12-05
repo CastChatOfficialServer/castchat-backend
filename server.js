@@ -3376,6 +3376,7 @@ app.get(
   }
 );
 
+
 /* ==========================================
    LISTAR PEDIDOS PENDENTES — ADMIN
 ========================================== */
@@ -3408,21 +3409,11 @@ app.get(
             ? comprador.data()
             : {};
 
-            return {
-    permitida: false,
-    status: resultado.suspenso ? 403 : 422,
-
-    mensagem: resultado.mensagem ||
-      "Sua mensagem foi bloqueada por conter conteúdo proibido.",
-
-    infracoes: resultado.infracoes || 0,
-
-    suspensoAte: resultado.suspensoAte || null,
-
-    avisoDuracaoMs: 5000,
-
-    desconectarAposAviso: resultado.suspenso === true
-  };
+          return {
+            ...dados,
+            pedidoID: doc.id,
+            compradorID: dados.compradorID,
+            comprador: perfil
           };
 
         })
@@ -3446,6 +3437,7 @@ app.get(
 
   }
 );
+
 
 /* ==========================================
    APROVAR PEDIDO — ADMIN OFICIAL
