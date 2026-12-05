@@ -1,0 +1,891 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CastChat - Chat privado</title>
+
+<style>
+*{box-sizing:border-box}
+
+body{
+  background:#000;
+  margin:0;
+  font-family:sans-serif;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  min-height:100vh;
+  color:#fff;
+}
+
+.phone{
+  width:380px;
+  max-width:100%;
+  height:95vh;
+  min-height:500px;
+  background:#000;
+  border:3px solid #ffd700;
+  border-radius:30px;
+  padding:14px;
+  overflow:hidden;
+  box-shadow:0 0 30px #ffd70033;
+  position:relative;
+  display:flex;
+  flex-direction:column;
+}
+
+.header{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:8px;
+  border-bottom:1px solid #333;
+  padding:8px 2px 13px;
+  flex-shrink:0;
+}
+
+.userInfo{
+  min-width:0;
+  flex:1;
+}
+
+.userName{
+  color:#ffd700;
+  font-size:17px;
+  font-weight:bold;
+  overflow:hidden;
+  text-overflow:ellipsis;
+  white-space:nowrap;
+}
+
+.online{
+  display:flex;
+  align-items:center;
+  gap:5px;
+  font-size:12px;
+  color:#00e676;
+  margin-top:5px;
+}
+
+.online img{
+  width:15px;
+  height:15px;
+  object-fit:contain;
+}
+
+.headerActions{
+  display:flex;
+  align-items:center;
+  gap:9px;
+}
+
+.followBtn{
+  background:#ffd700;
+  color:#000;
+  border:0;
+  padding:9px 13px;
+  border-radius:8px;
+  font-weight:bold;
+  cursor:pointer;
+  white-space:nowrap;
+}
+
+.followBtn.hidden{
+  display:none;
+}
+
+.moreBtn{
+  width:35px;
+  height:35px;
+  object-fit:contain;
+  cursor:pointer;
+}
+
+.menu{
+  position:absolute;
+  top:65px;
+  right:14px;
+  width:175px;
+  background:#171717;
+  border:1px solid #ffd700;
+  border-radius:12px;
+  padding:7px;
+  z-index:20;
+  box-shadow:0 5px 20px #000;
+}
+
+.menu.hidden{
+  display:none;
+}
+
+.menu button{
+  width:100%;
+  background:transparent;
+  border:0;
+  color:#fff;
+  padding:12px;
+  text-align:left;
+  cursor:pointer;
+  border-radius:7px;
+}
+
+.menu button:hover{
+  background:#292929;
+}
+
+.menu .cancel{
+  color:#ffd700;
+}
+
+.messages{
+  flex:1;
+  overflow-y:auto;
+  padding:15px 3px;
+  display:flex;
+  flex-direction:column;
+  gap:12px;
+}
+
+.message{
+  max-width:82%;
+  padding:10px 12px;
+  border-radius:13px;
+  background:#181818;
+  border:1px solid #333;
+  word-break:break-word;
+  position:relative;
+  font-size:14px;
+}
+
+.message.mine{
+  align-self:flex-end;
+  background:#302800;
+  border-color:#8a7100;
+}
+
+.message.theirs{
+  align-self:flex-start;
+}
+
+.messageTime{
+  display:block;
+  text-align:right;
+  color:#999;
+  font-size:10px;
+  margin-top:5px;
+}
+
+.failedMessage{
+  display:flex;
+  align-items:center;
+  gap:7px;
+  color:#ff7777;
+  font-size:12px;
+  margin-top:6px;
+}
+
+.failedMessage img{
+  width:17px;
+  height:17px;
+  object-fit:contain;
+}
+
+.composer{
+  display:flex;
+  align-items:center;
+  gap:8px;
+  padding-top:10px;
+  border-top:1px solid #333;
+  flex-shrink:0;
+}
+
+.composer input{
+  flex:1;
+  min-width:0;
+  background:#171717;
+  color:#fff;
+  border:1px solid #444;
+  border-radius:20px;
+  padding:13px;
+  outline:none;
+}
+
+.sendBtn{
+  width:43px;
+  height:43px;
+  border:0;
+  border-radius:50%;
+  background:#ffd700;
+  color:#000;
+  font-size:19px;
+  font-weight:bold;
+  cursor:pointer;
+}
+
+.sendBtn:disabled{
+  opacity:.5;
+  cursor:not-allowed;
+}
+
+.notice{
+  position:absolute;
+  bottom:75px;
+  left:20px;
+  right:20px;
+  background:#252525;
+  border:1px solid #ffd700;
+  color:#fff;
+  padding:12px;
+  border-radius:10px;
+  text-align:center;
+  z-index:30;
+  font-size:13px;
+}
+
+.notice.hidden{
+  display:none;
+}
+
+.empty{
+  text-align:center;
+  color:#777;
+  margin:auto;
+  font-size:13px;
+}
+
+@media(max-width:420px){
+  body{align-items:stretch}
+  .phone{
+    width:100%;
+    height:100dvh;
+    min-height:0;
+    border-radius:0;
+    border:2px solid #ffd700;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<div class="phone">
+
+  <header class="header">
+
+    <div class="userInfo">
+      <div class="userName" id="userName">Carregando...</div>
+
+      <div class="online">
+        <img src="ic_online_dm.png" alt="">
+        <span id="onlineText">Online</span>
+      </div>
+    </div>
+
+    <div class="headerActions">
+
+      <button
+        class="followBtn hidden"
+        id="followBtn"
+        onclick="seguirUsuario()">
+        Seguir
+      </button>
+
+      <img
+        src="ic_user_profile_more.png"
+        class="moreBtn"
+        alt="Mais opções"
+        onclick="alternarMenu()">
+
+    </div>
+
+  </header>
+
+  <div class="menu hidden" id="userMenu">
+
+    <button id="menuFollow" onclick="seguirUsuario()">
+      Seguir
+    </button>
+
+    <button onclick="bloquearUsuario()">
+      Bloquear
+    </button>
+
+    <button onclick="denunciarUsuario()">
+      Denunciar
+    </button>
+
+    <button class="cancel" onclick="alternarMenu()">
+      Cancelar
+    </button>
+
+  </div>
+
+  <main class="messages" id="messages">
+    <div class="empty">Carregando conversa...</div>
+  </main>
+
+  <form class="composer" id="messageForm">
+
+    <input
+      type="text"
+      id="messageInput"
+      placeholder="Digite uma mensagem..."
+      maxlength="5000"
+      autocomplete="off">
+
+    <button class="sendBtn" id="sendBtn" type="submit">
+      ➤
+    </button>
+
+  </form>
+
+  <div class="notice hidden" id="notice"></div>
+
+</div>
+
+<!-- FIREBASE -->
+<script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-app.js"></script>
+<script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-auth.js"></script>
+<script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-firestore.js"></script>
+
+<script>
+const firebaseConfig = {
+  apiKey: "AIzaSyBAOQC_mEjF-m5fdEO2no1-XfsQUjZc2mU",
+  authDomain: "amongchat-848f9.firebaseapp.com",
+  projectId: "amongchat-848f9",
+  storageBucket: "amongchat-848f9.firebasestorage.app",
+  messagingSenderId: "317096866187",
+  appId: "1:317096866187:web:fc4be8871cc5a9e7f43f8e",
+  measurementId: "G-ZFE9C5E595"
+};
+
+if(!firebase.apps.length){
+  firebase.initializeApp(firebaseConfig);
+}
+
+const auth = firebase.auth();
+const db = firebase.firestore();
+
+const API = "https://castchat-backend.onrender.com";
+
+let meuID = null;
+let alvoID = null;
+let conversaID = null;
+let seguindo = false;
+let unsubscribeMensagens = null;
+let unsubscribePerfil = null;
+let avisoTimer = null;
+let enviando = false;
+let mensagensTemporarias = [];
+
+const params = new URLSearchParams(location.search);
+
+alvoID = String(
+  params.get("id") ||
+  params.get("perfilID") ||
+  ""
+).trim();
+
+const nomeEl = document.getElementById("userName");
+const messagesEl = document.getElementById("messages");
+const inputEl = document.getElementById("messageInput");
+const sendBtn = document.getElementById("sendBtn");
+const followBtn = document.getElementById("followBtn");
+const menuFollow = document.getElementById("menuFollow");
+const userMenu = document.getElementById("userMenu");
+const notice = document.getElementById("notice");
+
+/* ============================
+   AVISOS
+============================ */
+
+function mostrarAviso(texto, duracao=3000){
+
+  clearTimeout(avisoTimer);
+
+  notice.textContent = texto;
+  notice.classList.remove("hidden");
+
+  avisoTimer = setTimeout(()=>{
+    notice.classList.add("hidden");
+  }, duracao);
+}
+
+/* ============================
+   AUTENTICAÇÃO
+============================ */
+
+async function obterToken(){
+
+  const usuario = auth.currentUser;
+
+  if(!usuario){
+    throw new Error("Faça login novamente.");
+  }
+
+  return await usuario.getIdToken();
+}
+
+async function requisicaoAPI(caminho, opcoes={}){
+
+  const token = await obterToken();
+
+  const resposta = await fetch(API + caminho, {
+    ...opcoes,
+    headers:{
+      "Content-Type":"application/json",
+      "Authorization":"Bearer " + token,
+      ...(opcoes.headers || {})
+    }
+  });
+
+  const dados = await resposta.json().catch(()=>({}));
+
+  if(!resposta.ok){
+    const erro = new Error(
+      dados.erro || "Não foi possível completar a operação."
+    );
+
+    erro.status = resposta.status;
+    erro.dados = dados;
+
+    throw erro;
+  }
+
+  return dados;
+}
+
+/* ============================
+   PERFIL DO DESTINATÁRIO
+============================ */
+
+async function carregarPerfil(){
+
+  if(!/^\d+$/.test(alvoID)){
+    mostrarAviso("Perfil inválido.");
+    return;
+  }
+
+  const doc = await db.collection("usuarios")
+    .doc(alvoID)
+    .get();
+
+  if(!doc.exists){
+    mostrarAviso("Usuário não encontrado.");
+    return;
+  }
+
+  const perfil = doc.data() || {};
+
+  nomeEl.textContent =
+    perfil.nome || perfil.name || "Usuário";
+
+  verificarSeguimento();
+
+  if(unsubscribePerfil){
+    unsubscribePerfil();
+  }
+
+  unsubscribePerfil = db.collection("usuarios")
+    .doc(alvoID)
+    .onSnapshot(snapshot=>{
+      if(snapshot.exists){
+        const dados = snapshot.data() || {};
+        nomeEl.textContent =
+          dados.nome || dados.name || "Usuário";
+      }
+    });
+}
+
+/* ============================
+   SEGUIR
+============================ */
+
+async function verificarSeguimento(){
+
+  try{
+
+    const resultado = await db.collection("usuarios")
+      .doc(meuID)
+      .collection("seguindo")
+      .doc(alvoID)
+      .get();
+
+    seguindo = resultado.exists;
+
+    atualizarBotaoSeguir();
+
+  }catch(erro){
+    console.error("Erro ao verificar seguimento:", erro);
+  }
+}
+
+function atualizarBotaoSeguir(){
+
+  followBtn.classList.toggle("hidden", seguindo);
+  menuFollow.style.display = seguindo ? "none" : "block";
+}
+
+async function seguirUsuario(){
+
+  try{
+
+    await requisicaoAPI(
+      "/api/usuarios/" + encodeURIComponent(alvoID) + "/seguir",
+      {method:"POST", body:JSON.stringify({})}
+    );
+
+    seguindo = true;
+    atualizarBotaoSeguir();
+
+    userMenu.classList.add("hidden");
+
+    mostrarAviso("Agora você está seguindo este usuário.");
+
+  }catch(erro){
+
+    mostrarAviso(erro.message);
+
+  }
+}
+
+/* ============================
+   MENU
+============================ */
+
+function alternarMenu(){
+  userMenu.classList.toggle("hidden");
+}
+
+async function bloquearUsuario(){
+
+  userMenu.classList.add("hidden");
+
+  if(!confirm("Tem certeza que deseja bloquear este usuário?")){
+    return;
+  }
+
+  try{
+
+    await requisicaoAPI(
+      "/api/usuarios/" + encodeURIComponent(alvoID) + "/bloquear",
+      {method:"POST", body:JSON.stringify({})}
+    );
+
+    mostrarAviso("Usuário bloqueado.");
+
+    setTimeout(()=>{
+      window.location.href = "perfil.html?id=" + encodeURIComponent(alvoID);
+    }, 1200);
+
+  }catch(erro){
+
+    mostrarAviso(erro.message);
+
+  }
+}
+
+async function denunciarUsuario(){
+
+  userMenu.classList.add("hidden");
+
+  const categoria = prompt(
+    "Informe a categoria da denúncia:\n\n" +
+    "1 - Assédio\n" +
+    "2 - Conteúdo impróprio\n" +
+    "3 - Spam\n" +
+    "4 - Ameaça\n" +
+    "5 - Outro"
+  );
+
+  if(!categoria) return;
+
+  mostrarAviso("A denúncia ainda não está conectada ao servidor.");
+
+}
+
+/* ============================
+   CRIAR / RECUPERAR CONVERSA
+============================ */
+
+async function iniciarConversa(){
+
+  const resultado = await requisicaoAPI(
+    "/api/chat-privado/conversas",
+    {
+      method:"POST",
+      body:JSON.stringify({
+        destinatarioID:alvoID
+      })
+    }
+  );
+
+  conversaID = resultado.conversaID;
+
+  carregarMensagens();
+}
+
+/* ============================
+   HISTÓRICO EM TEMPO REAL
+============================ */
+
+function carregarMensagens(){
+
+  if(unsubscribeMensagens){
+    unsubscribeMensagens();
+  }
+
+  messagesEl.innerHTML = "";
+
+  unsubscribeMensagens = db
+    .collection("conversas_privadas")
+    .doc(conversaID)
+    .collection("mensagens")
+    .orderBy("criadoEm","asc")
+    .onSnapshot(snapshot=>{
+
+      messagesEl.innerHTML = "";
+
+      if(snapshot.empty && mensagensTemporarias.length === 0){
+        messagesEl.innerHTML =
+          '<div class="empty">Envie a primeira mensagem!</div>';
+      }
+
+      snapshot.forEach(doc=>{
+        renderizarMensagem(doc.data());
+      });
+
+      mensagensTemporarias.forEach(renderizarFalha);
+
+      messagesEl.scrollTop = messagesEl.scrollHeight;
+
+    }, erro=>{
+      console.error("Erro ao carregar mensagens:", erro);
+      mostrarAviso("Não foi possível atualizar as mensagens.");
+    });
+}
+
+/* ============================
+   RENDERIZAR MENSAGENS
+============================ */
+
+function renderizarMensagem(mensagem){
+
+  const minha = String(mensagem.remetenteID) === meuID;
+
+  const div = document.createElement("div");
+
+  div.className = "message " + (minha ? "mine" : "theirs");
+
+  const texto = document.createElement("div");
+  texto.textContent = mensagem.texto || "";
+
+  const horario = document.createElement("span");
+  horario.className = "messageTime";
+
+  if(mensagem.criadoEm && mensagem.criadoEm.toDate){
+    horario.textContent =
+      mensagem.criadoEm.toDate().toLocaleTimeString(
+        "pt-BR",
+        {hour:"2-digit",minute:"2-digit"}
+      );
+  }
+
+  div.appendChild(texto);
+  div.appendChild(horario);
+
+  messagesEl.appendChild(div);
+}
+
+function renderizarFalha(mensagem){
+
+  const div = document.createElement("div");
+  div.className = "message mine";
+
+  const texto = document.createElement("div");
+  texto.textContent = mensagem.texto;
+
+  const falha = document.createElement("div");
+  falha.className = "failedMessage";
+
+  const img = document.createElement("img");
+  img.src = "ic_send_fail.png";
+  img.alt = "Não enviada";
+
+  const legenda = document.createElement("span");
+  legenda.textContent = "Mensagem não enviada";
+
+  falha.appendChild(img);
+  falha.appendChild(legenda);
+
+  div.appendChild(texto);
+  div.appendChild(falha);
+
+  messagesEl.appendChild(div);
+}
+
+/* ============================
+   ENVIAR MENSAGEM
+============================ */
+
+document.getElementById("messageForm")
+.addEventListener("submit", async evento=>{
+
+  evento.preventDefault();
+
+  if(enviando) return;
+
+  const texto = inputEl.value.trim();
+
+  if(!texto || !conversaID) return;
+
+  enviando = true;
+  sendBtn.disabled = true;
+
+  inputEl.value = "";
+
+  try{
+
+    await requisicaoAPI(
+      "/api/chat-privado/enviar",
+      {
+        method:"POST",
+        body:JSON.stringify({
+          conversaID,
+          texto
+        })
+      }
+    );
+
+  }catch(erro){
+
+    if(erro.dados && erro.dados.bloqueado){
+
+      mensagensTemporarias.push({texto});
+
+      renderizarFalha({texto});
+
+      messagesEl.scrollTop = messagesEl.scrollHeight;
+
+    }else if(
+      erro.dados &&
+      erro.dados.desconectarAposAviso === true
+    ){
+
+      mostrarAviso(
+        erro.dados.erro || "Sua conta será desconectada por 30 dias.",
+        5000
+      );
+
+      setTimeout(async()=>{
+        await auth.signOut();
+        localStorage.removeItem("perfilID");
+        window.location.href = "login.html";
+      }, 5000);
+
+    }else if(erro.dados && erro.dados.infracoes){
+
+      mostrarAviso(erro.dados.erro, 5000);
+
+    }else{
+
+      inputEl.value = texto;
+      mostrarAviso(erro.message);
+
+    }
+
+  }finally{
+
+    enviando = false;
+    sendBtn.disabled = false;
+
+    inputEl.focus();
+
+  }
+
+});
+
+/* ============================
+   INICIAR
+============================ */
+
+auth.onAuthStateChanged(async usuario=>{
+
+  if(!usuario){
+
+    window.location.href = "login.html";
+    return;
+
+  }
+
+  try{
+
+    const perfilID = localStorage.getItem("perfilID");
+
+    if(!perfilID){
+      mostrarAviso("Perfil não identificado.");
+      return;
+    }
+
+    meuID = String(perfilID);
+
+    if(meuID === alvoID){
+      mostrarAviso("Você não pode conversar consigo mesmo.");
+      return;
+    }
+
+    await carregarPerfil();
+    await iniciarConversa();
+
+  }catch(erro){
+
+    console.error("Erro ao iniciar chat:", erro);
+
+    if(erro.status === 403 && erro.dados?.bloqueado){
+      mostrarAviso("Não é possível conversar com este usuário.");
+      inputEl.disabled = true;
+      sendBtn.disabled = true;
+      return;
+    }
+
+    mostrarAviso(erro.message || "Não foi possível abrir o chat.");
+
+  }
+
+});
+
+/* ============================
+   LIMPEZA AO SAIR
+============================ */
+
+window.addEventListener("beforeunload",()=>{
+
+  if(unsubscribeMensagens){
+    unsubscribeMensagens();
+  }
+
+  if(unsubscribePerfil){
+    unsubscribePerfil();
+  }
+
+  mensagensTemporarias = [];
+
+});
+
+/* Fecha menu ao clicar fora */
+document.addEventListener("click",evento=>{
+
+  if(
+    !userMenu.contains(evento.target) &&
+    !evento.target.closest(".moreBtn")
+  ){
+    userMenu.classList.add("hidden");
+  }
+
+});
+</script>
+
+</body>
+</html>
