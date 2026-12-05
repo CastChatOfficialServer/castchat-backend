@@ -1420,72 +1420,60 @@ app.post(
       );
 
       // Cria ou recupera a conversa de forma segura
-      const resultado = await db.runTransaction(
-        async (transaction) => {
+      const resultado = await db.runTransaction(async (transaction) => {
 
-          const [
-            conversa,
-            bloqueioMeuSnap,
-            bloqueioAlvoSnap
-          ] = await Promise.all([
-            transaction.get(conversaRef),
-            transaction.get(bloqueioMeu),
-            transaction.get(bloqueioAlvo)
-          ]);
+  const [
+    conversa,
+    bloqueioMeuSnap,
+    bloqueioAlvoSnap
+  ] = await Promise.all([
+    transaction.get(conversaRef),
+    transaction.get(bloqueioMeu),
+    transaction.get(bloqueioAlvo)
+  ]);
 
-          // Impede conversas entre usuários bloqueados
-          if (
-            bloqueioMeuSnap.exists ||
-            bloqueioAlvoSnap.exists
-          ) {
-            throw new Error("BLOQUEIO_EXISTENTE");
-          }
+  if (bloqueioMeuSnap.exists || bloqueioAlvoSnap.exists) {
+    throw new Error("BLOQUEIO_EXISTENTE");
+  }
 
-          if (conversa.exists) {
+  if (conversa.exists) {
 
-            const dados = conversa.data();
+    const dados = conversa.data();
+    const participantes = dados.participantes || [];
 
-            const participantes = dados.participantes || [];
-
-            // Confirma que os participantes correspondem
-            if (
-              !participantes.includes(meuID) ||
-              !participantes.includes(destinatarioID)
-            ) {
-              throw new Error(
-                "Os participantes da conversa são inválidos."
-              );
-            }
-
-            return {
-              criada: false,
-              dados
-            };
-
-          }
-
-          const novaConversa = {
-            participantes: [
-              meuID,
-              destinatarioID
-            ],
-
-            ultimaMensagem: null,
-
-            criadoEm: admin.firestore.FieldValue.serverTimestamp(),
-
-            atualizadoEm: admin.firestore.FieldValue.serverTimestamp()
-          };
-
-          transaction.set(conversaRef, novaConversa);
-
-          return {
-            criada: true,
-            dados: novaConversa
-          };
-
-        }
+    if (
+      !participantes.includes(meuID) ||
+      !participantes.includes(destinatarioID)
+    ) {
+      throw new Error(
+        "Os participantes da conversa são inválidos."
       );
+    }
+
+    return {
+      criada: false,
+      dados
+    };
+  }
+
+  const novaConversa = {
+    participantes: [
+      meuID,
+      destinatarioID
+    ],
+    ultimaMensagem: null,
+    criadoEm: admin.firestore.FieldValue.serverTimestamp(),
+    atualizadoEm: admin.firestore.FieldValue.serverTimestamp()
+  };
+
+  transaction.set(conversaRef, novaConversa);
+
+  return {
+    criada: true,
+    dados: novaConversa
+  };
+
+});
 
       return res.status(200).json({
         sucesso: true,
