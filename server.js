@@ -1404,12 +1404,22 @@ app.post(
       );
 
       const conversaRef = db
-        .collection("conversas_privadas")
-        .doc(conversaID);
+  .collection("conversas_privadas")
+  .doc(conversaID);
 
-      // Cria ou recupera a conversa de forma segura
-      const resultado = await db.runTransaction(
-        async (transaction) => {
+// Verifica bloqueios nos dois sentidos
+const bloqueioMeu = referenciaBloqueio(
+  meuID,
+  destinatarioID
+);
+
+const bloqueioAlvo = referenciaBloqueio(
+  destinatarioID,
+  meuID
+);
+
+// Cria ou recupera a conversa de forma segura
+const resultado = await db.runTransaction(
 
           const [
   conversa,
@@ -1482,17 +1492,25 @@ if (bloqueioMeuSnap.exists || bloqueioAlvoSnap.exists) {
 
     } catch (erro) {
 
-      console.error(
-        "Erro ao criar ou recuperar conversa:",
-        erro
-      );
+  console.error(
+    "Erro ao criar ou recuperar conversa:",
+    erro
+  );
 
-      return res.status(500).json({
-        sucesso: false,
-        erro: "Não foi possível abrir a conversa."
-      });
+  if (erro.message === "BLOQUEIO_EXISTENTE") {
+    return res.status(403).json({
+      sucesso: false,
+      bloqueado: true,
+      erro: "Não é possível conversar com este usuário."
+    });
+  }
 
-    }
+  return res.status(500).json({
+    sucesso: false,
+    erro: "Não foi possível abrir a conversa."
+  });
+
+}
 
   }
 );
