@@ -1351,6 +1351,7 @@ function gerarIDConversa(perfilIDA, perfilIDB) {
 
 }
 
+
 /* ===============================
    3. CRIAR OU RECUPERAR CONVERSA
 ================================ */
@@ -1404,37 +1405,42 @@ app.post(
       );
 
       const conversaRef = db
-  .collection("conversas_privadas")
-  .doc(conversaID);
+        .collection("conversas_privadas")
+        .doc(conversaID);
 
-// Verifica bloqueios nos dois sentidos
-const bloqueioMeu = referenciaBloqueio(
-  meuID,
-  destinatarioID
-);
+      // Verifica bloqueios nos dois sentidos
+      const bloqueioMeu = referenciaBloqueio(
+        meuID,
+        destinatarioID
+      );
 
-const bloqueioAlvo = referenciaBloqueio(
-  destinatarioID,
-  meuID
-);
+      const bloqueioAlvo = referenciaBloqueio(
+        destinatarioID,
+        meuID
+      );
 
-// Cria ou recupera a conversa de forma segura
-const resultado = await db.runTransaction(
+      // Cria ou recupera a conversa de forma segura
+      const resultado = await db.runTransaction(
+        async (transaction) => {
 
           const [
-  conversa,
-  bloqueioMeuSnap,
-  bloqueioAlvoSnap
-] = await Promise.all([
-  transaction.get(conversaRef),
-  transaction.get(bloqueioMeu),
-  transaction.get(bloqueioAlvo)
-]);
+            conversa,
+            bloqueioMeuSnap,
+            bloqueioAlvoSnap
+          ] = await Promise.all([
+            transaction.get(conversaRef),
+            transaction.get(bloqueioMeu),
+            transaction.get(bloqueioAlvo)
+          ]);
 
-if (bloqueioMeuSnap.exists || bloqueioAlvoSnap.exists) {
-  throw new Error("BLOQUEIO_EXISTENTE");
-}
-          
+          // Impede conversas entre usuários bloqueados
+          if (
+            bloqueioMeuSnap.exists ||
+            bloqueioAlvoSnap.exists
+          ) {
+            throw new Error("BLOQUEIO_EXISTENTE");
+          }
+
           if (conversa.exists) {
 
             const dados = conversa.data();
@@ -1492,28 +1498,29 @@ if (bloqueioMeuSnap.exists || bloqueioAlvoSnap.exists) {
 
     } catch (erro) {
 
-  console.error(
-    "Erro ao criar ou recuperar conversa:",
-    erro
-  );
+      console.error(
+        "Erro ao criar ou recuperar conversa:",
+        erro
+      );
 
-  if (erro.message === "BLOQUEIO_EXISTENTE") {
-    return res.status(403).json({
-      sucesso: false,
-      bloqueado: true,
-      erro: "Não é possível conversar com este usuário."
-    });
-  }
+      if (erro.message === "BLOQUEIO_EXISTENTE") {
+        return res.status(403).json({
+          sucesso: false,
+          bloqueado: true,
+          erro: "Não é possível conversar com este usuário."
+        });
+      }
 
-  return res.status(500).json({
-    sucesso: false,
-    erro: "Não foi possível abrir a conversa."
-  });
+      return res.status(500).json({
+        sucesso: false,
+        erro: "Não foi possível abrir a conversa."
+      });
 
-}
+    }
 
   }
 );
+
 
 // ===============================
 // 4. ENVIAR MENSAGEM
