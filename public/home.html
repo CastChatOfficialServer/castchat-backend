@@ -471,6 +471,75 @@ body{
   max-height:300px;
   overflow-y:auto;
 }
+
+/* SALAS EM TENDÊNCIA */
+#salasTendencia{
+  display:grid;
+  grid-template-columns:repeat(2, minmax(0, 1fr));
+  gap:10px;
+  margin-top:10px;
+  margin-bottom:18px;
+}
+
+.sala-tendencia-card{
+  background:#171717;
+  border:1px solid #292929;
+  border-radius:12px;
+  padding:10px;
+  text-align:center;
+  min-width:0;
+}
+
+.sala-tendencia-nome{
+  color:#ffd700;
+  font-size:13px;
+  font-weight:bold;
+  margin-bottom:10px;
+  overflow:hidden;
+  text-overflow:ellipsis;
+  white-space:nowrap;
+}
+
+.sala-tendencia-avatar{
+  width:76px;
+  height:76px;
+  border-radius:50%;
+  object-fit:cover;
+  display:block;
+  margin:0 auto 8px;
+  border:2px solid #ffd700;
+}
+
+.sala-tendencia-usuario{
+  color:#fff;
+  font-size:13px;
+  font-weight:bold;
+  margin-bottom:10px;
+  overflow:hidden;
+  text-overflow:ellipsis;
+  white-space:nowrap;
+}
+
+.sala-tendencia-btn{
+  width:100%;
+  background:#ffd700;
+  color:#000;
+  border:none;
+  border-radius:8px;
+  padding:9px 5px;
+  font-size:12px;
+  font-weight:bold;
+  cursor:pointer;
+}
+
+.sala-tendencia-vazio{
+  grid-column:1 / -1;
+  color:#888;
+  font-size:12px;
+  text-align:center;
+  padding:15px 5px;
+}
+  
 </style>
 </head>
 <body>
@@ -543,6 +612,12 @@ body{
 
     <div class="section-title">Em Tendência</div>
     <div class="section-text">Salas populares e novidades.</div>
+
+    <div id="salasTendencia">
+  <div class="sala-tendencia-vazio">
+    Carregando salas...
+  </div>
+</div>
 
   <!-- RODAPÉ -->
   <div class="bottombar">
@@ -1177,6 +1252,148 @@ function mostrarLoginAviso(){
   },5000);
 
 }
+
+// =========================
+// SALAS EM TENDÊNCIA
+// =========================
+
+function iniciarSalasTendencia(){
+
+  const container = document.getElementById("salasTendencia");
+
+  if(!container) return;
+
+  container.innerHTML = `
+    <div class="sala-tendencia-vazio">
+      Carregando salas...
+    </div>
+  `;
+
+  db.collection("salas").onSnapshot(snapshot => {
+
+    container.innerHTML = "";
+
+    const salasAtivas = [];
+
+    snapshot.forEach(doc => {
+
+      const dados = doc.data();
+
+      // Somente salas públicas do Just Chatting
+      if(dados.tipo !== "just-chatting") return;
+      if(dados.status !== "ativa") return;
+      if(dados.privado === true) return;
+
+      const usuarios = Array.isArray(dados.usuarios)
+        ? dados.usuarios
+        : [];
+
+      if(usuarios.length === 0) return;
+
+      // Identifica o host da sala
+      const host = usuarios.find(
+        usuario => String(usuario.uid) === String(dados.host)
+      ) || usuarios[0];
+
+      salasAtivas.push({
+        id: doc.id,
+        nome: dados.nome || "Just Chatting",
+        usuario: host.nickname || host.nome || "Usuário",
+        foto: host.avatarUpload || host.foto || "avatarpreto01.png",
+        criadoEm: dados.criadoEm || 0
+      });
+
+    });
+
+    // Salas mais recentes primeiro
+    salasAtivas.sort((a,b) => {
+
+      const dataA = typeof a.criadoEm === "number"
+        ? a.criadoEm
+        : 0;
+
+      const dataB = typeof b.criadoEm === "number"
+        ? b.criadoEm
+        : 0;
+
+      return dataB - dataA;
+
+    });
+
+    // Exibe no máximo 8 salas
+    const salasExibidas = salasAtivas.slice(0,8);
+
+    if(salasExibidas.length === 0){
+
+      container.innerHTML = `
+        <div class="sala-tendencia-vazio">
+          Nenhuma sala disponível no momento.
+        </div>
+      `;
+
+      return;
+    }
+
+    salasExibidas.forEach(sala => {
+
+      const card = document.createElement("div");
+
+      card.className = "sala-tendencia-card";
+
+      const nomeSala = document.createElement("div");
+      nomeSala.className = "sala-tendencia-nome";
+      nomeSala.textContent = sala.nome;
+
+      const avatar = document.createElement("img");
+      avatar.className = "sala-tendencia-avatar";
+      avatar.src = sala.foto;
+      avatar.alt = sala.usuario;
+
+      avatar.onerror = () => {
+        avatar.onerror = null;
+        avatar.src = "avatarpreto01.png";
+      };
+
+      const nomeUsuario = document.createElement("div");
+      nomeUsuario.className = "sala-tendencia-usuario";
+      nomeUsuario.textContent = sala.usuario;
+
+      const botao = document.createElement("button");
+      botao.className = "sala-tendencia-btn";
+      botao.textContent = "Participar";
+
+      botao.onclick = () => {
+
+        window.location.href =
+          "just.html?room=" + encodeURIComponent(sala.id);
+
+      };
+
+      card.appendChild(nomeSala);
+      card.appendChild(avatar);
+      card.appendChild(nomeUsuario);
+      card.appendChild(botao);
+
+      container.appendChild(card);
+
+    });
+
+  }, error => {
+
+    console.error("Erro ao carregar salas em tendência:", error);
+
+    container.innerHTML = `
+      <div class="sala-tendencia-vazio">
+        Não foi possível carregar as salas.
+      </div>
+    `;
+
+  });
+
+}
+
+// Iniciar atualização das salas
+iniciarSalasTendencia();
   
 /* =========================
    EVENTOS ADMIN
