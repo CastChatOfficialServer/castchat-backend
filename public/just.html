@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
@@ -11,9 +12,7 @@
   --text:#fff;
 }
 
-*{
-  box-sizing:border-box;
-}
+*{box-sizing:border-box;}
 
 body{
   margin:0;
@@ -47,6 +46,7 @@ body{
 
 .topbar img{
   width:22px;
+  cursor:pointer;
 }
 
 .topbar h1{
@@ -54,9 +54,7 @@ body{
   margin:0;
 }
 
-.container{
-  padding:14px;
-}
+.container{padding:14px;}
 
 .options{
   display:grid;
@@ -92,15 +90,14 @@ body{
   position:relative;
 }
 
-.switch input{
-  display:none;
-}
+.switch input{display:none;}
 
 .slider{
   position:absolute;
   inset:0;
   background:#444;
   border-radius:20px;
+  cursor:pointer;
 }
 
 .slider:before{
@@ -115,11 +112,11 @@ body{
   transition:.2s;
 }
 
-input:checked + .slider{
+.switch input:checked + .slider{
   background:var(--yellow);
 }
 
-input:checked + .slider:before{
+.switch input:checked + .slider:before{
   transform:translateX(20px);
 }
 
@@ -145,24 +142,23 @@ input:checked + .slider:before{
   font-size:13px;
 }
 
-.room-card img{
-  width:18px;
-}
+.room-card img{width:18px;}
 
 .create-btn{
   width:100%;
   padding:12px;
   border-radius:12px;
   border:none;
-  background:#333;
-  color:#666;
-  font-weight:800;
-  cursor:pointer;
-}
-
-.create-btn.active{
   background:var(--yellow);
   color:#000;
+  font-weight:800;
+  cursor:pointer;
+  margin-top:8px;
+}
+
+.create-btn:disabled{
+  opacity:.6;
+  cursor:wait;
 }
 
 /* VOICE */
@@ -224,9 +220,7 @@ input:checked + .slider:before{
   text-align:center;
 }
 
-.slot{
-  min-width:0;
-}
+.slot{min-width:0;}
 
 .avatar-wrap{
   width:46px;
@@ -250,18 +244,14 @@ input:checked + .slider:before{
 }
 
 .slot-name{
-  font-size:12px;
-  margin-top:4px;
-  overflow:hidden;
-  text-overflow:ellipsis;
-  white-space:nowrap;
-}
-
-.slot-name{
   display:flex;
   align-items:center;
   justify-content:center;
   gap:4px;
+  font-size:12px;
+  margin-top:4px;
+  overflow:hidden;
+  white-space:nowrap;
 }
 
 .slot-name-text{
@@ -271,12 +261,13 @@ input:checked + .slider:before{
 }
 
 .slot-name-badge{
-  width:15px;
-  height:15px;
+  width:15px !important;
+  height:15px !important;
   object-fit:contain;
   flex-shrink:0;
+  border-radius:0 !important;
 }
-  
+
 .slot-badges{
   position:absolute;
   right:-5px;
@@ -352,9 +343,7 @@ input:checked + .slider:before{
   overflow-y:auto;
 }
 
-.msg{
-  margin-bottom:8px;
-}
+.msg{margin-bottom:8px;}
 
 .msg span{
   opacity:.7;
@@ -384,9 +373,7 @@ input:checked + .slider:before{
   align-items:center;
 }
 
-.share img{
-  max-width:80%;
-}
+.share img{max-width:80%;}
 
 /* AVISOS */
 
@@ -455,7 +442,7 @@ input:checked + .slider:before{
         <span>x1</span>
       </div>
 
-      <button id="createBtn" class="create-btn active">
+      <button id="createBtn" class="create-btn">
         Criar um canal público
       </button>
 
@@ -645,9 +632,15 @@ const rtdb = firebase.database();
 // USUÁRIO
 // =========================
 
-const profile = JSON.parse(
-  localStorage.getItem("profileData") || "{}"
-);
+let profile = {};
+
+try {
+  profile = JSON.parse(
+    localStorage.getItem("profileData") || "{}"
+  );
+} catch (error) {
+  console.warn("profileData inválido:", error);
+}
 
 const currentUID = String(
   localStorage.getItem("perfilID") || ""
@@ -684,7 +677,7 @@ const channelTitle = document.getElementById("channelTitle");
 // AVISO TEMPORÁRIO
 // =========================
 
-function mostrarAviso(mensagem){
+function mostrarAviso(mensagem) {
 
   const toast = document.getElementById("toast");
 
@@ -704,9 +697,9 @@ function mostrarAviso(mensagem){
 // CARREGAR PERFIL
 // =========================
 
-async function carregarPerfilAtual(){
+async function carregarPerfilAtual() {
 
-  if(!currentUID){
+  if (!currentUID) {
     throw new Error("Faça login para entrar em um canal.");
   }
 
@@ -715,29 +708,36 @@ async function carregarPerfilAtual(){
     .doc(currentUID)
     .get();
 
-  if(!doc.exists){
+  if (!doc.exists) {
     throw new Error("Perfil não encontrado no CastChat.");
   }
 
-  const usuario = doc.data();
+  const usuario = doc.data() || {};
 
- currentName = (
-  usuario.nickname ||
-  usuario.nome ||
-  profile.nickname ||
-  "Usuário"
-).trim().split(/\s+/)[0];
+  currentName = (
+    usuario.nickname ||
+    usuario.nome ||
+    profile.nickname ||
+    "Usuário"
+  ).trim().split(/\s+/)[0];
 
-const avatarSalvo = JSON.parse(
-  localStorage.getItem("avatarEquipado") || "{}"
-);
+  let avatarSalvo = {};
 
-currentPhoto =
-  usuario.avatarUpload ||
-  usuario.avatar ||
-  profile.avatar ||
-  avatarSalvo.valor ||
-  "avatarpreto01.png";
+  try {
+    avatarSalvo = JSON.parse(
+      localStorage.getItem("avatarEquipado") || "{}"
+    );
+  } catch (error) {
+    console.warn("avatarEquipado inválido:", error);
+  }
+
+  currentPhoto =
+    usuario.avatarUpload ||
+    usuario.avatar ||
+    profile.avatarUpload ||
+    profile.avatar ||
+    avatarSalvo.valor ||
+    "avatarpreto01.png";
 
   userBadges = Array.isArray(usuario.selos)
     ? usuario.selos
@@ -746,10 +746,10 @@ currentPhoto =
       : [];
 
   console.log("Perfil carregado:", {
-    uid:currentUID,
-    nome:currentName,
-    foto:currentPhoto,
-    selos:userBadges
+    uid: currentUID,
+    nome: currentName,
+    foto: currentPhoto,
+    selos: userBadges
   });
 
 }
@@ -759,15 +759,17 @@ currentPhoto =
 // PREPARAR DADOS DO USUÁRIO
 // =========================
 
-function criarDadosParticipante(){
+function criarDadosParticipante() {
 
   return {
-    uid:currentUID,
-    nome:currentName,
-    foto:currentPhoto,
-    selos:userBadges,
-    badge:userBadges[0] || null,
-    muted:false
+    uid: currentUID,
+    nome: currentName,
+    nickname: currentName,
+    foto: currentPhoto,
+    avatarUpload: currentPhoto,
+    selos: userBadges,
+    badge: userBadges[0] || null,
+    muted: false
   };
 
 }
@@ -777,10 +779,8 @@ function criarDadosParticipante(){
 // MOSTRAR SELOS
 // =========================
 
-
 function renderSeloAoLadoDoNome(container, badges) {
 
-  // Mesmo mapeamento utilizado no perfil.html
   const icons = {
     verifyPadrao: "ic_settings_verify.png",
     verifyAmarelo: "ic_settings_verify_amarelo.png",
@@ -808,11 +808,11 @@ function renderSeloAoLadoDoNome(container, badges) {
     nitroOpal: "nitroopal.png"
   };
 
-  if (!Array.isArray(badges) || badges.length === 0) return;
+  if (!Array.isArray(badges) || badges.length === 0) {
+    return;
+  }
 
-  // Exibe somente o primeiro selo
   const primeiroSelo = badges[0];
-
   const imagem = icons[primeiroSelo];
 
   if (!imagem) {
@@ -833,15 +833,15 @@ function renderSeloAoLadoDoNome(container, badges) {
   };
 
   container.appendChild(img);
-}
 
+}
 
 
 // =========================
 // RENDERIZAR PARTICIPANTES
 // =========================
 
-function renderSlots(usuarios, hostId, limite){
+function renderSlots(usuarios, hostId, limite) {
 
   const participantes = Array.isArray(usuarios)
     ? usuarios
@@ -866,12 +866,14 @@ function renderSlots(usuarios, hostId, limite){
 
     const usuario = lista[index];
 
-    if(!usuario){
+    if (!usuario) {
 
       img.src = "ic_add_member.png";
       img.style.border = "none";
       img.style.opacity = "1";
+      img.onerror = null;
 
+      nome.innerHTML = "";
       nome.textContent = index + 1;
       nome.style.color = "#fff";
 
@@ -879,9 +881,9 @@ function renderSlots(usuarios, hostId, limite){
     }
 
     img.src =
-  usuario.avatarUpload ||
-  usuario.foto ||
-  "avatarpreto01.png";
+      usuario.avatarUpload ||
+      usuario.foto ||
+      "avatarpreto01.png";
 
     img.onerror = () => {
       img.onerror = null;
@@ -889,10 +891,10 @@ function renderSlots(usuarios, hostId, limite){
     };
 
     const primeiroNome = (
-  usuario.nickname ||
-  usuario.nome ||
-  "Usuário"
-).trim().split(/\s+/)[0];
+      usuario.nickname ||
+      usuario.nome ||
+      "Usuário"
+    ).trim().split(/\s+/)[0];
 
     nome.innerHTML = "";
 
@@ -934,7 +936,7 @@ function renderSlots(usuarios, hostId, limite){
 // CRIAR SALA INDEPENDENTE
 // =========================
 
-async function criarSala(){
+async function criarSala() {
 
   const nomeSala =
     document.getElementById("channelInput")
@@ -948,26 +950,16 @@ async function criarSala(){
   const participante = criarDadosParticipante();
 
   const dados = {
-
-    tipo:"just-chatting",
-    nome:nomeSala,
-
-    host:currentUID,
-
-    usuarios:[participante],
-
-    maxUsuarios:10,
-
-    privado:privado,
-
-    muteGlobal:false,
-
-    criadoEm:Date.now(),
-
-    atualizadoEm:Date.now(),
-
-    status:"ativa"
-
+    tipo: "just-chatting",
+    nome: nomeSala,
+    host: currentUID,
+    usuarios: [participante],
+    maxUsuarios: 10,
+    privado: privado,
+    muteGlobal: false,
+    criadoEm: Date.now(),
+    atualizadoEm: Date.now(),
+    status: "ativa"
   };
 
   await ref.set(dados);
@@ -976,10 +968,9 @@ async function criarSala(){
   isHost = true;
 
   abrirSala(nomeSala);
-
   ouvirSala();
 
-  console.log("Sala criada:",roomId);
+  console.log("Sala criada:", roomId);
 
 }
 
@@ -988,23 +979,22 @@ async function criarSala(){
 // ENTRAR EM SALA EXISTENTE
 // =========================
 
-async function entrarSalaExistente(id){
+async function entrarSalaExistente(id) {
 
   const ref = db.collection("salas").doc(id);
-
   const participante = criarDadosParticipante();
 
   await db.runTransaction(async transaction => {
 
     const doc = await transaction.get(ref);
 
-    if(!doc.exists){
+    if (!doc.exists) {
       throw new Error("Esta sala não existe mais.");
     }
 
     const dados = doc.data();
 
-    if(dados.status === "encerrada"){
+    if (dados.status === "encerrada") {
       throw new Error("Esta sala foi encerrada.");
     }
 
@@ -1016,16 +1006,16 @@ async function entrarSalaExistente(id){
       u => String(u.uid) === currentUID
     );
 
-    if(!jaEsta && usuarios.length >= (dados.maxUsuarios || 10)){
+    if (!jaEsta && usuarios.length >= (dados.maxUsuarios || 10)) {
       throw new Error("SALA_CHEIA");
     }
 
-    if(!jaEsta){
+    if (!jaEsta) {
       usuarios.push(participante);
 
-      transaction.update(ref,{
-        usuarios:usuarios,
-        atualizadoEm:Date.now()
+      transaction.update(ref, {
+        usuarios: usuarios,
+        atualizadoEm: Date.now()
       });
     }
 
@@ -1039,7 +1029,6 @@ async function entrarSalaExistente(id){
     String(doc.data().host) === currentUID;
 
   abrirSala(doc.data().nome || "Just Chatting");
-
   ouvirSala();
 
 }
@@ -1049,7 +1038,7 @@ async function entrarSalaExistente(id){
 // ABRIR INTERFACE DA SALA
 // =========================
 
-function abrirSala(nome){
+function abrirSala(nome) {
 
   config.style.display = "none";
   voice.style.display = "block";
@@ -1064,9 +1053,9 @@ function abrirSala(nome){
 // OUVIR SALA EM TEMPO REAL
 // =========================
 
-function ouvirSala(){
+function ouvirSala() {
 
-  if(unsubscribeSala){
+  if (unsubscribeSala) {
     unsubscribeSala();
     unsubscribeSala = null;
   }
@@ -1075,16 +1064,15 @@ function ouvirSala(){
 
   unsubscribeSala = ref.onSnapshot(doc => {
 
-    if(!doc.exists){
+    if (!doc.exists) {
 
       mostrarAviso("Esta sala foi encerrada.");
 
       setTimeout(() => {
         window.location.href = "home.html";
-      },1500);
+      }, 1500);
 
       return;
-
     }
 
     const dados = doc.data();
@@ -1100,6 +1088,11 @@ function ouvirSala(){
       dados.maxUsuarios || 10
     );
 
+  }, error => {
+
+    console.error("Erro ao acompanhar sala:", error);
+    mostrarAviso("Não foi possível atualizar a sala.");
+
   });
 
 }
@@ -1109,22 +1102,22 @@ function ouvirSala(){
 // SAIR DA SALA
 // =========================
 
-async function sair(){
+async function sair() {
 
-  if(!roomId){
+  if (!roomId) {
     window.location.href = "home.html";
     return;
   }
 
   const ref = db.collection("salas").doc(roomId);
 
-  try{
+  try {
 
     await db.runTransaction(async transaction => {
 
       const doc = await transaction.get(ref);
 
-      if(!doc.exists) return;
+      if (!doc.exists) return;
 
       const dados = doc.data();
 
@@ -1134,37 +1127,32 @@ async function sair(){
         u => String(u.uid) !== currentUID
       );
 
-      if(usuarios.length === 0){
-
+      if (usuarios.length === 0) {
         transaction.delete(ref);
-
         return;
-
       }
 
       let novoHost = dados.host;
 
-      if(String(dados.host) === currentUID){
-
+      if (String(dados.host) === currentUID) {
         novoHost = usuarios[0].uid;
-
       }
 
-      transaction.update(ref,{
-        usuarios:usuarios,
-        host:novoHost,
-        atualizadoEm:Date.now()
+      transaction.update(ref, {
+        usuarios: usuarios,
+        host: novoHost,
+        atualizadoEm: Date.now()
       });
 
     });
 
-  }catch(err){
+  } catch (err) {
 
-    console.error("Erro ao sair:",err);
+    console.error("Erro ao sair:", err);
 
   }
 
-  if(unsubscribeSala){
+  if (unsubscribeSala) {
     unsubscribeSala();
     unsubscribeSala = null;
   }
@@ -1180,26 +1168,26 @@ async function sair(){
 
 muteBtn.onclick = async () => {
 
-  if(!roomId) return;
+  if (!roomId) return;
 
   const ref = db.collection("salas").doc(roomId);
 
-  try{
+  try {
 
     await db.runTransaction(async transaction => {
 
       const doc = await transaction.get(ref);
 
-      if(!doc.exists) return;
+      if (!doc.exists) return;
 
       const dados = doc.data();
 
       const usuarios = (dados.usuarios || []).map(u => {
 
-        if(String(u.uid) === currentUID){
+        if (String(u.uid) === currentUID) {
           return {
             ...u,
-            muted:!u.muted
+            muted: !u.muted
           };
         }
 
@@ -1207,16 +1195,17 @@ muteBtn.onclick = async () => {
 
       });
 
-      transaction.update(ref,{
-        usuarios:usuarios,
-        atualizadoEm:Date.now()
+      transaction.update(ref, {
+        usuarios: usuarios,
+        atualizadoEm: Date.now()
       });
 
     });
 
-  }catch(err){
+  } catch (err) {
 
-    console.error("Erro ao alterar microfone:",err);
+    console.error("Erro ao alterar microfone:", err);
+    mostrarAviso("Não foi possível alterar o microfone.");
 
   }
 
@@ -1227,32 +1216,32 @@ muteBtn.onclick = async () => {
 // MUTE GLOBAL DO ADMIN
 // =========================
 
-muteBtn.addEventListener("dblclick",async () => {
+muteBtn.addEventListener("dblclick", async () => {
 
-  if(currentUID !== UID_MASTER || !roomId) return;
+  if (currentUID !== UID_MASTER || !roomId) return;
 
   const ref = db.collection("salas").doc(roomId);
 
-  try{
+  try {
 
     await db.runTransaction(async transaction => {
 
       const doc = await transaction.get(ref);
 
-      if(!doc.exists) return;
+      if (!doc.exists) return;
 
       const dados = doc.data();
 
-      transaction.update(ref,{
-        muteGlobal:!dados.muteGlobal,
-        atualizadoEm:Date.now()
+      transaction.update(ref, {
+        muteGlobal: !dados.muteGlobal,
+        atualizadoEm: Date.now()
       });
 
     });
 
-  }catch(err){
+  } catch (err) {
 
-    console.error("Erro no mute global:",err);
+    console.error("Erro no mute global:", err);
 
   }
 
@@ -1265,9 +1254,12 @@ muteBtn.addEventListener("dblclick",async () => {
 
 createBtn.onclick = async () => {
 
-  createBtn.disabled = true;
+  if (createBtn.disabled) return;
 
-  try{
+  createBtn.disabled = true;
+  createBtn.textContent = "Aguarde...";
+
+  try {
 
     await carregarPerfilAtual();
 
@@ -1277,27 +1269,21 @@ createBtn.onclick = async () => {
 
     const salaSolicitada = parametros.get("room");
 
-    if(salaSolicitada){
-
+    if (salaSolicitada) {
       await entrarSalaExistente(salaSolicitada);
-
-    }else{
-
+    } else {
       await criarSala();
-
     }
 
-  }catch(err){
+  } catch (err) {
 
-    console.error("Erro na sala:",err);
+    console.error("Erro na sala:", err);
 
-    if(err.message === "SALA_CHEIA"){
+    if (err.message === "SALA_CHEIA") {
 
-      mostrarAviso(
-        "Esse canal de voz está cheio."
-      );
+      mostrarAviso("Esse canal de voz está cheio.");
 
-    }else{
+    } else {
 
       mostrarAviso(
         err.message || "Não foi possível entrar na sala."
@@ -1306,6 +1292,7 @@ createBtn.onclick = async () => {
     }
 
     createBtn.disabled = false;
+    createBtn.textContent = "Criar um canal público";
 
   }
 
@@ -1368,13 +1355,13 @@ document.querySelectorAll(".option").forEach(option => {
 // INICIALIZAÇÃO
 // =========================
 
-if(!currentUID){
+if (!currentUID) {
 
   mostrarAviso("Faça login para continuar.");
 
   setTimeout(() => {
     window.location.href = "login.html";
-  },1500);
+  }, 1500);
 
 }
 
