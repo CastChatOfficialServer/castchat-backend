@@ -1,0 +1,653 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Just Chatting</title>
+
+<style>
+:root{
+  --yellow:#ffd700;
+  --text:#fff;
+}
+
+/* FUNDO */
+body{
+  margin:0;
+  background:#000;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  height:100vh;
+  font-family:system-ui, Arial;
+}
+
+/* CELULAR */
+.app{
+  width:390px;
+  height:100vh;
+  max-height:780px;
+  background:#000;
+  color:var(--text);
+  position:relative;
+  overflow:hidden;
+}
+
+/* ================= CONFIG ================= */
+.topbar{
+  display:flex;
+  align-items:center;
+  gap:10px;
+  padding:12px;
+  background:#111;
+}
+.topbar img{width:22px;}
+.topbar h1{font-size:16px;margin:0;}
+
+.container{padding:14px;}
+
+.options{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:10px;
+}
+.option{
+  background:#1e1e1e;
+  padding:10px;
+  border-radius:18px;
+  font-size:13px;
+  text-align:center;
+  opacity:.6;
+}
+.option.active{
+  opacity:1;
+  outline:1px solid var(--yellow);
+}
+
+.private-row{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  margin-top:14px;
+}
+.switch{width:42px;height:22px;position:relative;}
+.switch input{display:none;}
+.slider{
+  position:absolute;inset:0;
+  background:#444;border-radius:20px;
+}
+.slider:before{
+  content:"";width:18px;height:18px;
+  background:#fff;border-radius:50%;
+  position:absolute;top:2px;left:2px;
+  transition:.2s;
+}
+input:checked + .slider{background:var(--yellow);}
+input:checked + .slider:before{transform:translateX(20px);}
+
+/* INPUT NOME DO CANAL */
+.channel-input{
+  width:100%;
+  margin-top:12px;
+  padding:12px;
+  border-radius:12px;
+  border:none;
+  outline:none;
+  font-size:14px;
+}
+
+/* BOTÃO */
+.create-box{text-align:center;margin-top:16px;}
+.room-card{
+  display:flex;
+  justify-content:center;
+  gap:6px;
+  font-size:13px;
+}
+.room-card img{width:18px;}
+.create-btn{
+  width:100%;
+  padding:12px;
+  border-radius:12px;
+  border:none;
+  background:#333;
+  color:#666;
+  font-weight:800;
+}
+.create-btn.active{
+  background:var(--yellow);
+  color:#000;
+}
+
+/* ================= VOICE ================= */
+.voice{
+  display:none;
+  position:absolute;
+  inset:0;
+  background:url('bg_justchatting.jpg') center/cover no-repeat;
+}
+
+/* TOPO */
+.voice-top{
+  display:flex;
+  justify-content:flex-end;
+  padding:12px;
+}
+.voice-top img{width:26px;}
+
+/* HEADER DO CANAL */
+.channel-header{
+  margin-top:18px;
+  margin-bottom:18px;
+  text-align:center;
+}
+.channel-title{
+  font-size:14px;
+  font-weight:700;
+  letter-spacing:1px;
+  opacity:.9;
+}
+.channel-sub{
+  margin-top:6px;
+  font-size:13px;
+  opacity:.75;
+}
+
+/* SLOTS */
+.slots{
+  margin-top:24px;
+  display:grid;
+  grid-template-columns:repeat(5, 1fr);
+  gap:14px;
+  width:320px;
+  margin-left:auto;
+  margin-right:auto;
+  text-align:center;
+}
+.slot img{
+  width:42px;
+  height:42px;            /* 🔥 força quadrado perfeito */
+
+  border-radius:50%;      /* 🔥 vira círculo */
+  object-fit:cover;       /* 🔥 corta certinho */
+
+  opacity:.9;
+}
+
+.slot div{
+  font-size:12px;
+  margin-top:4px;
+}
+
+.notice{
+  margin:16px;
+  font-size:12px;
+  color:#eee;
+}
+
+/* BARRA INFERIOR */
+.voice-bottom{
+  position:absolute;
+  bottom:16px;
+  left:0; right:0;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  padding:0 22px;
+}
+.voice-left, .voice-right{
+  display:flex;
+  gap:18px;
+}
+.voice-bottom img{width:38px;}
+
+/* CHAT */
+.chat{
+  position:absolute;
+  inset:0;
+  background:rgba(0,0,0,.85);
+  display:none;
+  flex-direction:column;
+}
+.chat-messages{
+  flex:1;
+  padding:14px;
+  font-size:13px;
+  overflow-y:auto;
+}
+.msg{
+  margin-bottom:8px;
+}
+.msg span{
+  opacity:.7;
+  margin-right:8px;
+}
+.chat-input{
+  display:flex;
+  padding:10px;
+}
+.chat-input input{
+  flex:1;
+  padding:8px;
+  border-radius:8px;
+  border:none;
+}
+
+/* SHARE */
+.share{
+  position:absolute;
+  inset:0;
+  background:rgba(0,0,0,.9);
+  display:none;
+  justify-content:center;
+  align-items:center;
+}
+
+/* 🔥 AVATAR NA SALA (IGUAL AOS SLOTS) */
+.avatar-slot {
+  width: 42px;
+  height: 42px;
+
+  border-radius: 50%;
+  overflow: hidden;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.avatar-slot img {
+  width: 100%;
+  height: 100%;
+
+  border-radius: 50%;
+
+  object-fit: cover; /* 🔥 padrão (upload + personagem) */
+}
+
+.avatar-slot img.avatar-cor {
+  object-fit: contain; /* 🔥 não corta */
+}
+</style>
+</head>
+
+<body>
+<div class="app">
+
+<!-- CONFIG -->
+<div id="config">
+  <div class="topbar">
+    <img src="ic_back.png">
+    <h1>Just Chatting</h1>
+  </div>
+
+  <div class="container">
+    <div class="options">
+      <div class="option">Festa Online</div>
+      <div class="option">Canal de Música</div>
+      <div class="option">Random Talks</div>
+      <div class="option">Ciência & Tecnologia</div>
+      <div class="option">ASMR</div>
+      <div class="option">Apenas Relaxe</div>
+    </div>
+
+    <div class="private-row">
+      <span>Privado</span>
+      <label class="switch">
+        <input type="checkbox">
+        <span class="slider"></span>
+      </label>
+    </div>
+
+    <!-- INPUT DO NOME DO JOGO / CÓDIGO -->
+    <input
+      id="channelInput"
+      class="channel-input"
+      placeholder="Nome do jogo ou código"
+    >
+
+    <div class="create-box">
+      <div class="room-card">
+        <img src="ic_room_card.png">
+        <span>x1</span>
+      </div>
+      <button id="createBtn" class="create-btn active">
+        Criar um canal público
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- VOICE -->
+<div id="voice" class="voice">
+
+  <div class="voice-top">
+    <img src="ic_group_leave.png" onclick="sair()">
+  </div>
+
+  <div class="channel-header">
+    <div class="channel-title">CHATTING ✨</div>
+    <div id="channelSub" class="channel-sub">
+      (Let's chat with friends from all over the world!)
+    </div>
+  </div>
+
+  <div class="slots">
+    <div class="slot"><img src="ic_add_member.png"><div>1</div></div>
+    <div class="slot"><img src="ic_add_member.png"><div>2</div></div>
+    <div class="slot"><img src="ic_add_member.png"><div>3</div></div>
+    <div class="slot"><img src="ic_add_member.png"><div>4</div></div>
+    <div class="slot"><img src="ic_add_member.png"><div>5</div></div>
+  </div>
+
+  <div class="slots" style="margin-top:28px;">
+    <div class="slot"><img src="ic_add_member.png"><div>6</div></div>
+    <div class="slot"><img src="ic_add_member.png"><div>7</div></div>
+    <div class="slot"><img src="ic_add_member.png"><div>8</div></div>
+    <div class="slot"><img src="ic_add_member.png"><div>9</div></div>
+    <div class="slot"><img src="ic_add_member.png"><div>10</div></div>
+  </div>
+
+  <div class="notice">Bem-vindo ao grupo.</div>
+
+  <div class="voice-bottom">
+    <div class="voice-left">
+      <img id="chatBtn" src="icon_msg.png">
+      <img id="shareBtn" src="ic_room_share.png">
+    </div>
+    <div class="voice-right">
+      <img id="muteBtn" src="ic_mute_on_1.png">
+    </div>
+  </div>
+
+  <div id="chat" class="chat">
+    <div class="chat-messages" id="chatMessages"></div>
+    <div class="chat-input">
+      <input id="chatInput" placeholder="Digite...">
+    </div>
+  </div>
+
+  <div id="share" class="share">
+    <img src="ic_empty_travel.png">
+  </div>
+</div>
+
+</div>
+
+<script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-app.js"></script>
+<script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-firestore.js"></script>
+<script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-database.js"></script>
+
+<script>
+// =========================
+// 🔥 FIREBASE
+// =========================
+const firebaseConfig = {
+  apiKey: "AIzaSyBAOQC_mEjF-m5fdEO2no1-XfsQUjZc2mU",
+  authDomain: "amongchat-848f9.firebaseapp.com",
+  projectId: "amongchat-848f9",
+  storageBucket: "amongchat-848f9.firebasestorage.app",
+  messagingSenderId: "317096866187",
+  appId: "1:317096866187:web:fc4be8871cc5a9e7f43f8e",
+  measurementId: "G-ZFE9C5E595"
+};
+
+firebase.initializeApp(firebaseConfig);
+
+const db = firebase.firestore();
+const rtdb = firebase.database();
+
+// =========================
+// 🔥 CONFIG USUÁRIO
+// =========================
+const profile = JSON.parse(localStorage.getItem("profileData")) || {};
+
+// 🔥 pega UID do login OU cria automático
+let currentUID;
+
+if(profile.uid){
+  currentUID = String(profile.uid);
+} else {
+  let savedUID = localStorage.getItem("autoUID");
+
+  if(!savedUID){
+    savedUID = "user_" + Math.floor(Math.random()*1000000);
+    localStorage.setItem("autoUID", savedUID);
+  }
+
+  currentUID = savedUID;
+}
+
+// resto normal
+const currentName = (profile.nickname || "User").split(" ")[0];
+const currentPhoto = profile.avatar || "avatar.png";
+const currentBadge = (profile.selos && profile.selos[0]) || null;
+
+const UID_MASTER = "10000";
+
+console.log("UID atual:", currentUID);
+
+// =========================
+// 🔥 VARIÁVEIS
+// =========================
+let userBadges = [];
+let roomId = "just-chat";
+let isHost = false;
+
+// =========================
+// 🔥 ELEMENTOS
+// =========================
+const slots = document.querySelectorAll(".slot");
+const muteBtn = document.getElementById("muteBtn");
+const createBtn = document.getElementById("createBtn");
+
+// =========================
+// 🔥 CARREGAR BADGES
+// =========================
+document.addEventListener("DOMContentLoaded", () => {
+
+  db.collection("usuarios")
+    .doc(currentUID)
+    .onSnapshot(doc => {
+
+      if (!doc.exists) return;
+
+      const usuario = doc.data();
+      userBadges = usuario.selos || [];
+
+      console.log("Badges:", userBadges);
+    });
+
+});
+
+// =========================
+// 🔥 ENTRAR NA SALA
+// =========================
+async function entrarSala(){
+
+  const ref = db.collection("salas").doc(roomId);
+  let doc = await ref.get();
+
+  if(!doc.exists){
+    await ref.set({
+      host: currentUID,
+      usuarios: [],
+      muteGlobal: false
+    });
+    doc = await ref.get();
+  }
+
+  const data = doc.data();
+  let usuarios = data.usuarios || [];
+
+  // 🔥 remove versão antiga do usuário
+  const antigo = usuarios.find(u => u.uid === currentUID);
+
+  if(antigo){
+    await ref.update({
+      usuarios: firebase.firestore.FieldValue.arrayRemove(antigo)
+    });
+  }
+
+  // 🔥 adiciona novo
+  await ref.update({
+    usuarios: firebase.firestore.FieldValue.arrayUnion({
+      uid: currentUID,
+      nome: currentName,
+      foto: getAvatarAtual(),
+      badge: userBadges[0] || null,
+      muted: false
+    })
+  });
+
+  ouvirSala();
+}
+
+// =========================
+// 🔥 OUVIR SALA
+// =========================
+function ouvirSala(){
+
+  db.collection("salas").doc(roomId)
+  .onSnapshot(doc => {
+
+    if(!doc.exists) return;
+
+    const data = doc.data();
+    renderSlots(data.usuarios || [], data.host, data.muteGlobal);
+
+  });
+
+}
+
+// =========================
+// 🔥 RENDER
+// =========================
+function renderSlots(users, hostId, muteGlobal){
+
+  // 🔥 separa host
+  const host = users.find(u => u.uid === hostId);
+
+  // 🔥 remove host da lista
+  const others = users.filter(u => u.uid !== hostId);
+
+  // 🔥 nova ordem
+  const finalList = host ? [host, ...others] : others;
+
+  slots.forEach((slot, i) => {
+
+    const img = slot.querySelector("img");
+    const name = slot.querySelector("div");
+
+    const user = finalList[i];
+
+    if(!user){
+      img.src = "ic_add_member.png";
+      name.textContent = i+1;
+      name.style.color = "#fff";
+      return;
+    }
+
+    img.src = user.foto;
+
+    const firstName = user.nome.split(" ")[0];
+    name.textContent = firstName;
+
+    name.style.color = (user.uid === hostId) ? "#00aa00" : "#fff";
+    img.style.border = user.badge ? "2px solid gold" : "none";
+    img.style.opacity = (user.muted || muteGlobal) ? "0.4" : "1";
+
+  });
+
+}
+
+// =========================
+// 🔥 SAIR
+// =========================
+async function sair(){
+
+  const ref = db.collection("salas").doc(roomId);
+  const doc = await ref.get();
+
+  if(!doc.exists) return;
+
+  let usuarios = doc.data().usuarios || [];
+
+  usuarios = usuarios.filter(u => u.uid !== currentUID);
+
+  await ref.update({ usuarios });
+
+  window.location.href = "home.html";
+}
+
+// =========================
+// 🔥 MUTE INDIVIDUAL
+// =========================
+muteBtn.onclick = async () => {
+
+  const ref = db.collection("salas").doc(roomId);
+  const doc = await ref.get();
+
+  let usuarios = doc.data().usuarios || [];
+
+  usuarios = usuarios.map(u => {
+    if(u.uid === currentUID){
+      u.muted = !u.muted;
+    }
+    return u;
+  });
+
+  await ref.update({ usuarios });
+
+};
+
+// =========================
+// 🔥 MUTE GLOBAL (ADM)
+// =========================
+muteBtn.addEventListener("dblclick", async () => {
+
+  if(currentUID !== UID_MASTER) return;
+
+  const ref = db.collection("salas").doc(roomId);
+  const doc = await ref.get();
+
+  let muteGlobal = doc.data().muteGlobal || false;
+
+  await ref.update({
+    muteGlobal: !muteGlobal
+  });
+
+});
+
+// =========================
+// 🔥 CRIAR / ENTRAR SALA
+// =========================
+createBtn.onclick = () => {
+
+  document.getElementById('config').style.display='none';
+  document.getElementById('voice').style.display='block';
+
+  entrarSala();
+};
+
+/*=========================
+CARREGAR PERFIS DO USUÁRIO
+============================*/
+function getAvatarAtual(){
+
+  const profile = JSON.parse(localStorage.getItem("profileData")) || {};
+  const salvo = JSON.parse(localStorage.getItem("avatarEquipado"));
+
+  // 🔥 1. upload tem prioridade
+  if (profile.avatar) return profile.avatar;
+
+  // 🔥 2. loja (personagem ou cor)
+  if (salvo) return salvo.valor;
+
+  // 🔥 3. padrão
+  return "avatarpreto01.png";
+}
+</script>
+
+</body>
+</html>
