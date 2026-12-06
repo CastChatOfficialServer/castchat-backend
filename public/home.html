@@ -688,6 +688,7 @@ body{
 <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-app.js"></script>
 <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-auth.js"></script>
 <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-firestore.js"></script>
+<script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-database.js"></script>
 
 <script>
 // =========================
@@ -713,7 +714,53 @@ if (!firebase.apps.length) {
 
 const auth = firebase.auth();
 const db = firebase.firestore();
+const rtdb = firebase.database();
 
+
+let conexaoPresenca = null;
+let referenciaPresenca = null;
+
+auth.onAuthStateChanged(async (user) => {
+  if (!user) {
+    console.log("Usuário não autenticado no Firebase.");
+    return;
+  }
+
+  const perfilID = String(localStorage.getItem("perfilID") || "");
+
+  if (!perfilID) {
+    console.warn("perfilID não encontrado.");
+    return;
+  }
+
+  try {
+    const conexaoRef = rtdb.ref(
+      `presencas/${user.uid}`
+    ).push();
+
+    conexaoPresenca = conexaoRef;
+    referenciaPresenca = rtdb.ref(".info/connected");
+
+    referenciaPresenca.on("value", async (snapshot) => {
+      if (snapshot.val() !== true) return;
+
+      await conexaoRef.onDisconnect().remove();
+
+      await conexaoRef.set({
+        perfilID: perfilID,
+        estado: "online",
+        atualizadoEm: firebase.database.ServerValue.TIMESTAMP
+      });
+
+      console.log("Presença online registrada:", perfilID);
+    });
+
+  } catch (erro) {
+    console.error("Erro ao registrar presença:", erro);
+  }
+});
+
+  
 // =========================
 // USUÁRIO ATUAL
 // =========================
