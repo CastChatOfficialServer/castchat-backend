@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
@@ -258,6 +257,26 @@ input:checked + .slider:before{
   white-space:nowrap;
 }
 
+.slot-name{
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:4px;
+}
+
+.slot-name-text{
+  overflow:hidden;
+  text-overflow:ellipsis;
+  white-space:nowrap;
+}
+
+.slot-name-badge{
+  width:15px;
+  height:15px;
+  object-fit:contain;
+  flex-shrink:0;
+}
+  
 .slot-badges{
   position:absolute;
   right:-5px;
@@ -757,69 +776,53 @@ function criarDadosParticipante(){
 // MOSTRAR SELOS
 // =========================
 
-function renderBadges(container, badges){
+function renderSeloAoLadoDoNome(container, badges){
 
   container.innerHTML = "";
 
-  if(!Array.isArray(badges)) return;
+  if(!Array.isArray(badges) || !badges.length) return;
 
-  badges.forEach(badge => {
+  const badge = badges[0];
 
-    let imagem = "";
-    let nome = "";
+  let imagem = "";
 
-    if(typeof badge === "string"){
+  if(typeof badge === "string"){
 
-      if(/\.(png|jpg|jpeg|webp|svg)(\?.*)?$/i.test(badge) ||
-         badge.startsWith("http")){
-
-        imagem = badge;
-
-      }else{
-
-        nome = badge;
-
-      }
-
-    }else if(badge && typeof badge === "object"){
-
-      imagem =
-        badge.imagem ||
-        badge.imagemURL ||
-        badge.url ||
-        badge.src ||
-        "";
-
-      nome =
-        badge.nome ||
-        badge.titulo ||
-        badge.id ||
-        "";
-
-    }
-
-    if(!imagem && !nome) return;
-
-    const elemento = document.createElement("span");
-    elemento.className = "slot-badge";
-
-    if(imagem){
-
-      const img = document.createElement("img");
-      img.src = imagem;
-      img.alt = nome || "Selo";
-      elemento.appendChild(img);
-
+    if(
+      /\.(png|jpg|jpeg|webp|svg)(\?.*)?$/i.test(badge) ||
+      badge.startsWith("http")
+    ){
+      imagem = badge;
     }else{
-
-      elemento.textContent = nome.substring(0,2);
-
+      imagem = badge + ".png";
     }
 
-    container.appendChild(elemento);
+  }else if(badge && typeof badge === "object"){
 
-  });
+    imagem =
+      badge.imagem ||
+      badge.imagemURL ||
+      badge.url ||
+      badge.src ||
+      badge.id ||
+      "";
 
+  }
+
+  if(!imagem) return;
+
+  const img = document.createElement("img");
+
+  img.className = "slot-name-badge";
+  img.src = imagem;
+  img.alt = "Selo";
+
+  img.onerror = () => {
+    img.onerror = null;
+    img.style.display = "none";
+  };
+
+  container.appendChild(img);
 }
 
 
@@ -842,14 +845,13 @@ function renderSlots(usuarios, hostId, limite){
   );
 
   const lista = host
-    ? [host,...outros]
+    ? [host, ...outros]
     : outros;
 
-  slots.forEach((slot,index) => {
+  slots.forEach((slot, index) => {
 
     const img = slot.querySelector(".avatar-wrap > img");
     const nome = slot.querySelector(".slot-name");
-    const badges = slot.querySelector(".slot-badges");
 
     const usuario = lista[index];
 
@@ -862,10 +864,7 @@ function renderSlots(usuarios, hostId, limite){
       nome.textContent = index + 1;
       nome.style.color = "#fff";
 
-      badges.innerHTML = "";
-
       return;
-
     }
 
     img.src = usuario.foto || "avatarpreto01.png";
@@ -875,30 +874,37 @@ function renderSlots(usuarios, hostId, limite){
       img.src = "avatarpreto01.png";
     };
 
-    nome.textContent = (
+    const primeiroNome = (
       usuario.nome || "Usuário"
     ).trim().split(/\s+/)[0];
+
+    nome.innerHTML = "";
+
+    const textoNome = document.createElement("span");
+    textoNome.className = "slot-name-text";
+    textoNome.textContent = primeiroNome;
+
+    nome.appendChild(textoNome);
+
+    const primeiroSelo = Array.isArray(usuario.selos)
+      ? usuario.selos
+      : usuario.badge
+        ? [usuario.badge]
+        : [];
+
+    renderSeloAoLadoDoNome(nome, primeiroSelo);
 
     nome.style.color =
       String(usuario.uid) === String(hostId)
         ? "#00aa00"
         : "#fff";
 
-    img.style.border =
-      usuario.selos?.length || usuario.badge
-        ? "2px solid gold"
-        : "none";
+    img.style.border = "none";
 
     img.style.opacity =
       (usuario.muted || muteGlobal)
         ? "0.4"
         : "1";
-
-    renderBadges(
-      badges,
-      usuario.selos ||
-      (usuario.badge ? [usuario.badge] : [])
-    );
 
   });
 
