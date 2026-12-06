@@ -777,54 +777,64 @@ function criarDadosParticipante(){
 // MOSTRAR SELOS
 // =========================
 
-function renderSeloAoLadoDoNome(container, badges){
 
-  // Não limpar o container: ele já contém o nome!
+function renderSeloAoLadoDoNome(container, badges) {
 
-  const badge = Array.isArray(badges) ? badges[0] : null;
+  // Mesmo mapeamento utilizado no perfil.html
+  const icons = {
+    verifyPadrao: "ic_settings_verify.png",
+    verifyAmarelo: "ic_settings_verify_amarelo.png",
+    verifyVermelho: "ic_settings_verify_vermelho.png",
+    verifyVerdeEscuro: "ic_settings_verifyverdeescuro.png",
 
-  if(!badge) return;
+    prob r on ze: "probronze.png",
+    premium7: "ic_premium_not_activated.png",
+    avatarPro: "ic_avatar_pro.png",
 
-  let imagem = "";
+    official: "ic_official.png",
+    support: "support.png",
+    streamer: "strimer.png",
+    parceria: "parceria.png",
 
-  if(typeof badge === "string"){
+    djacclub: "ic_club_dj.png",
+    nitroBasico: "nitrobasico01.png",
+    nitroBronze: "nitrobronze.png",
+    nitroPrata: "nitroprata.png",
+    nitroOuro: "nitroouro.png",
+    nitroPlatina: "nitroplatina.png",
+    nitroDiamante: "nitrodiamante.png",
+    nitroEsmeralda: "nitroesmeralda.png",
+    nitroRubi: "nitrorubi.png",
+    nitroOpal: "nitroopal.png"
+  };
 
-    if(
-      /\.(png|jpg|jpeg|webp|svg)(\?.*)?$/i.test(badge) ||
-      badge.startsWith("http")
-    ){
-      imagem = badge;
-    }else{
-      imagem = badge + ".png";
-    }
+  if (!Array.isArray(badges) || badges.length === 0) return;
 
-  }else if(typeof badge === "object"){
+  // Exibe somente o primeiro selo
+  const primeiroSelo = badges[0];
 
-    imagem =
-      badge.imagem ||
-      badge.imagemURL ||
-      badge.url ||
-      badge.src ||
-      badge.id ||
-      "";
+  const imagem = icons[primeiroSelo];
 
+  if (!imagem) {
+    console.warn("Ícone não encontrado para o selo:", primeiroSelo);
+    return;
   }
-
-  if(!imagem) return;
 
   const img = document.createElement("img");
 
   img.className = "slot-name-badge";
   img.src = imagem;
-  img.alt = "Selo";
+  img.alt = primeiroSelo;
+  img.title = primeiroSelo;
 
   img.onerror = () => {
-    img.onerror = null;
-    img.style.display = "none";
+    console.warn("Não foi possível carregar o selo:", imagem);
+    img.remove();
   };
 
   container.appendChild(img);
 }
+
 
 
 // =========================
