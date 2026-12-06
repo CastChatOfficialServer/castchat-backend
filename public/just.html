@@ -377,6 +377,7 @@ input:checked + .slider:before{transform:translateX(20px);}
 <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-app.js"></script>
 <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-firestore.js"></script>
 <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-database.js"></script>
+<script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-auth.js"></script>
 
 <script>
 // =========================
@@ -398,35 +399,83 @@ firebase.initializeApp(firebaseConfig);
 const db = firebase.firestore();
 const rtdb = firebase.database();
 
+
 // =========================
 // 🔥 CONFIG USUÁRIO
 // =========================
-const profile = JSON.parse(localStorage.getItem("profileData")) || {};
 
-// 🔥 pega UID do login OU cria automático
-let currentUID;
+const auth = firebase.auth();
 
-if(profile.uid){
-  currentUID = String(profile.uid);
-} else {
-  let savedUID = localStorage.getItem("autoUID");
+const profile = JSON.parse(
+  localStorage.getItem("profileData")
+) || {};
 
-  if(!savedUID){
-    savedUID = "user_" + Math.floor(Math.random()*1000000);
-    localStorage.setItem("autoUID", savedUID);
-  }
+const currentUID = String(
+  localStorage.getItem("perfilID") || ""
+);
 
-  currentUID = savedUID;
+if (!currentUID) {
+  alert("Faça login para entrar em um canal de voz.");
+  window.location.href = "login.html";
 }
 
-// resto normal
-const currentName = (profile.nickname || "User").split(" ")[0];
-const currentPhoto = profile.avatar || "avatar.png";
-const currentBadge = (profile.selos && profile.selos[0]) || null;
+// =========================
+// 🔥 VARIÁVEIS DO USUÁRIO
+// =========================
+let currentName = "Usuário";
+let currentPhoto = "avatarpreto01.png";
+let userBadges = [];
+
+let roomId = "just-chat";
+let isHost = false;
 
 const UID_MASTER = "10000";
 
-console.log("UID atual:", currentUID);
+const UID_MASTER = "10000";
+
+async function carregarPerfilAtual() {
+  const doc = await db
+    .collection("usuarios")
+    .doc(currentUID)
+    .get();
+
+  if (!doc.exists) {
+    throw new Error("Perfil não encontrado no CastChat.");
+  }
+
+  const usuario = doc.data();
+
+  currentName = (
+    usuario.nome ||
+    usuario.nickname ||
+    profile.nickname ||
+    "Usuário"
+  ).trim().split(/\s+/)[0];
+
+  const avatarSalvo = JSON.parse(
+    localStorage.getItem("avatarEquipado")
+  ) || {};
+
+  currentPhoto =
+    usuario.avatar ||
+    profile.avatar ||
+    avatarSalvo.valor ||
+    "avatarpreto01.png";
+
+  userBadges = Array.isArray(usuario.selos)
+    ? usuario.selos
+    : usuario.selo
+      ? [usuario.selo]
+      : [];
+
+  console.log("Usuário carregado:", {
+    uid: currentUID,
+    nome: currentName,
+    foto: currentPhoto,
+    selos: userBadges
+  });
+}
+
 
 // =========================
 // 🔥 VARIÁVEIS
@@ -623,30 +672,27 @@ muteBtn.addEventListener("dblclick", async () => {
 // =========================
 // 🔥 CRIAR / ENTRAR SALA
 // =========================
-createBtn.onclick = () => {
 
-  document.getElementById('config').style.display='none';
-  document.getElementById('voice').style.display='block';
+createBtn.onclick = async () => {
+  try {
+    await carregarPerfilAtual();
 
-  entrarSala();
+    document.getElementById("config").style.display = "none";
+    document.getElementById("voice").style.display = "block";
+
+    await entrarSala();
+
+  } catch (err) {
+    console.error("Erro ao criar canal:", err);
+    alert("Não foi possível criar o canal: " + err.message);
+  }
 };
 
 /*=========================
 CARREGAR PERFIS DO USUÁRIO
 ============================*/
 function getAvatarAtual(){
-
-  const profile = JSON.parse(localStorage.getItem("profileData")) || {};
-  const salvo = JSON.parse(localStorage.getItem("avatarEquipado"));
-
-  // 🔥 1. upload tem prioridade
-  if (profile.avatar) return profile.avatar;
-
-  // 🔥 2. loja (personagem ou cor)
-  if (salvo) return salvo.valor;
-
-  // 🔥 3. padrão
-  return "avatarpreto01.png";
+  return currentPhoto || "avatarpreto01.png";
 }
 </script>
 
