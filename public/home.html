@@ -687,6 +687,48 @@ body{
   background:#171717;
   border-radius:10px;
 }
+
+
+/* Avatar e verificação */
+.avatar-com-verificacao {
+  position: relative;
+  width: 48px;
+  height: 48px;
+  flex-shrink: 0;
+}
+
+.avatar-com-verificacao > img:first-child {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.badge-verificacao-avatar {
+  position: absolute;
+  width: 19px;
+  height: 19px;
+  right: -3px;
+  bottom: -2px;
+  object-fit: contain;
+  z-index: 2;
+}
+
+/* Outros selos ao lado do nome */
+.usuario-nome-selos {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.badge-usuario {
+  width: 19px;
+  height: 19px;
+  object-fit: contain;
+  flex-shrink: 0;
+}
+
   
 </style>
 </head>
@@ -920,6 +962,7 @@ body{
 <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-database.js"></script>
 
 <script>
+
 // =========================
 // FIREBASE
 // =========================
@@ -934,9 +977,6 @@ const firebaseConfig = {
   measurementId: "G-ZFE9C5E595"
 };
 
-// =========================
-// INIT
-// =========================
 if (!firebase.apps.length) {
   firebase.initializeApp(firebaseConfig);
 }
@@ -945,10 +985,12 @@ const auth = firebase.auth();
 const db = firebase.firestore();
 const rtdb = firebase.database();
 
-
 let conexaoPresenca = null;
 let referenciaPresenca = null;
 
+// =========================
+// PRESENÇA
+// =========================
 auth.onAuthStateChanged(async (user) => {
   if (!user) {
     console.log("Usuário não autenticado no Firebase.");
@@ -956,16 +998,13 @@ auth.onAuthStateChanged(async (user) => {
   }
 
   const perfilID = String(localStorage.getItem("perfilID") || "");
-
   if (!perfilID) {
     console.warn("perfilID não encontrado.");
     return;
   }
 
   try {
-    const conexaoRef = rtdb.ref(
-      `presencas/${user.uid}`
-    ).push();
+    const conexaoRef = rtdb.ref(`presencas/${user.uid}`).push();
 
     conexaoPresenca = conexaoRef;
     referenciaPresenca = rtdb.ref(".info/connected");
@@ -976,7 +1015,7 @@ auth.onAuthStateChanged(async (user) => {
       await conexaoRef.onDisconnect().remove();
 
       await conexaoRef.set({
-        perfilID: perfilID,
+        perfilID,
         estado: "online",
         atualizadoEm: firebase.database.ServerValue.TIMESTAMP
       });
@@ -989,7 +1028,6 @@ auth.onAuthStateChanged(async (user) => {
   }
 });
 
-  
 // =========================
 // USUÁRIO ATUAL
 // =========================
@@ -1002,205 +1040,135 @@ window.usuarioAtual = {
 // =========================
 // CARREGAR USUÁRIO REAL
 // =========================
-async function carregarUsuarioAtual(){
-
-  const perfilID =
-    localStorage.getItem("perfilID");
-
+async function carregarUsuarioAtual() {
+  const perfilID = localStorage.getItem("perfilID");
   if (!perfilID) return;
 
-  try{
-
+  try {
     const doc = await db.collection("usuarios")
       .doc(String(perfilID))
       .get();
 
-    // não existe
-    if(!doc.exists) return;
+    if (!doc.exists) return;
 
     const data = doc.data();
 
     usuarioAtual.id = String(perfilID);
-
-    usuarioAtual.nome =
-      data.nome || "Usuário";
-
-    usuarioAtual.selo =
-      data.selo || "";
+    usuarioAtual.nome = data.nome || "Usuário";
+    usuarioAtual.selo = data.selo || "";
 
     console.log("Usuário atual:", usuarioAtual);
 
-// =========================
-// LIBERA EVENTOS APENAS
-// ID 10000 + DISCORD OFICIAL
-// =========================
-const btnEventos =
-  document.getElementById("btnEventos");
+    const btnEventos = document.getElementById("btnEventos");
 
-const podeVerEventos =
-  String(usuarioAtual.id) === "10000" &&
-  String(data.discordID) === "908775623135219734";
+    const podeVerEventos =
+      String(usuarioAtual.id) === "10000" &&
+      String(data.discordID) === "908775623135219734";
 
-if (btnEventos) {
+    if (btnEventos) {
+      btnEventos.style.display =
+        podeVerEventos ? "inline-block" : "none";
+    }
 
-  btnEventos.style.display =
-    podeVerEventos
-      ? "inline-block"
-      : "none";
-
-}
-
-  }catch(err){
-
+  } catch (err) {
     console.error(err);
-
   }
-
 }
 
-// inicia
 carregarUsuarioAtual();
 
 // =========================
 // BUSCAR USUÁRIO FIRESTORE
 // =========================
-async function buscarUsuario(valor){
-
+async function buscarUsuario(valor) {
   const container = document.getElementById("searchResult");
+  if (!container) return;
 
   container.innerHTML = "";
 
-  if(!valor.trim()) return;
+  if (!valor.trim()) return;
 
   const termo = valor.trim();
 
-  // só aceita IDs numéricos
-  if(!/^\d+$/.test(termo)){
-
+  if (!/^\d+$/.test(termo)) {
     container.innerHTML =
       "<p style='color:#aaa'>Digite um ID válido</p>";
-
     return;
   }
 
-  try{
-
+  try {
     const doc = await db.collection("usuarios")
       .doc(String(termo))
       .get();
 
-    // não encontrou
-    if(!doc.exists){
-
+    if (!doc.exists) {
       container.innerHTML =
         "<p style='color:#aaa'>Usuário não encontrado</p>";
-
       return;
     }
 
     const data = doc.data();
-
     const userId = String(data.uid || termo);
-
     const nome = data.nome || "Usuário";
-
-    const avatar =
-      data.avatar || "avatar_default.png";
-
-    const selo =
-      data.selo || "";
-
-   const meuId =
-  String(usuarioAtual.id || "");
+    const avatar = data.avatarUpload || data.avatar || "avatar_default.png";
 
     container.innerHTML = `
-
       <div
         class="search-user"
         onclick="abrirPerfilPesquisa('${userId}')"
         style="cursor:pointer;"
       >
-
         <div class="search-user-left">
-
           <img src="${avatar}" class="avatar">
 
           <div class="search-user-info">
-
             <span class="search-user-name">
-
               ${nome}
-
-              ${
-                selo
-                ? `<img src="${selo}"
-                    style="height:16px;margin-left:4px;">`
-                : ""
-              }
-
             </span>
 
             <span class="search-user-id">
-
               <img
                 src="ic_uid.png"
                 style="height:14px;vertical-align:middle;"
               >
-
               ID ${userId}
-
             </span>
-
           </div>
-
         </div>
-
       </div>
-
     `;
 
-  }catch(err){
-
+  } catch (err) {
     console.error(err);
-
     container.innerHTML =
       "<p style='color:red'>Erro ao buscar usuário</p>";
-
   }
-
 }
 
 // =========================
 // ABRIR PERFIL PESQUISADO
 // =========================
-function abrirPerfilPesquisa(uid){
-
-  // salva perfil aberto
+function abrirPerfilPesquisa(uid) {
   sessionStorage.setItem("perfilVisitado", uid);
-
-  // abre perfil
   window.location.href = "perfil.html";
-
 }
 
 /* =========================
    SEGUIR USUÁRIO
 ========================== */
-function seguirUsuario(userId){
+function seguirUsuario(userId) {
   const meuId = String(usuarioAtual.id);
-  if(userId === meuId) return;
+  if (userId === meuId) return;
 
   const seguindoKey = `seguindo_${meuId}_${userId}`;
-  if(localStorage.getItem(seguindoKey) === "true") return;
+  if (localStorage.getItem(seguindoKey) === "true") return;
 
   localStorage.setItem(seguindoKey, "true");
 
-  // contador seguindo
   const countKey = `seguindo_count_${meuId}`;
   const atual = parseInt(localStorage.getItem(countKey) || "0", 10);
   localStorage.setItem(countKey, atual + 1);
 
-  // notificação para o usuário seguido
   const notifKey = `notificacoes_${userId}`;
   const notificacoes =
     JSON.parse(localStorage.getItem(notifKey) || "[]");
@@ -1215,7 +1183,6 @@ function seguirUsuario(userId){
   });
 
   localStorage.setItem(notifKey, JSON.stringify(notificacoes));
-
   buscarUsuario(userId);
 }
 
@@ -1223,79 +1190,78 @@ function seguirUsuario(userId){
    DOM READY
 ========================== */
 document.addEventListener("DOMContentLoaded", () => {
-
-  const btnEventos =
-    document.getElementById("btnEventos");
+  const btnEventos = document.getElementById("btnEventos");
 
   if (btnEventos) {
     btnEventos.style.display = "none";
   }
 
-  /* TOPO */
-  window.abrirPesquisa = function(){
+  window.abrirPesquisa = function () {
     const modal = document.getElementById("searchModal");
-    if(modal) modal.classList.remove("hidden");
-  }
+    if (modal) modal.classList.remove("hidden");
+  };
 
-  window.fecharPesquisa = function(){
+  window.fecharPesquisa = function () {
     const modal = document.getElementById("searchModal");
-    if(modal) modal.classList.add("hidden");
+    if (modal) modal.classList.add("hidden");
 
     const input = document.getElementById("searchInput");
     const result = document.getElementById("searchResult");
-    if(input) input.value = "";
-    if(result) result.innerHTML = "";
-  }
 
-  window.abrirCriarSala = function(){
+    if (input) input.value = "";
+    if (result) result.innerHTML = "";
+  };
+
+  window.abrirCriarSala = function () {
     const modal = document.getElementById("modalCriarCanal");
-    if(modal) modal.classList.remove("hidden");
-  }
+    if (modal) modal.classList.remove("hidden");
+  };
 
-  window.fecharCriarSala = function(){
+  window.fecharCriarSala = function () {
     const modal = document.getElementById("modalCriarCanal");
-    if(modal) modal.classList.add("hidden");
-  }
+    if (modal) modal.classList.add("hidden");
+  };
 
-  /* EVENTO BOAS VINDAS */
   const eventoCard = document.getElementById("eventoCard");
   const btnCriarDJ = document.getElementById("btnCriarDJ");
 
-  function atualizarEvento(){
-    const ativo = localStorage.getItem("evento_boas_vindas") === "true";
+  function atualizarEvento() {
+    const ativo =
+      localStorage.getItem("evento_boas_vindas") === "true";
 
-    if(eventoCard){
+    if (eventoCard) {
       eventoCard.style.display = ativo ? "block" : "none";
     }
 
-    if(btnCriarDJ){
+    if (btnCriarDJ) {
       btnCriarDJ.style.display =
-        (usuarioAtual.id === "10000" && usuarioAtual.selo === "ic_official.png")
-        ? "inline-block"
-        : "none";
+        (usuarioAtual.id === "10000" &&
+         usuarioAtual.selo === "ic_official.png")
+          ? "inline-block"
+          : "none";
     }
   }
 
   atualizarEvento();
   setInterval(atualizarEvento, 1000);
 
-  if(btnCriarDJ){
+  if (btnCriarDJ) {
     btnCriarDJ.addEventListener("click", () => {
       window.location.href = "DJACCLUB.html";
     });
   }
 
-  /* CLIQUE NAS CARDS */
   document.querySelectorAll(".card").forEach(card => {
     card.addEventListener("click", () => {
       const link = card.getAttribute("data-link");
-      if(link) window.location.href = link;
+      if (link) window.location.href = link;
     });
   });
-
 });
 
-/* EVENTOS */
+/* =========================
+   EVENTOS
+========================== */
 const eventos = [
   { key:"evento_boas_vindas", img:"boasvindas.png", link:"evento_de_boas_vindas.html" },
   { key:"evento_seguidores", img:"seguir.png", link:"seguidores.html" },
@@ -1311,7 +1277,7 @@ const eventos = [
   { key:"evento_natal", img:"natal.png", link:"natal.html" },
   { key:"evento_pascoa", img:"pascoa.png", link:"pascoa.html" },
   { key:"evento_aniversário", img:"aniversario.png", link:"festa.html" },
-  { key:"evento_castChat2.0_Gachapon_Events", img:"castchateventsgachaónn.png", link:"festa.html" },
+  { key:"evento_castChat2.0_Gachapon_Events", img:"castchateventsgachaónn.png", link:"festa.html" }
 ];
 
 let eventosAtivos = [];
@@ -1319,7 +1285,6 @@ let bannerIndex = 0;
 
 function atualizarBanner() {
   const banner = document.getElementById("eventoBanner");
-
   if (!banner) return;
 
   if (eventosAtivos.length === 0) {
@@ -1333,9 +1298,7 @@ function atualizarBanner() {
   banner.style.display = "block";
 
   banner.onclick = () => {
-    if (evento.link) {
-      window.location.href = evento.link;
-    }
+    if (evento.link) window.location.href = evento.link;
   };
 }
 
@@ -1351,7 +1314,7 @@ function iniciarEventosCompartilhados() {
 
       bannerIndex = 0;
       atualizarBanner();
-    }, (erro) => {
+    }, erro => {
       console.error("Erro ao carregar eventos:", erro);
     });
 }
@@ -1368,24 +1331,19 @@ document.addEventListener("DOMContentLoaded", () => {
 });
 
 /* PLACEHOLDERS */
-function abrirPesquisa(){}
-function abrirCriarSala(){}
+function abrirPesquisa() {}
+function abrirCriarSala() {}
 
 /* =========================
    AVISO DE LOGIN
 ========================== */
+function mostrarLoginAviso() {
+  let aviso = document.getElementById("avisoLogin");
 
-function mostrarLoginAviso(){
-
-  let aviso =
-    document.getElementById("avisoLogin");
-
-  if(aviso) aviso.remove();
+  if (aviso) aviso.remove();
 
   aviso = document.createElement("div");
-
   aviso.id = "avisoLogin";
-
   aviso.innerText = "Faça Login";
 
   aviso.style.position = "fixed";
@@ -1401,68 +1359,191 @@ function mostrarLoginAviso(){
 
   document.body.appendChild(aviso);
 
-  setTimeout(()=>{
-    aviso.remove();
-  },5000);
+  setTimeout(() => aviso.remove(), 5000);
+}
 
+/* =========================
+   LISTA DE SELOS
+========================== */
+const badges = [
+  { id:"verifyPadrao", name:"Verificado", icon:"ic_settings_verify.png" },
+  { id:"verifyAmarelo", name:"Verificado Amarelo", icon:"ic_settings_verify_amarelo.png" },
+  { id:"verifyVermelho", name:"Verificado Vermelho", icon:"ic_settings_verify_vermelho.png" },
+  { id:"verifyVerdeEscuro", name:"Verificado Verde Escuro", icon:"ic_settings_verifyverdeescuro.png" },
+  { id:"probronze", name:"probronze", icon:"probronze.png" },
+  { id:"premium7", name:"Premium 7 Dias", icon:"ic_premium_not_activated.png" },
+  { id:"avatarPro", name:"Avatar PRO", icon:"ic_avatar_pro.png" },
+  { id:"official", name:"Selo Oficial", icon:"ic_official.png" },
+  { id:"support", name:"Selo de Suporte", icon:"support.png" },
+  { id:"streamer", name:"Selo Streamer", icon:"strimer.png" },
+  { id:"parceria", name:"Selo Parceria", icon:"parceria.png" },
+  { id:"djacclub", name:"Selo DJ AC CLUB", icon:"ic_club_dj.png" },
+  { id:"nitroBasico", name:"Nitro Básico", icon:"nitrobasico01.png" },
+  { id:"nitroBronze", name:"Nitro Bronze", icon:"nitrobronze.png" },
+  { id:"nitroPrata", name:"Nitro Prata", icon:"nitroprata.png" },
+  { id:"nitroOuro", name:"Nitro Ouro", icon:"nitroouro.png" },
+  { id:"nitroPlatina", name:"Nitro Platina", icon:"nitroplatina.png" },
+  { id:"nitroDiamante", name:"Nitro Diamante", icon:"nitrodiamante.png" },
+  { id:"nitroEsmeralda", name:"Nitro Esmeralda", icon:"nitroesmeralda.png" },
+  { id:"nitroRubi", name:"Nitro Rubi", icon:"nitrorubi.png" },
+  { id:"nitroOpal", name:"Nitro Opal", icon:"nitroopal.png" }
+];
+
+/* =========================
+   FUNÇÕES DOS SELOS
+========================== */
+function obterSelosUsuario(usuario) {
+  if (!usuario) return [];
+
+  let selos = usuario.selos ?? usuario.selo ?? [];
+
+  if (typeof selos === "string") {
+    selos = [selos];
+  }
+
+  if (!Array.isArray(selos)) {
+    selos = [];
+  }
+
+  return selos
+    .map(selo => {
+      if (typeof selo === "string") return selo;
+      return selo?.id || selo?.icon || null;
+    })
+    .filter(Boolean);
+}
+
+function encontrarBadge(valor) {
+  if (!valor) return null;
+
+  return badges.find(badge =>
+    badge.id === valor || badge.icon === valor
+  ) || null;
+}
+
+function renderizarVerificacao(usuario) {
+  const selos = obterSelosUsuario(usuario);
+
+  const verificado = selos
+    .map(encontrarBadge)
+    .find(badge => badge && badge.id.startsWith("verify"));
+
+  if (!verificado) return "";
+
+  return `
+    <img
+      class="badge-verificacao-avatar"
+      src="${verificado.icon}"
+      alt="${verificado.name}"
+      title="${verificado.name}"
+    >
+  `;
+}
+
+function renderizarDemaisSelos(usuario) {
+  const selos = obterSelosUsuario(usuario);
+
+  return selos
+    .map(encontrarBadge)
+    .filter(badge => badge && !badge.id.startsWith("verify"))
+    .map(badge => `
+      <img
+        class="badge-usuario"
+        src="${badge.icon}"
+        alt="${badge.name}"
+        title="${badge.name}"
+      >
+    `)
+    .join("");
+}
+
+// =========================
+// CRIAR AVATAR COM VERIFICAÇÃO
+// =========================
+function criarAvatarComVerificacao(foto, usuario, classe = "") {
+  const wrapper = document.createElement("div");
+  wrapper.className = `avatar-com-verificacao ${classe}`.trim();
+
+  const img = document.createElement("img");
+  img.src = foto || "avatarpreto01.png";
+  img.alt = "Avatar";
+
+  img.onerror = () => {
+    img.onerror = null;
+    img.src = "avatarpreto01.png";
+  };
+
+  wrapper.appendChild(img);
+
+  const verificacao = renderizarVerificacao(usuario);
+
+  if (verificacao) {
+    wrapper.insertAdjacentHTML("beforeend", verificacao);
+  }
+
+  return wrapper;
+}
+
+function criarNomeComSelos(nome, usuario, classe = "") {
+  const wrapper = document.createElement("div");
+  wrapper.className = `usuario-nome-selos ${classe}`.trim();
+
+  const texto = document.createElement("span");
+  texto.textContent = nome || "Usuário";
+
+  wrapper.appendChild(texto);
+  wrapper.insertAdjacentHTML("beforeend", renderizarDemaisSelos(usuario));
+
+  return wrapper;
 }
 
 // =========================
 // AMIGOS ONLINE
 // =========================
-
-function iniciarAmigosOnline(){
-
+function iniciarAmigosOnline() {
   const container = document.getElementById("amigosOnline");
   const meuId = String(localStorage.getItem("perfilID") || "");
 
-  if(!container || !meuId) return;
+  if (!container || !meuId) return;
 
   let idsSeguindo = new Set();
   let idsOnline = new Set();
+  let salaPorUsuario = new Map();
   let versaoRenderizacao = 0;
 
-  // Busca quem o usuário segue
+  // Quem o usuário segue
   db.collection("usuarios")
     .doc(meuId)
     .collection("seguindo")
     .onSnapshot(snapshot => {
-
       idsSeguindo = new Set(
         snapshot.docs.map(doc => String(doc.id))
       );
 
       renderizarAmigos();
-
     }, erro => {
       console.error("Erro ao carregar seguindo:", erro);
     });
 
-  // Acompanha presenças em tempo real
+  // Presenças em tempo real
   rtdb.ref("presencas").on("value", snapshot => {
-
     idsOnline = new Set();
 
     snapshot.forEach(usuarioNode => {
-
       usuarioNode.forEach(sessaoNode => {
-
         const presenca = sessaoNode.val();
 
-        if(
+        if (
           presenca &&
           presenca.estado === "online" &&
           presenca.perfilID
-        ){
+        ) {
           idsOnline.add(String(presenca.perfilID));
         }
-
       });
-
     });
 
     renderizarAmigos();
-
   }, erro => {
     console.error("Erro ao consultar presenças:", erro);
     container.innerHTML = `
@@ -1472,54 +1553,82 @@ function iniciarAmigosOnline(){
     `;
   });
 
-  async function renderizarAmigos(){
+  // Descobrir em qual sala cada amigo está
+  db.collection("salas").onSnapshot(snapshot => {
+    salaPorUsuario = new Map();
 
+    snapshot.forEach(doc => {
+      const dados = doc.data();
+
+      if (dados.tipo !== "just-chatting") return;
+      if (dados.status !== "ativa") return;
+
+      const usuarios = Array.isArray(dados.usuarios)
+        ? dados.usuarios
+        : [];
+
+      usuarios.forEach(membro => {
+        if (!membro || !membro.uid) return;
+
+        const idUsuario = String(membro.uid);
+
+        if (!salaPorUsuario.has(idUsuario)) {
+          salaPorUsuario.set(idUsuario, {
+            id: doc.id,
+            nome: dados.nome || "Just Chatting"
+          });
+        }
+      });
+    });
+
+    renderizarAmigos();
+  }, erro => {
+    console.error("Erro ao consultar salas dos amigos:", erro);
+  });
+
+  async function renderizarAmigos() {
     const versaoAtual = ++versaoRenderizacao;
 
     const amigosOnline = [...idsSeguindo]
       .filter(id => idsOnline.has(id));
 
-    if(amigosOnline.length === 0){
-
+    if (amigosOnline.length === 0) {
       container.innerHTML = `
         <div class="amigos-online-vazio">
           Nenhum amigo online no momento.
         </div>
       `;
-
       return;
     }
 
-    try{
-
+    try {
       const amigos = await Promise.all(
         amigosOnline.map(async id => {
-
           const doc = await db.collection("usuarios")
             .doc(id)
             .get();
 
-          if(!doc.exists) return null;
+          if (!doc.exists) return null;
 
           const dados = doc.data();
 
           return {
-            id: id,
+            id,
+            dados,
             nome: dados.nickname || dados.nome || "Usuário",
-            foto: dados.avatarUpload || dados.avatar || "avatarpreto01.png"
+            foto: dados.avatarUpload || dados.avatar || "avatarpreto01.png",
+            sala: salaPorUsuario.get(id) || null
           };
-
         })
       );
 
-      // Ignora respostas antigas se chegou uma atualização mais recente
-      if(versaoAtual !== versaoRenderizacao) return;
+      if (versaoAtual !== versaoRenderizacao) return;
 
       const lista = amigos.filter(Boolean);
 
       container.innerHTML = "";
 
-      if(lista.length === 0){
+      if (lista.length === 0) {
         container.innerHTML = `
           <div class="amigos-online-vazio">
             Nenhum amigo online no momento.
@@ -1529,80 +1638,86 @@ function iniciarAmigosOnline(){
       }
 
       lista.forEach(amigo => {
-
         const card = document.createElement("div");
         card.className = "amigo-online-card";
 
-        const avatar = document.createElement("img");
-        avatar.className = "amigo-online-avatar";
-        avatar.src = amigo.foto;
-        avatar.alt = amigo.nome;
+        // Nome da sala acima, quando estiver em uma sala
+        if (amigo.sala) {
+          const nomeSala = document.createElement("div");
+          nomeSala.className = "amigo-online-sala";
+          nomeSala.textContent = amigo.sala.nome;
+          card.appendChild(nomeSala);
+        }
 
-        avatar.onerror = () => {
-          avatar.onerror = null;
-          avatar.src = "avatarpreto01.png";
-        };
+        const conteudo = document.createElement("div");
+        conteudo.className = "amigo-online-conteudo";
+
+        const avatar = criarAvatarComVerificacao(
+          amigo.foto,
+          amigo.dados,
+          "amigo-online-avatar-wrapper"
+        );
 
         const info = document.createElement("div");
         info.className = "amigo-online-info";
 
-        const nome = document.createElement("div");
-        nome.className = "amigo-online-nome";
-        nome.textContent = amigo.nome;
+        info.appendChild(
+          criarNomeComSelos(amigo.nome, amigo.dados, "amigo-online-nome")
+        );
 
         const status = document.createElement("div");
         status.className = "amigo-online-status";
-        status.textContent = "Online";
+        status.textContent = amigo.sala ? "Em uma sala" : "Online";
 
-        info.appendChild(nome);
         info.appendChild(status);
 
         const botao = document.createElement("button");
         botao.className = "amigo-online-btn";
-        botao.textContent = "Conversar";
 
-        botao.onclick = () => {
-          window.location.href =
-            "chat.html?id=" + encodeURIComponent(amigo.id);
-        };
+        if (amigo.sala) {
+          botao.textContent = "Participar";
+          botao.onclick = () => {
+            window.location.href =
+              "just.html?room=" + encodeURIComponent(amigo.sala.id);
+          };
+        } else {
+          botao.textContent = "Conversar";
+          botao.onclick = () => {
+            window.location.href =
+              "chat.html?id=" + encodeURIComponent(amigo.id);
+          };
+        }
 
-        card.appendChild(avatar);
-        card.appendChild(info);
-        card.appendChild(botao);
+        conteudo.appendChild(avatar);
+        conteudo.appendChild(info);
+        conteudo.appendChild(botao);
 
+        card.appendChild(conteudo);
         container.appendChild(card);
-
       });
 
-    }catch(erro){
-
+    } catch (erro) {
       console.error("Erro ao renderizar amigos online:", erro);
 
-      if(versaoAtual === versaoRenderizacao){
+      if (versaoAtual === versaoRenderizacao) {
         container.innerHTML = `
           <div class="amigos-online-vazio">
             Não foi possível carregar os amigos.
           </div>
         `;
       }
-
     }
-
   }
-
 }
 
 iniciarAmigosOnline();
-  
+
 // =========================
 // SALAS EM TENDÊNCIA
 // =========================
-
-function iniciarSalasTendencia(){
-
+function iniciarSalasTendencia() {
   const container = document.getElementById("salasTendencia");
-
-  if(!container) return;
+  if (!container) return;
 
   container.innerHTML = `
     <div class="sala-tendencia-vazio">
@@ -1611,25 +1726,22 @@ function iniciarSalasTendencia(){
   `;
 
   db.collection("salas").onSnapshot(snapshot => {
-
     container.innerHTML = "";
 
     const salasAtivas = [];
 
     snapshot.forEach(doc => {
-
       const dados = doc.data();
 
-      // Somente salas públicas e ativas do Just Chatting
-      if(dados.tipo !== "just-chatting") return;
-      if(dados.status !== "ativa") return;
-      if(dados.privado === true) return;
+      if (dados.tipo !== "just-chatting") return;
+      if (dados.status !== "ativa") return;
+      if (dados.privado === true) return;
 
       const usuarios = Array.isArray(dados.usuarios)
         ? dados.usuarios
         : [];
 
-      if(usuarios.length === 0) return;
+      if (usuarios.length === 0) return;
 
       const host = usuarios.find(
         usuario => String(usuario.uid) === String(dados.host)
@@ -1638,36 +1750,46 @@ function iniciarSalasTendencia(){
       salasAtivas.push({
         id: doc.id,
         nome: dados.nome || "Just Chatting",
+        host,
         usuario: host.nickname || host.nome || "Usuário",
         foto: host.avatarUpload || host.foto || "avatarpreto01.png",
         quantidade: usuarios.length,
         limite: dados.maxUsuarios || 10,
         criadoEm: dados.criadoEm || 0
       });
-
     });
 
-    // Mais recentes primeiro
-    salasAtivas.sort((a, b) => b.criadoEm - a.criadoEm);
+    salasAtivas.sort((a, b) => {
+      const dataA = typeof a.criadoEm === "object"
+        ? (a.criadoEm.seconds || 0)
+        : Number(a.criadoEm || 0);
 
-    // Até 8 salas
+      const dataB = typeof b.criadoEm === "object"
+        ? (b.criadoEm.seconds || 0)
+        : Number(b.criadoEm || 0);
+
+      return dataB - dataA;
+    });
+
     const salasExibidas = salasAtivas.slice(0, 8);
 
-    if(salasExibidas.length === 0){
-
+    if (salasExibidas.length === 0) {
       container.innerHTML = `
         <div class="sala-tendencia-vazio">
           Nenhuma sala disponível no momento.
         </div>
       `;
-
       return;
     }
 
     salasExibidas.forEach(sala => {
-
       const card = document.createElement("div");
       card.className = "sala-tendencia-card";
+
+      // Nome da sala no topo
+      const nomeSala = document.createElement("div");
+      nomeSala.className = "sala-tendencia-nome";
+      nomeSala.textContent = sala.nome;
 
       const categoria = document.createElement("div");
       categoria.className = "sala-tendencia-categoria";
@@ -1676,35 +1798,29 @@ function iniciarSalasTendencia(){
       const conteudo = document.createElement("div");
       conteudo.className = "sala-tendencia-conteudo";
 
-      const avatar = document.createElement("img");
-      avatar.className = "sala-tendencia-avatar";
-      avatar.src = sala.foto;
-      avatar.alt = sala.usuario;
-
-      avatar.onerror = () => {
-        avatar.onerror = null;
-        avatar.src = "avatarpreto01.png";
-      };
+      const avatar = criarAvatarComVerificacao(
+        sala.foto,
+        sala.host,
+        "sala-tendencia-avatar-wrapper"
+      );
 
       const info = document.createElement("div");
       info.className = "sala-tendencia-info";
 
-      const usuario = document.createElement("div");
-      usuario.className = "sala-tendencia-usuario";
-      usuario.textContent = sala.usuario;
+      info.appendChild(
+        criarNomeComSelos(
+          sala.usuario,
+          sala.host,
+          "sala-tendencia-usuario"
+        )
+      );
 
       const contador = document.createElement("div");
       contador.className = "sala-tendencia-contador";
       contador.textContent =
         `${sala.quantidade}/${sala.limite} Online`;
 
-      const nomeSala = document.createElement("div");
-      nomeSala.className = "sala-tendencia-nome";
-      nomeSala.textContent = sala.nome;
-
-      info.appendChild(usuario);
       info.appendChild(contador);
-      info.appendChild(nomeSala);
 
       const botao = document.createElement("button");
       botao.className = "sala-tendencia-btn";
@@ -1719,42 +1835,37 @@ function iniciarSalasTendencia(){
       conteudo.appendChild(info);
       conteudo.appendChild(botao);
 
+      card.appendChild(nomeSala);
       card.appendChild(categoria);
       card.appendChild(conteudo);
 
       container.appendChild(card);
-
     });
 
-  }, error => {
-
-    console.error("Erro ao carregar salas em tendência:", error);
+  }, erro => {
+    console.error("Erro ao carregar salas em tendência:", erro);
 
     container.innerHTML = `
       <div class="sala-tendencia-vazio">
         Não foi possível carregar as salas.
       </div>
     `;
-
   });
-
 }
 
 iniciarSalasTendencia();
-  
+
 /* =========================
    EVENTOS ADMIN
 ========================== */
-
-function abrirEventos(){
+function abrirEventos() {
   document.getElementById("modalEventos").classList.remove("hidden");
   renderEventosAdmin();
 }
 
-function fecharEventos(){
+function fecharEventos() {
   document.getElementById("modalEventos").classList.add("hidden");
 }
-
 
 async function renderEventosAdmin() {
   const box = document.getElementById("eventosAdmin");
@@ -1816,8 +1927,11 @@ async function renderEventosAdmin() {
           const resultado = await resposta.json();
 
           if (!resposta.ok) {
-            throw new Error(resultado.erro || resultado.message ||
-              "Não foi possível atualizar o evento.");
+            throw new Error(
+              resultado.erro ||
+              resultado.message ||
+              "Não foi possível atualizar o evento."
+            );
           }
 
           console.log("Evento atualizado:", ev.key, novoEstado);
@@ -1840,15 +1954,19 @@ async function renderEventosAdmin() {
   }
 }
 
-
-function atualizarEstadoInternet(){
+// =========================
+// ESTADO DA INTERNET
+// =========================
+function atualizarEstadoInternet() {
   const online = document.getElementById("online");
   const offline = document.getElementById("offline");
 
-  if(navigator.onLine){
+  if (!online || !offline) return;
+
+  if (navigator.onLine) {
     offline.style.display = "none";
     online.style.display = "block";
-  }else{
+  } else {
     offline.style.display = "flex";
     online.style.display = "none";
   }
@@ -1859,40 +1977,36 @@ window.addEventListener("offline", atualizarEstadoInternet);
 
 atualizarEstadoInternet();
 
-function verificarNotificacoes(){
-
+// =========================
+// NOTIFICAÇÕES
+// =========================
+function verificarNotificacoes() {
   const remind = document.getElementById("iconeRemind");
+  if (!remind) return;
 
   db.collection("notificacoes")
-    .orderBy("data","desc")
+    .orderBy("data", "desc")
     .limit(20)
-    .onSnapshot(snapshot=>{
-
+    .onSnapshot(snapshot => {
       let temNotif = false;
 
-      snapshot.forEach(doc=>{
-
+      snapshot.forEach(doc => {
         const n = doc.data();
 
         const destino = String(n.idConta);
         const meuID = String(usuarioAtual.id);
 
-        if(destino === "todos" || destino === meuID){
+        if (destino === "todos" || destino === meuID) {
           temNotif = true;
         }
-
       });
 
-      if(temNotif){
-        remind.style.display = "block";
-      }else{
-        remind.style.display = "none";
-      }
-
+      remind.style.display = temNotif ? "block" : "none";
     });
-
 }
+
 verificarNotificacoes();
+
 </script>
 
 </body>
