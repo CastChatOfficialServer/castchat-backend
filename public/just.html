@@ -391,6 +391,20 @@ body{
   font-size:13px;
   box-shadow:0 4px 15px #0008;
 }
+
+.slot-mute-indicator{
+  position:absolute;
+  right:-5px;
+  bottom:-5px;
+  width:19px;
+  height:19px;
+  z-index:3;
+  display:none;
+  object-fit:contain;
+  border-radius:0 !important;
+  opacity:1 !important;
+}
+  
 </style>
 </head>
 
@@ -863,6 +877,18 @@ function renderSlots(usuarios, hostId, limite) {
     const img = slot.querySelector(".avatar-wrap > img");
     const nome = slot.querySelector(".slot-name");
 
+    const avatarWrap = slot.querySelector(".avatar-wrap");
+
+let muteIndicator = avatarWrap.querySelector(".slot-mute-indicator");
+
+if (!muteIndicator) {
+  muteIndicator = document.createElement("img");
+  muteIndicator.className = "slot-mute-indicator";
+  muteIndicator.src = "icon_user_mute.png";
+  muteIndicator.alt = "Microfone mutado";
+  avatarWrap.appendChild(muteIndicator);
+}
+
     const usuario = lista[index];
 
     if (!usuario) {
@@ -876,6 +902,8 @@ function renderSlots(usuarios, hostId, limite) {
       nome.textContent = index + 1;
       nome.style.color = "#fff";
 
+      muteIndicator.style.display = "none";
+      
       return;
     }
 
@@ -923,6 +951,11 @@ function renderSlots(usuarios, hostId, limite) {
         ? "0.4"
         : "1";
 
+muteIndicator.style.display =
+  (usuario.muted || muteGlobal)
+    ? "block"
+    : "none";
+    
   });
 
   roomCounter.textContent =
@@ -1078,8 +1111,20 @@ function ouvirSala() {
 
     muteGlobal = dados.muteGlobal || false;
 
-    isHost =
-      String(dados.host) === currentUID;
+isHost =
+  String(dados.host) === currentUID;
+
+// Verifica se o usuário atual está mutado
+const usuarioAtual = (dados.usuarios || []).find(
+  u => String(u.uid) === currentUID
+);
+
+const estaMutado = !!(usuarioAtual && usuarioAtual.muted) || muteGlobal;
+
+// Atualiza o ícone do botão
+muteBtn.src = estaMutado
+  ? "ic_mute_off_1.png"
+  : "ic_mute_on_1.png";
 
     renderSlots(
       dados.usuarios || [],
