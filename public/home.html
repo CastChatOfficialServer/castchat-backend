@@ -520,24 +520,172 @@ body{
   white-space:nowrap;
 }
 
-.sala-tendencia-btn{
+/* AMIGOS ONLINE */
+.amigos-online-lista{
+  display:flex;
+  flex-direction:column;
+  gap:9px;
+  margin:10px 0 18px;
+}
+
+.amigo-online-card{
+  display:flex;
+  align-items:center;
+  gap:10px;
   width:100%;
+  min-width:0;
+  padding:12px;
+  background:#171717;
+  border:1px solid #292929;
+  border-radius:12px;
+}
+
+.amigo-online-avatar{
+  width:48px;
+  height:48px;
+  flex-shrink:0;
+  border-radius:50%;
+  object-fit:cover;
+}
+
+.amigo-online-info{
+  flex:1;
+  min-width:0;
+  display:flex;
+  flex-direction:column;
+  gap:4px;
+}
+
+.amigo-online-nome{
+  font-size:14px;
+  font-weight:bold;
+  color:#fff;
+  overflow:hidden;
+  text-overflow:ellipsis;
+  white-space:nowrap;
+}
+
+.amigo-online-status{
+  font-size:12px;
+  color:#aaa;
+}
+
+.amigo-online-btn{
+  flex-shrink:0;
+  background:transparent;
+  color:#ffd700;
+  border:1px solid #ffd700;
+  border-radius:20px;
+  padding:7px 12px;
+  font-size:11px;
+  font-weight:bold;
+  cursor:pointer;
+}
+
+.amigos-online-vazio{
+  color:#888;
+  font-size:12px;
+  padding:12px;
+  text-align:center;
+  background:#171717;
+  border-radius:10px;
+}
+
+/* SALAS EM TENDÊNCIA - CARDS HORIZONTAIS */
+#salasTendencia{
+  display:flex;
+  flex-direction:column;
+  gap:10px;
+  width:100%;
+  margin-top:10px;
+  margin-bottom:18px;
+}
+
+.sala-tendencia-card{
+  display:flex;
+  flex-direction:column;
+  width:100%;
+  min-width:0;
+  padding:10px 12px;
+  background:#171717;
+  border:1px solid #292929;
+  border-radius:12px;
+}
+
+.sala-tendencia-categoria{
+  color:#c58aff;
+  font-size:10px;
+  font-weight:bold;
+  margin-bottom:8px;
+  text-transform:uppercase;
+}
+
+.sala-tendencia-conteudo{
+  display:flex;
+  align-items:center;
+  gap:9px;
+  min-width:0;
+}
+
+.sala-tendencia-avatar{
+  width:48px;
+  height:48px;
+  flex-shrink:0;
+  border-radius:50%;
+  object-fit:cover;
+}
+
+.sala-tendencia-info{
+  flex:1;
+  min-width:0;
+  display:flex;
+  flex-direction:column;
+  gap:4px;
+}
+
+.sala-tendencia-usuario{
+  color:#fff;
+  font-size:13px;
+  font-weight:bold;
+  overflow:hidden;
+  text-overflow:ellipsis;
+  white-space:nowrap;
+}
+
+.sala-tendencia-contador{
+  color:#36c978;
+  font-size:12px;
+  font-weight:bold;
+}
+
+.sala-tendencia-nome{
+  color:#aaa;
+  font-size:12px;
+  overflow:hidden;
+  text-overflow:ellipsis;
+  white-space:nowrap;
+}
+
+.sala-tendencia-btn{
+  flex-shrink:0;
   background:#ffd700;
   color:#000;
   border:none;
-  border-radius:8px;
-  padding:9px 5px;
-  font-size:12px;
+  border-radius:20px;
+  padding:8px 12px;
+  font-size:11px;
   font-weight:bold;
   cursor:pointer;
 }
 
 .sala-tendencia-vazio{
-  grid-column:1 / -1;
+  width:100%;
   color:#888;
   font-size:12px;
   text-align:center;
   padding:15px 5px;
+  background:#171717;
+  border-radius:10px;
 }
   
 </style>
@@ -590,6 +738,12 @@ body{
 <div class="seguindo">
   <img src="ic_following.png">
   <p>Refrigerar com os Amigos</p>
+</div>
+
+  <div id="amigosOnline" class="amigos-online-lista">
+  <div class="amigos-online-vazio">
+    Carregando amigos online...
+  </div>
 </div>
 
     <!-- DJ AC CLUB -->
@@ -1254,6 +1408,193 @@ function mostrarLoginAviso(){
 }
 
 // =========================
+// AMIGOS ONLINE
+// =========================
+
+function iniciarAmigosOnline(){
+
+  const container = document.getElementById("amigosOnline");
+  const meuId = String(localStorage.getItem("perfilID") || "");
+
+  if(!container || !meuId) return;
+
+  let idsSeguindo = new Set();
+  let idsOnline = new Set();
+  let versaoRenderizacao = 0;
+
+  // Busca quem o usuário segue
+  db.collection("usuarios")
+    .doc(meuId)
+    .collection("seguindo")
+    .onSnapshot(snapshot => {
+
+      idsSeguindo = new Set(
+        snapshot.docs.map(doc => String(doc.id))
+      );
+
+      renderizarAmigos();
+
+    }, erro => {
+      console.error("Erro ao carregar seguindo:", erro);
+    });
+
+  // Acompanha presenças em tempo real
+  rtdb.ref("presencas").on("value", snapshot => {
+
+    idsOnline = new Set();
+
+    snapshot.forEach(usuarioNode => {
+
+      usuarioNode.forEach(sessaoNode => {
+
+        const presenca = sessaoNode.val();
+
+        if(
+          presenca &&
+          presenca.estado === "online" &&
+          presenca.perfilID
+        ){
+          idsOnline.add(String(presenca.perfilID));
+        }
+
+      });
+
+    });
+
+    renderizarAmigos();
+
+  }, erro => {
+    console.error("Erro ao consultar presenças:", erro);
+    container.innerHTML = `
+      <div class="amigos-online-vazio">
+        Não foi possível carregar os amigos online.
+      </div>
+    `;
+  });
+
+  async function renderizarAmigos(){
+
+    const versaoAtual = ++versaoRenderizacao;
+
+    const amigosOnline = [...idsSeguindo]
+      .filter(id => idsOnline.has(id));
+
+    if(amigosOnline.length === 0){
+
+      container.innerHTML = `
+        <div class="amigos-online-vazio">
+          Nenhum amigo online no momento.
+        </div>
+      `;
+
+      return;
+    }
+
+    try{
+
+      const amigos = await Promise.all(
+        amigosOnline.map(async id => {
+
+          const doc = await db.collection("usuarios")
+            .doc(id)
+            .get();
+
+          if(!doc.exists) return null;
+
+          const dados = doc.data();
+
+          return {
+            id: id,
+            nome: dados.nickname || dados.nome || "Usuário",
+            foto: dados.avatarUpload || dados.avatar || "avatarpreto01.png"
+          };
+
+        })
+      );
+
+      // Ignora respostas antigas se chegou uma atualização mais recente
+      if(versaoAtual !== versaoRenderizacao) return;
+
+      const lista = amigos.filter(Boolean);
+
+      container.innerHTML = "";
+
+      if(lista.length === 0){
+        container.innerHTML = `
+          <div class="amigos-online-vazio">
+            Nenhum amigo online no momento.
+          </div>
+        `;
+        return;
+      }
+
+      lista.forEach(amigo => {
+
+        const card = document.createElement("div");
+        card.className = "amigo-online-card";
+
+        const avatar = document.createElement("img");
+        avatar.className = "amigo-online-avatar";
+        avatar.src = amigo.foto;
+        avatar.alt = amigo.nome;
+
+        avatar.onerror = () => {
+          avatar.onerror = null;
+          avatar.src = "avatarpreto01.png";
+        };
+
+        const info = document.createElement("div");
+        info.className = "amigo-online-info";
+
+        const nome = document.createElement("div");
+        nome.className = "amigo-online-nome";
+        nome.textContent = amigo.nome;
+
+        const status = document.createElement("div");
+        status.className = "amigo-online-status";
+        status.textContent = "Online";
+
+        info.appendChild(nome);
+        info.appendChild(status);
+
+        const botao = document.createElement("button");
+        botao.className = "amigo-online-btn";
+        botao.textContent = "Conversar";
+
+        botao.onclick = () => {
+          window.location.href =
+            "chat.html?id=" + encodeURIComponent(amigo.id);
+        };
+
+        card.appendChild(avatar);
+        card.appendChild(info);
+        card.appendChild(botao);
+
+        container.appendChild(card);
+
+      });
+
+    }catch(erro){
+
+      console.error("Erro ao renderizar amigos online:", erro);
+
+      if(versaoAtual === versaoRenderizacao){
+        container.innerHTML = `
+          <div class="amigos-online-vazio">
+            Não foi possível carregar os amigos.
+          </div>
+        `;
+      }
+
+    }
+
+  }
+
+}
+
+iniciarAmigosOnline();
+  
+// =========================
 // SALAS EM TENDÊNCIA
 // =========================
 
@@ -1279,7 +1620,7 @@ function iniciarSalasTendencia(){
 
       const dados = doc.data();
 
-      // Somente salas públicas do Just Chatting
+      // Somente salas públicas e ativas do Just Chatting
       if(dados.tipo !== "just-chatting") return;
       if(dados.status !== "ativa") return;
       if(dados.privado === true) return;
@@ -1290,7 +1631,6 @@ function iniciarSalasTendencia(){
 
       if(usuarios.length === 0) return;
 
-      // Identifica o host da sala
       const host = usuarios.find(
         usuario => String(usuario.uid) === String(dados.host)
       ) || usuarios[0];
@@ -1300,28 +1640,18 @@ function iniciarSalasTendencia(){
         nome: dados.nome || "Just Chatting",
         usuario: host.nickname || host.nome || "Usuário",
         foto: host.avatarUpload || host.foto || "avatarpreto01.png",
+        quantidade: usuarios.length,
+        limite: dados.maxUsuarios || 10,
         criadoEm: dados.criadoEm || 0
       });
 
     });
 
-    // Salas mais recentes primeiro
-    salasAtivas.sort((a,b) => {
+    // Mais recentes primeiro
+    salasAtivas.sort((a, b) => b.criadoEm - a.criadoEm);
 
-      const dataA = typeof a.criadoEm === "number"
-        ? a.criadoEm
-        : 0;
-
-      const dataB = typeof b.criadoEm === "number"
-        ? b.criadoEm
-        : 0;
-
-      return dataB - dataA;
-
-    });
-
-    // Exibe no máximo 8 salas
-    const salasExibidas = salasAtivas.slice(0,8);
+    // Até 8 salas
+    const salasExibidas = salasAtivas.slice(0, 8);
 
     if(salasExibidas.length === 0){
 
@@ -1337,12 +1667,14 @@ function iniciarSalasTendencia(){
     salasExibidas.forEach(sala => {
 
       const card = document.createElement("div");
-
       card.className = "sala-tendencia-card";
 
-      const nomeSala = document.createElement("div");
-      nomeSala.className = "sala-tendencia-nome";
-      nomeSala.textContent = sala.nome;
+      const categoria = document.createElement("div");
+      categoria.className = "sala-tendencia-categoria";
+      categoria.textContent = "JUST CHATTING";
+
+      const conteudo = document.createElement("div");
+      conteudo.className = "sala-tendencia-conteudo";
 
       const avatar = document.createElement("img");
       avatar.className = "sala-tendencia-avatar";
@@ -1354,25 +1686,41 @@ function iniciarSalasTendencia(){
         avatar.src = "avatarpreto01.png";
       };
 
-      const nomeUsuario = document.createElement("div");
-      nomeUsuario.className = "sala-tendencia-usuario";
-      nomeUsuario.textContent = sala.usuario;
+      const info = document.createElement("div");
+      info.className = "sala-tendencia-info";
+
+      const usuario = document.createElement("div");
+      usuario.className = "sala-tendencia-usuario";
+      usuario.textContent = sala.usuario;
+
+      const contador = document.createElement("div");
+      contador.className = "sala-tendencia-contador";
+      contador.textContent =
+        `${sala.quantidade}/${sala.limite} Online`;
+
+      const nomeSala = document.createElement("div");
+      nomeSala.className = "sala-tendencia-nome";
+      nomeSala.textContent = sala.nome;
+
+      info.appendChild(usuario);
+      info.appendChild(contador);
+      info.appendChild(nomeSala);
 
       const botao = document.createElement("button");
       botao.className = "sala-tendencia-btn";
       botao.textContent = "Participar";
 
       botao.onclick = () => {
-
         window.location.href =
           "just.html?room=" + encodeURIComponent(sala.id);
-
       };
 
-      card.appendChild(nomeSala);
-      card.appendChild(avatar);
-      card.appendChild(nomeUsuario);
-      card.appendChild(botao);
+      conteudo.appendChild(avatar);
+      conteudo.appendChild(info);
+      conteudo.appendChild(botao);
+
+      card.appendChild(categoria);
+      card.appendChild(conteudo);
 
       container.appendChild(card);
 
@@ -1392,7 +1740,6 @@ function iniciarSalasTendencia(){
 
 }
 
-// Iniciar atualização das salas
 iniciarSalasTendencia();
   
 /* =========================
