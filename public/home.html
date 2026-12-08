@@ -472,222 +472,188 @@ body{
   overflow-y:auto;
 }
 
-/* SALAS EM TENDÊNCIA */
-#salasTendencia{
-  display:grid;
-  grid-template-columns:repeat(2, minmax(0, 1fr));
-  gap:10px;
-  margin-top:10px;
-  margin-bottom:18px;
-}
-
-.sala-tendencia-card{
-  background:#171717;
-  border:1px solid #292929;
-  border-radius:12px;
-  padding:10px;
-  text-align:center;
-  min-width:0;
-}
-
-.sala-tendencia-nome{
-  color:#ffd700;
-  font-size:13px;
-  font-weight:bold;
-  margin-bottom:10px;
-  overflow:hidden;
-  text-overflow:ellipsis;
-  white-space:nowrap;
-}
-
-.sala-tendencia-avatar{
-  width:76px;
-  height:76px;
-  border-radius:50%;
-  object-fit:cover;
-  display:block;
-  margin:0 auto 8px;
-  border:2px solid #ffd700;
-}
-
-.sala-tendencia-usuario{
-  color:#fff;
-  font-size:13px;
-  font-weight:bold;
-  margin-bottom:10px;
-  overflow:hidden;
-  text-overflow:ellipsis;
-  white-space:nowrap;
-}
-
 /* AMIGOS ONLINE */
-.amigos-online-lista{
-  display:flex;
-  flex-direction:column;
-  gap:9px;
-  margin:10px 0 18px;
+.amigos-online-lista {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  margin: 10px 0 18px;
 }
 
-.amigo-online-card{
-  display:flex;
-  align-items:center;
-  gap:10px;
-  width:100%;
-  min-width:0;
-  padding:12px;
-  background:#171717;
-  border:1px solid #292929;
-  border-radius:12px;
+.amigo-online-card {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 8px;
+  width: 100%;
+  min-width: 0;
+  padding: 12px;
+  background: #171717;
+  border: 1px solid #292929;
+  border-radius: 12px;
 }
 
-.amigo-online-avatar{
-  width:48px;
-  height:48px;
-  flex-shrink:0;
-  border-radius:50%;
-  object-fit:cover;
+.amigo-online-sala {
+  color: #ffd700;
+  font-size: 12px;
+  font-weight: bold;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
-.amigo-online-info{
-  flex:1;
-  min-width:0;
-  display:flex;
-  flex-direction:column;
-  gap:4px;
+.amigo-online-conteudo {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-width: 0;
 }
 
-.amigo-online-nome{
-  font-size:14px;
-  font-weight:bold;
-  color:#fff;
-  overflow:hidden;
-  text-overflow:ellipsis;
-  white-space:nowrap;
+.amigo-online-avatar-wrapper {
+  flex-shrink: 0;
 }
 
-.amigo-online-status{
-  font-size:12px;
-  color:#aaa;
+.amigo-online-info {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 4px;
 }
 
-.amigo-online-btn{
-  flex-shrink:0;
-  background:transparent;
-  color:#ffd700;
-  border:1px solid #ffd700;
-  border-radius:20px;
-  padding:7px 12px;
-  font-size:11px;
-  font-weight:bold;
-  cursor:pointer;
+.amigo-online-nome {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  color: #fff;
+  font-size: 14px;
+  font-weight: bold;
 }
 
-.amigos-online-vazio{
-  color:#888;
-  font-size:12px;
-  padding:12px;
-  text-align:center;
-  background:#171717;
-  border-radius:10px;
+.amigo-online-status {
+  font-size: 12px;
+  color: #aaa;
 }
 
-/* SALAS EM TENDÊNCIA - CARDS HORIZONTAIS */
-#salasTendencia{
-  display:flex;
-  flex-direction:column;
-  gap:10px;
-  width:100%;
-  margin-top:10px;
-  margin-bottom:18px;
+.amigo-online-btn {
+  flex-shrink: 0;
+  background: transparent;
+  color: #ffd700;
+  border: 1px solid #ffd700;
+  border-radius: 20px;
+  padding: 7px 12px;
+  font-size: 11px;
+  font-weight: bold;
+  cursor: pointer;
 }
 
-.sala-tendencia-card{
-  display:flex;
-  flex-direction:column;
-  width:100%;
-  min-width:0;
-  padding:10px 12px;
-  background:#171717;
-  border:1px solid #292929;
-  border-radius:12px;
+.amigos-online-vazio {
+  color: #888;
+  font-size: 12px;
+  padding: 12px;
+  text-align: center;
+  background: #171717;
+  border-radius: 10px;
 }
 
-.sala-tendencia-categoria{
-  color:#c58aff;
-  font-size:10px;
-  font-weight:bold;
-  margin-bottom:8px;
-  text-transform:uppercase;
+/* SALAS EM TENDÊNCIA */
+#salasTendencia {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  width: 100%;
+  margin-top: 10px;
+  margin-bottom: 18px;
 }
 
-.sala-tendencia-conteudo{
-  display:flex;
-  align-items:center;
-  gap:9px;
-  min-width:0;
+.sala-tendencia-card {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  min-width: 0;
+  padding: 10px 12px;
+  background: #171717;
+  border: 1px solid #292929;
+  border-radius: 12px;
 }
 
-.sala-tendencia-avatar{
-  width:48px;
-  height:48px;
-  flex-shrink:0;
-  border-radius:50%;
-  object-fit:cover;
+.sala-tendencia-nome {
+  color: #ffd700;
+  font-size: 13px;
+  font-weight: bold;
+  margin-bottom: 5px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
-.sala-tendencia-info{
-  flex:1;
-  min-width:0;
-  display:flex;
-  flex-direction:column;
-  gap:4px;
+.sala-tendencia-categoria {
+  color: #c58aff;
+  font-size: 10px;
+  font-weight: bold;
+  margin-bottom: 9px;
+  text-transform: uppercase;
 }
 
-.sala-tendencia-usuario{
-  color:#fff;
-  font-size:13px;
-  font-weight:bold;
-  overflow:hidden;
-  text-overflow:ellipsis;
-  white-space:nowrap;
+.sala-tendencia-conteudo {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-width: 0;
 }
 
-.sala-tendencia-contador{
-  color:#36c978;
-  font-size:12px;
-  font-weight:bold;
+.sala-tendencia-avatar-wrapper {
+  flex-shrink: 0;
 }
 
-.sala-tendencia-nome{
-  color:#aaa;
-  font-size:12px;
-  overflow:hidden;
-  text-overflow:ellipsis;
-  white-space:nowrap;
+.sala-tendencia-info {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 5px;
 }
 
-.sala-tendencia-btn{
-  flex-shrink:0;
-  background:#ffd700;
-  color:#000;
-  border:none;
-  border-radius:20px;
-  padding:8px 12px;
-  font-size:11px;
-  font-weight:bold;
-  cursor:pointer;
+.sala-tendencia-usuario {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  color: #fff;
+  font-size: 13px;
+  font-weight: bold;
 }
 
-.sala-tendencia-vazio{
-  width:100%;
-  color:#888;
-  font-size:12px;
-  text-align:center;
-  padding:15px 5px;
-  background:#171717;
-  border-radius:10px;
+.sala-tendencia-contador {
+  color: #36c978;
+  font-size: 12px;
+  font-weight: bold;
 }
 
+.sala-tendencia-btn {
+  flex-shrink: 0;
+  background: #ffd700;
+  color: #000;
+  border: none;
+  border-radius: 20px;
+  padding: 8px 12px;
+  font-size: 11px;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+.sala-tendencia-vazio {
+  width: 100%;
+  color: #888;
+  font-size: 12px;
+  text-align: center;
+  padding: 15px 5px;
+  background: #171717;
+  border-radius: 10px;
+}
 
 /* Avatar e verificação */
 .avatar-com-verificacao {
@@ -698,37 +664,85 @@ body{
 }
 
 .avatar-com-verificacao > img:first-child {
+  display: block;
   width: 100%;
   height: 100%;
   border-radius: 50%;
   object-fit: cover;
 }
 
+/* Verificação mais acima no avatar */
 .badge-verificacao-avatar {
   position: absolute;
   width: 19px;
   height: 19px;
   right: -3px;
-  bottom: -2px;
+  bottom: 5px;
   object-fit: contain;
   z-index: 2;
 }
 
-/* Outros selos ao lado do nome */
+/* Nome e selos na mesma linha */
 .usuario-nome-selos {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
-  gap: 4px;
+  gap: 5px;
+  min-width: 0;
 }
 
+/* Selos maiores */
 .badge-usuario {
-  width: 19px;
-  height: 19px;
+  width: 24px;
+  height: 24px;
   object-fit: contain;
   flex-shrink: 0;
 }
 
+/* AVATAR COM VERIFICAÇÃO */
+.avatar-com-verificacao {
+  position: relative;
+  width: 48px;
+  height: 48px;
+  flex-shrink: 0;
+}
+
+.avatar-com-verificacao > img:first-child {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+/* Verificação um pouco mais acima */
+.badge-verificacao-avatar {
+  position: absolute;
+  width: 20px !important;
+  height: 20px !important;
+  right: -3px;
+  bottom: 5px;
+  object-fit: contain;
+  z-index: 5;
+}
+
+/* Nome e selos */
+.usuario-nome-selos {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 5px;
+  min-width: 0;
+}
+
+/* Oficial, Suporte e demais selos */
+.usuario-nome-selos img,
+.badge-usuario {
+  width: 24px !important;
+  height: 24px !important;
+  object-fit: contain;
+  flex-shrink: 0;
+}
   
 </style>
 </head>
