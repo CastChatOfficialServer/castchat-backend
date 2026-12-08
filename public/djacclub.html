@@ -1,0 +1,793 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>DJ AC CLUB - Canal</title>
+<link rel="stylesheet" href="style.css" />
+<style>
+  /* ===============================
+   RESET / BASE
+================================ */
+body{
+  margin:0;
+  padding:0;
+  background:#000;
+  font-family:sans-serif;
+  color:#fff;
+}
+
+/* ===============================
+   APP / PHONE
+================================ */
+.app{
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  min-height:100vh;
+}
+
+/* ===============================
+   TOPO
+================================ */
+.topbar{
+  position:absolute;
+  top:12px;
+  left:12px;
+}
+
+.topbar button{
+  background:none;
+  border:none;
+  cursor:pointer;
+}
+
+.topbar img{
+  width:28px;
+  height:28px;
+}
+
+/* sair */
+.leave-top{
+  position:absolute;
+  top:14px;
+  right:14px;
+}
+
+.leave-top img{
+  width:28px;
+  cursor:pointer;
+}
+
+/* ====================
+FUNDO DA SALA
+=======================*/
+
+.djacclub-screen{
+  width:100%;
+  min-height:100vh;
+  background: url("DJACCLUB.png") no-repeat center center;
+  background-size: cover;
+  position:relative;
+}
+
+/* ===============================
+   PALCO
+================================ */
+.stage{
+  position:relative;
+  width:360px;
+  height:440px;
+  margin-top:90px;
+}
+
+/* admin */
+.admin{
+  position:absolute;
+  top:20px;
+  left:50%;
+  transform:translateX(-50%);
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  z-index:5;
+}
+
+.admin .star{
+  width:68px;
+  height:68px;
+
+  display:flex;
+  justify-content:center;
+  align-items:center;
+
+  background:none;
+  border:none;
+  box-shadow:none;
+}
+
+.admin span{
+  margin-top:8px;
+  font-size:14px;
+  font-weight:bold;
+  color:#ffd700;
+}
+
+/* ===============================
+   PARTICIPANTES
+================================ */
+.spot{
+  width:56px;
+  height:56px;
+
+  display:flex;
+  justify-content:center;
+  align-items:center;
+
+  cursor:pointer;
+  transition:.18s;
+  position:absolute;
+
+  background:none;
+  border:none;
+  box-shadow:none;
+}
+
+.spot:hover{
+  transform:scale(1.06);
+}
+
+.label{
+  position:absolute;
+  top:62px;
+  left:50%;
+  transform:translateX(-50%);
+  font-size:12px;
+  color:#ddd;
+  pointer-events:none;
+}
+
+/* mute icon */
+.mute-icon{
+  position:absolute;
+  bottom:-4px;
+  right:-4px;
+  width:18px;
+  height:18px;
+  background:url('icon_user_mute.png') no-repeat center;
+  background-size:contain;
+  display:none;
+}
+
+/* ===============================
+   POSIÇÕES
+================================ */
+.pos1{top:140px;left:20px}
+.pos2{top:140px;left:92px}
+.pos3{top:140px;left:164px}
+.pos4{top:140px;left:236px}
+.pos5{top:140px;left:308px}
+
+.pos6{top:260px;left:20px}
+.pos7{top:260px;left:92px}
+.pos8{top:260px;left:164px}
+.pos9{top:260px;left:236px}
+.pos10{top:260px;left:308px}
+
+/* ===============================
+   AÇÕES INFERIORES
+================================ */
+
+/* esquerda: mensagem + convite */
+.left-actions{
+  position:absolute;
+  left:14px;
+  bottom:18px;
+  display:flex;
+  flex-direction:row;
+  gap:18px;
+}
+
+/* direita: mute / unmute */
+.right-controls{
+  position:absolute;
+  right:14px;
+  bottom:18px;
+  display:flex;
+  flex-direction:row;
+  gap:18px;
+}
+
+.left-actions img,
+.right-controls img{
+  width:30px;
+  cursor:pointer;
+  transition:.2s;
+}
+
+.left-actions img:hover,
+.right-controls img:hover{
+  transform:scale(1.15);
+}
+
+/* ===============================
+   RODAPÉ
+================================ */
+.footer{
+  position:absolute;
+  bottom:8px;
+  font-size:11px;
+  color:#bbb;
+}
+
+/* ===============================
+   IMPULSO (DISCORD STYLE)
+================================ */
+/* ===============================
+   IMPULSO NO TOPO
+================================ */
+.boost-box{
+  position:absolute;
+  top:12px;
+  left:12px;
+
+  display:flex;
+  flex-direction:column;
+  gap:4px;
+
+  cursor:pointer;
+  z-index:20;
+}
+
+.boost-title{
+  font-size:13px;
+  font-weight:bold;
+  color:#000; /* preto como você pediu */
+}
+
+.boost-progress{
+  width:110px;
+  height:8px;
+  background:#222;
+  border-radius:10px;
+  overflow:hidden;
+}
+
+.boost-fill{
+  height:100%;
+  width:0%;
+  background:linear-gradient(90deg,#ff73fa,#a970ff);
+  border-radius:10px;
+  transition:.3s;
+}
+
+.boost-level{
+  font-size:11px;
+  color:#bbb;
+}
+
+/* ===============================
+   MODAL IMPULSO
+================================ */
+.boost-modal{
+  position:fixed;
+  inset:0;
+  background:rgba(0,0,0,.85);
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  z-index:999;
+}
+
+.boost-modal.hidden{
+  display:none;
+}
+
+.boost-card{
+  position:relative;
+  width:320px;
+  background:#111;
+  border-radius:14px;
+  padding:16px;
+  text-align:center;
+}
+
+.boost-card h3{
+  font-size:14px;
+  margin-bottom:14px;
+}
+
+/* tipos */
+.boost-types{
+  display:flex;
+  justify-content:center;
+  gap:18px;
+  margin-bottom:14px;
+}
+
+.boost-types img{
+  width:64px;
+  cursor:pointer;
+  transition:.2s;
+}
+
+.boost-types img:hover{
+  transform:scale(1.1);
+}
+
+/* planos */
+.boost-plans{
+  display:flex;
+  justify-content:space-between;
+  gap:10px;
+  margin-top:12px;
+}
+
+.plan{
+  flex:1;
+  background:#1a1a1a;
+  border-radius:10px;
+  padding:10px;
+  cursor:pointer;
+  transition:.2s;
+}
+
+.plan:hover{
+  background:#222;
+}
+
+.plan span{
+  display:block;
+  font-size:12px;
+  color:#bbb;
+}
+
+.plan strong{
+  font-size:14px;
+}
+
+.plan img{
+  width:22px;
+  margin-top:4px;
+}
+
+/* botão */
+.btn-get-nitro{
+  margin-top:14px;
+  background:#1f7a1f;
+  color:#fff;
+  border:none;
+  border-radius:10px;
+  padding:10px;
+  font-weight:bold;
+  cursor:pointer;
+}
+
+.btn-get-nitro:hover{
+  background:#279a27;
+}
+
+.boost-close{
+  position:absolute;
+  top:10px;
+  right:12px;
+  background:none;
+  border:none;
+  color:#aaa;
+  font-size:18px;
+  cursor:pointer;
+  transition:.2s;
+}
+
+.boost-close:hover{
+  color:#fff;
+}
+
+.member-icon{
+  width:30px;
+  height:30px;
+  object-fit:contain;
+}
+
+.admin-icon{
+  width:34px;
+  height:34px;
+  object-fit:contain;
+}
+</style>
+</head>
+<body>
+
+<div class="app djacclub-screen">
+
+  <!-- voltar -->
+  <div class="boost-box" onclick="abrirImpulso()">
+    <span class="boost-title">Impulso</span>
+
+  <div class="boost-progress">
+    <div class="boost-fill" style="width:0%"></div>
+  </div>
+
+  <span class="boost-level">Nível 0</span>
+</div>
+
+  <div class="stage">
+
+    <!-- Admin -->
+    <div class="admin">
+  <div class="star">
+    <img src="ic_add_member.png" class="admin-icon">
+  </div>
+
+  <span>Admin</span>
+</div>
+
+ <!-- posições -->
+<div class="spot pos1">
+  <img src="ic_add_member.png" class="member-icon">
+  <div class="label">1</div>
+  <div class="mute-icon"></div>
+</div>
+
+<div class="spot pos2">
+  <img src="ic_add_member.png" class="member-icon">
+  <div class="label">2</div>
+  <div class="mute-icon"></div>
+</div>
+
+<div class="spot pos3">
+  <img src="ic_add_member.png" class="member-icon">
+  <div class="label">3</div>
+  <div class="mute-icon"></div>
+</div>
+
+<div class="spot pos4">
+  <img src="ic_add_member.png" class="member-icon">
+  <div class="label">4</div>
+  <div class="mute-icon"></div>
+</div>
+
+<div class="spot pos5">
+  <img src="ic_add_member.png" class="member-icon">
+  <div class="label">5</div>
+  <div class="mute-icon"></div>
+</div>
+
+<div class="spot pos6">
+  <img src="ic_add_member.png" class="member-icon">
+  <div class="label">6</div>
+  <div class="mute-icon"></div>
+</div>
+
+<div class="spot pos7">
+  <img src="ic_add_member.png" class="member-icon">
+  <div class="label">7</div>
+  <div class="mute-icon"></div>
+</div>
+
+<div class="spot pos8">
+  <img src="ic_add_member.png" class="member-icon">
+  <div class="label">8</div>
+  <div class="mute-icon"></div>
+</div>
+
+<div class="spot pos9">
+  <img src="ic_add_member.png" class="member-icon">
+  <div class="label">9</div>
+  <div class="mute-icon"></div>
+</div>
+
+<div class="spot pos10">
+  <img src="ic_add_member.png" class="member-icon">
+  <div class="label">10</div>
+  <div class="mute-icon"></div>
+</div>
+
+  </div>
+
+    <div class="leave-top">
+      <img src="ic_group_leave.png" id="btnLeave" title="Sair do canal">
+    </div>
+
+  <div class="left-actions">
+    <img src="icon_msg.png" id="btnMsg" title="Mensagens">
+    <img src="ic_room_share.png" id="btnInvite" title="Convidar">
+  </div>
+
+  <div class="right-controls">
+    <img src="ic_mute_on_1.png" id="btnMicAdmin">
+    <img src="ic_mute_on_2.png" id="btnMuteAll">
+  </div>
+
+  <div class="footer">Canal exclusivo 🎧 DJ AC CLUB</div>
+
+</div>
+
+
+<!-- MODAL IMPULSO -->
+<div class="boost-modal hidden" id="boostModal">
+  <div class="boost-card">
+  <button class="boost-close" id="closeBoostModal">✕</button>
+    <h3>Você deseja impulsionar esse canal de voz?</h3>
+
+    <!-- escolha do tipo -->
+    <div class="boost-types">
+      <img src="nitrobooster.png" id="chooseBooster" alt="Nitro Booster">
+      <img src="nitrobasico.png" id="chooseBasico" alt="Nitro Básico">
+    </div>
+
+    <!-- planos -->
+    <div class="boost-plans hidden" id="plansArea">
+      <div class="plan" data-plan="anual">
+        <span>Anual</span>
+        <strong id="priceAnual">0</strong>
+        <img src="discordorbs.gif">
+      </div>
+
+      <div class="plan" data-plan="mensal">
+        <span>Mensal</span>
+        <strong id="priceMensal">0</strong>
+        <img src="discordorbs.gif">
+      </div>
+    </div>
+
+    <!-- botão -->
+    <button class="btn-get-nitro hidden" id="getNitroBtn">
+      Obter Nitro
+    </button>
+
+  </div>
+</div>
+
+<script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-app.js"></script>
+<script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-firestore.js"></script>
+
+<script>
+// =========================
+// 🔥 UID ÚNICO (OBRIGATÓRIO)
+// =========================
+let savedUID = localStorage.getItem("autoUID");
+
+if(!savedUID){
+  savedUID = "user_" + Math.floor(Math.random()*1000000);
+  localStorage.setItem("autoUID", savedUID);
+}
+
+const currentUID = savedUID;
+
+// =========================
+// 🔥 CONFIG USER
+// =========================
+const profile = JSON.parse(localStorage.getItem("profileData")) || {};
+const currentName = profile.nickname || "User";
+
+// =========================
+// 🔥 FIREBASE
+// =========================
+// 🔥 1. Firebase (APENAS UMA VEZ, fora)
+const firebaseConfig = {
+  apiKey: "AIzaSyBAOQC_mEjF-m5fdEO2no1-XfsQUjZc2mU",
+  authDomain: "amongchat-848f9.firebaseapp.com",
+  projectId: "amongchat-848f9",
+  storageBucket: "amongchat-848f9.firebasestorage.app",
+  messagingSenderId: "317096866187",
+  appId: "1:317096866187:web:fc4be8871cc5a9e7f43f8e",
+  measurementId: "G-ZFE9C5E595"
+};
+
+firebase.initializeApp(firebaseConfig);
+const db = firebase.firestore();
+
+// =========================
+// 🔥 SALA DJ
+// =========================
+let roomId = "dj-ac-club";
+let currentHost = null;
+
+// =========================
+// 🚪 ENTRAR NA SALA
+// =========================
+async function entrarSalaDJ(){
+
+  const ref = db.collection("salasDJ").doc(roomId);
+  let doc = await ref.get();
+
+  // 🔥 cria sala
+  if(!doc.exists){
+    await ref.set({
+      host: currentUID,
+      usuarios: []
+    });
+    doc = await ref.get();
+  }
+
+  const data = doc.data();
+  let hostId = data.host;
+
+  // 🔥 define host se não tiver
+  if(!hostId){
+    await ref.update({ host: currentUID });
+    hostId = currentUID;
+  }
+
+  let usuarios = data.usuarios || [];
+
+  // 🔥 limite de 10 (exceto master)
+  if(usuarios.length >= 10 && currentUID !== "10000"){
+    alert("Sala cheia (10 pessoas)");
+    return;
+  }
+
+  // 🔥 remove versão antiga
+  usuarios = usuarios.filter(u => u.uid !== currentUID);
+
+  // 🔥 adiciona usuário
+  usuarios.push({
+    uid: currentUID,
+    nome: currentName
+  });
+
+  await ref.update({ usuarios });
+
+  ouvirSalaDJ();
+}
+
+// =========================
+// 👀 OUVIR SALA
+// =========================
+function ouvirSalaDJ(){
+
+  db.collection("salasDJ").doc(roomId)
+  .onSnapshot(doc => {
+
+    if(!doc.exists) return;
+
+    const data = doc.data();
+    renderDJ(data.usuarios || [], data.host);
+
+  });
+
+}
+
+// =========================
+// 🎨 RENDER
+// =========================
+function renderDJ(users, hostId){
+
+  currentHost = hostId;
+
+  const adminBox = document.querySelector(".admin span");
+
+  const hostUser = users.find(u => u.uid === hostId);
+
+  if(hostUser){
+    adminBox.innerHTML = `
+      <div style="color:#006400">${hostUser.nome}</div>
+      <div style="color:#ffd700;font-size:12px">ADM</div>
+    `;
+  }
+
+  const spots = document.querySelectorAll(".spot");
+  const others = users.filter(u => u.uid !== hostId);
+
+  spots.forEach((spot, i) => {
+
+    const label = spot.querySelector(".label");
+    const user = others[i];
+
+    if(!user){
+      label.textContent = i + 1;
+      return;
+    }
+
+    label.textContent = user.nome;
+  });
+
+}
+
+// =========================
+// 🔊 CONTROLES DE ÁUDIO
+// =========================
+let adminMic = true;
+let allMuted = false;
+
+const adminBtn = document.getElementById("btnMicAdmin");
+const allBtn = document.getElementById("btnMuteAll");
+
+// 🔊 MUTE ADMIN
+adminBtn?.addEventListener("click", () => {
+
+  if(currentUID !== currentHost){
+    alert("Apenas o ADM pode controlar.");
+    return;
+  }
+
+  adminMic = !adminMic;
+
+  adminBtn.src = adminMic
+    ? "ic_mute_on_1.png"
+    : "ic_mute_off_1.png";
+});
+
+// 🔇 MUTE TODOS
+allBtn?.addEventListener("click", () => {
+
+  if(currentUID !== currentHost){
+    alert("Apenas o ADM pode mutar todos.");
+    return;
+  }
+
+  allMuted = !allMuted;
+
+  allBtn.src = allMuted
+    ? "ic_mute_off_2.png"
+    : "ic_mute_on_2.png";
+
+  document.querySelectorAll(".mute-icon")
+    .forEach(el => el.style.display = allMuted ? "block" : "none");
+});
+
+// =========================
+// 💬 MENSAGENS
+// =========================
+document.getElementById('btnMsg')?.addEventListener('click', () => {
+  const msg = prompt("Digite sua mensagem:");
+  if (msg) alert("Mensagem enviada!");
+});
+
+// =========================
+// 🤝 CONVITE
+// =========================
+document.getElementById('btnInvite')?.addEventListener('click', () => {
+  alert("Convites em breve!");
+});
+
+document.getElementById('btnLeave')?.addEventListener('click', async () => {
+
+  if (!confirm("Deseja sair?")) return;
+
+  try {
+
+    const ref = db.collection("salasDJ").doc(roomId);
+    const doc = await ref.get();
+
+    if(doc.exists){
+
+      let usuarios = doc.data().usuarios || [];
+      usuarios = usuarios.filter(u => u.uid !== currentUID);
+
+      await ref.update({ usuarios });
+    }
+
+  } catch (e) {
+    console.error("Erro ao sair:", e);
+  }
+
+  // 🔥 garante que SEMPRE vai sair
+  window.location.href = 'home.html';
+});
+
+// =========================
+// 🚀 BOOST (MODAL)
+// =========================
+const boostBox = document.querySelector(".boost-box");
+const boostModal = document.getElementById("boostModal");
+const closeBoostModal = document.getElementById("closeBoostModal");
+
+boostBox?.addEventListener("click", () => {
+  boostModal?.classList.remove("hidden");
+});
+
+closeBoostModal?.addEventListener("click", () => {
+  boostModal?.classList.add("hidden");
+});
+
+// =========================
+// 🚀 INICIAR
+// =========================
+entrarSalaDJ();
+
+</script>
+
+</body>
+</html>
