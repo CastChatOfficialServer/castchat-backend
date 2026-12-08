@@ -6,394 +6,240 @@
 <title>DJ AC CLUB - Canal</title>
 <link rel="stylesheet" href="style.css" />
 <style>
-  /* ===============================
-   RESET / BASE
-================================ */
-body{
-  margin:0;
-  padding:0;
-  background:#000;
-  font-family:sans-serif;
-  color:#fff;
+
+/* TELA DE CELULAR */
+body {
+  margin: 0;
+  padding: 0;
+  background: #000;
+  font-family: sans-serif;
+  color: #fff;
+  display: flex;
+  justify-content: center;
+  min-height: 100vh;
 }
 
-/* ===============================
-   APP / PHONE
-================================ */
-.app{
-  display:flex;
-  justify-content:center;
-  align-items:center;
-  min-height:100vh;
+.app {
+  width: 100%;
+  max-width: 420px;
+  min-height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
 }
 
-/* ===============================
-   TOPO
-================================ */
-.topbar{
-  position:absolute;
-  top:12px;
-  left:12px;
-}
-
-.topbar button{
-  background:none;
-  border:none;
-  cursor:pointer;
-}
-
-.topbar img{
-  width:28px;
-  height:28px;
-}
-
-/* sair */
-.leave-top{
-  position:absolute;
-  top:14px;
-  right:14px;
-}
-
-.leave-top img{
-  width:28px;
-  cursor:pointer;
-}
-
-/* ====================
-FUNDO DA SALA
-=======================*/
-
-.djacclub-screen{
-  width:100%;
-  min-height:100vh;
+.djacclub-screen {
+  width: 100%;
+  max-width: 420px;
+  min-height: 100vh;
+  min-height: 100dvh;
+  box-sizing: border-box;
+  overflow: hidden;
+  position: relative;
   background: url("dj_ac_club.png") no-repeat center center;
   background-size: cover;
-  position:relative;
 }
 
-/* ===============================
-   PALCO
-================================ */
-.stage{
-  position:relative;
-  width:360px;
-  height:440px;
-  margin-top:90px;
+/* PALCO ADAPTÁVEL */
+.stage {
+  position: relative;
+  width: calc(100% - 24px);
+  max-width: 360px;
+  height: 380px;
+  margin: 80px auto 0;
+  box-sizing: border-box;
 }
 
-/* admin */
-.admin{
-  position:absolute;
-  top:20px;
-  left:50%;
-  transform:translateX(-50%);
-  display:flex;
-  flex-direction:column;
-  align-items:center;
-  z-index:5;
+/* ADMIN */
+.admin {
+  position: absolute;
+  top: 5px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  z-index: 5;
 }
 
-.admin .star{
-  width:68px;
-  height:68px;
-
-  display:flex;
-  justify-content:center;
-  align-items:center;
-
-  background:none;
-  border:none;
-  box-shadow:none;
+.admin .star {
+  width: 58px;
+  height: 58px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  background: none;
+  border: none;
+  box-shadow: none;
 }
 
-.admin span{
-  margin-top:8px;
-  font-size:14px;
-  font-weight:bold;
-  color:#ffd700;
+.admin-icon {
+  width: 34px;
+  height: 34px;
+  object-fit: contain;
 }
 
-/* ===============================
-   PARTICIPANTES
-================================ */
-.spot{
-  width:56px;
-  height:56px;
-
-  display:flex;
-  justify-content:center;
-  align-items:center;
-
-  cursor:pointer;
-  transition:.18s;
-  position:absolute;
-
-  background:none;
-  border:none;
-  box-shadow:none;
+.admin span {
+  margin-top: 5px;
+  font-size: 13px;
+  font-weight: bold;
+  color: #ffd700;
 }
 
-.spot:hover{
-  transform:scale(1.06);
+/* PARTICIPANTES */
+.spot {
+  position: absolute;
+  width: 48px;
+  height: 48px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  cursor: pointer;
+  background: none;
+  border: none;
+  box-shadow: none;
 }
 
-.label{
-  position:absolute;
-  top:62px;
-  left:50%;
-  transform:translateX(-50%);
-  font-size:12px;
-  color:#ddd;
-  pointer-events:none;
+.member-icon {
+  width: 48px;
+  height: 48px;
+  object-fit: cover;
+  border-radius: 50%;
 }
 
-/* mute icon */
-.mute-icon{
-  position:absolute;
-  bottom:-4px;
-  right:-4px;
-  width:18px;
-  height:18px;
-  background:url('icon_user_mute.png') no-repeat center;
-  background-size:contain;
-  display:none;
+.label {
+  position: absolute;
+  top: 52px;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 11px;
+  color: #ddd;
+  white-space: nowrap;
 }
 
-/* ===============================
-   POSIÇÕES
-================================ */
-.pos1{top:140px;left:20px}
-.pos2{top:140px;left:92px}
-.pos3{top:140px;left:164px}
-.pos4{top:140px;left:236px}
-.pos5{top:140px;left:308px}
+/* POSIÇÕES RESPONSIVAS */
+.pos1 { top: 135px; left: 2%; }
+.pos2 { top: 135px; left: 21%; }
+.pos3 { top: 135px; left: 40%; }
+.pos4 { top: 135px; left: 59%; }
+.pos5 { top: 135px; left: 78%; }
 
-.pos6{top:260px;left:20px}
-.pos7{top:260px;left:92px}
-.pos8{top:260px;left:164px}
-.pos9{top:260px;left:236px}
-.pos10{top:260px;left:308px}
+.pos6 { top: 245px; left: 2%; }
+.pos7 { top: 245px; left: 21%; }
+.pos8 { top: 245px; left: 40%; }
+.pos9 { top: 245px; left: 59%; }
+.pos10 { top: 245px; left: 78%; }
 
-/* ===============================
-   AÇÕES INFERIORES
-================================ */
-
-/* esquerda: mensagem + convite */
-.left-actions{
-  position:absolute;
-  left:14px;
-  bottom:18px;
-  display:flex;
-  flex-direction:row;
-  gap:18px;
+/* CONTROLES INFERIORES */
+.left-actions {
+  position: absolute;
+  left: 14px;
+  bottom: 48px;
+  display: flex;
+  flex-direction: row;
+  gap: 18px;
 }
 
-/* direita: mute / unmute */
-.right-controls{
-  position:absolute;
-  right:14px;
-  bottom:18px;
-  display:flex;
-  flex-direction:row;
-  gap:18px;
+.right-controls {
+  position: absolute;
+  right: 14px;
+  bottom: 48px;
+  display: none;
+  flex-direction: row;
+  gap: 18px;
 }
 
 .left-actions img,
-.right-controls img{
-  width:30px;
-  cursor:pointer;
-  transition:.2s;
+.right-controls img {
+  width: 30px;
+  height: 30px;
+  object-fit: contain;
+  cursor: pointer;
 }
 
-.left-actions img:hover,
-.right-controls img:hover{
-  transform:scale(1.15);
+/* RODAPÉ */
+.footer {
+  position: absolute;
+  bottom: 12px;
+  left: 0;
+  width: 100%;
+  text-align: center;
+  font-size: 11px;
+  color: #bbb;
 }
 
-/* ===============================
-   RODAPÉ
-================================ */
-.footer{
-  position:absolute;
-  bottom:8px;
-  font-size:11px;
-  color:#bbb;
+/* TOPO */
+.boost-box {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  cursor: pointer;
+  z-index: 20;
 }
 
-/* ===============================
-   IMPULSO (DISCORD STYLE)
-================================ */
-/* ===============================
-   IMPULSO NO TOPO
-================================ */
-.boost-box{
-  position:absolute;
-  top:12px;
-  left:12px;
-
-  display:flex;
-  flex-direction:column;
-  gap:4px;
-
-  cursor:pointer;
-  z-index:20;
+.leave-top {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  z-index: 20;
 }
 
-.boost-title{
-  font-size:13px;
-  font-weight:bold;
-  color:#000; /* preto como você pediu */
+.leave-top img {
+  width: 28px;
+  height: 28px;
+  object-fit: contain;
+  cursor: pointer;
 }
 
-.boost-progress{
-  width:110px;
-  height:8px;
-  background:#222;
-  border-radius:10px;
-  overflow:hidden;
+/* IMPULSO */
+.boost-title {
+  font-size: 13px;
+  font-weight: bold;
+  color: #fff;
 }
 
-.boost-fill{
-  height:100%;
-  width:0%;
-  background:linear-gradient(90deg,#ff73fa,#a970ff);
-  border-radius:10px;
-  transition:.3s;
+.boost-progress {
+  width: 110px;
+  height: 8px;
+  background: #222;
+  border-radius: 10px;
+  overflow: hidden;
 }
 
-.boost-level{
-  font-size:11px;
-  color:#bbb;
+.boost-fill {
+  height: 100%;
+  width: 0%;
+  background: linear-gradient(90deg, #ff73fa, #a970ff);
+  border-radius: 10px;
 }
 
-/* ===============================
-   MODAL IMPULSO
-================================ */
-.boost-modal{
-  position:fixed;
-  inset:0;
-  background:rgba(0,0,0,.85);
-  display:flex;
-  justify-content:center;
-  align-items:center;
-  z-index:999;
+.boost-level {
+  font-size: 11px;
+  color: #bbb;
 }
 
-.boost-modal.hidden{
-  display:none;
+/* AJUSTE PARA CELULARES ESTREITOS */
+@media (max-width: 360px) {
+  .spot {
+    width: 42px;
+    height: 42px;
+  }
+
+  .member-icon {
+    width: 42px;
+    height: 42px;
+  }
+
+  .pos1, .pos6 { left: 1%; }
+  .pos2, .pos7 { left: 20%; }
+  .pos3, .pos8 { left: 39%; }
+  .pos4, .pos9 { left: 58%; }
+  .pos5, .pos10 { left: 77%; }
 }
 
-.boost-card{
-  position:relative;
-  width:320px;
-  background:#111;
-  border-radius:14px;
-  padding:16px;
-  text-align:center;
-}
-
-.boost-card h3{
-  font-size:14px;
-  margin-bottom:14px;
-}
-
-/* tipos */
-.boost-types{
-  display:flex;
-  justify-content:center;
-  gap:18px;
-  margin-bottom:14px;
-}
-
-.boost-types img{
-  width:64px;
-  cursor:pointer;
-  transition:.2s;
-}
-
-.boost-types img:hover{
-  transform:scale(1.1);
-}
-
-/* planos */
-.boost-plans{
-  display:flex;
-  justify-content:space-between;
-  gap:10px;
-  margin-top:12px;
-}
-
-.plan{
-  flex:1;
-  background:#1a1a1a;
-  border-radius:10px;
-  padding:10px;
-  cursor:pointer;
-  transition:.2s;
-}
-
-.plan:hover{
-  background:#222;
-}
-
-.plan span{
-  display:block;
-  font-size:12px;
-  color:#bbb;
-}
-
-.plan strong{
-  font-size:14px;
-}
-
-.plan img{
-  width:22px;
-  margin-top:4px;
-}
-
-/* botão */
-.btn-get-nitro{
-  margin-top:14px;
-  background:#1f7a1f;
-  color:#fff;
-  border:none;
-  border-radius:10px;
-  padding:10px;
-  font-weight:bold;
-  cursor:pointer;
-}
-
-.btn-get-nitro:hover{
-  background:#279a27;
-}
-
-.boost-close{
-  position:absolute;
-  top:10px;
-  right:12px;
-  background:none;
-  border:none;
-  color:#aaa;
-  font-size:18px;
-  cursor:pointer;
-  transition:.2s;
-}
-
-.boost-close:hover{
-  color:#fff;
-}
-
-.member-icon{
-  width:30px;
-  height:30px;
-  object-fit:contain;
-}
-
-.admin-icon{
-  width:34px;
-  height:34px;
-  object-fit:contain;
-}
 </style>
 </head>
 <body>
