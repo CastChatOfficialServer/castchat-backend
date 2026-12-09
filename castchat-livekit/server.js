@@ -1,4 +1,3 @@
-
 require("dotenv").config();
 
 const express = require("express");
@@ -568,6 +567,249 @@ function participanteIsentoDoMute(
   return false;
 }
 
+
+/* ========================================
+   ROTA: ENTRAR NO DJ AC CLUB
+======================================== */
+
+app.post(
+  "/dj/join",
+  autenticarCastChat,
+  async (req, res) => {
+    try {
+      const perfilID = req.castchatUser.perfilID;
+
+      const perfil = await obterPerfilDJ(perfilID);
+
+      if (!perfil) {
+        return res.status(404).json({
+          ok: false,
+          error: "Perfil CastChat não encontrado."
+        });
+      }
+
+      const ehAdministrador =
+        perfilID === "10000" || temSeloDJ(perfil);
+
+      const nome = String(
+        perfil.nickname ||
+        perfil.nome ||
+        perfil.name ||
+        "Usuário " + perfilID
+      );
+
+      const foto = String(
+        perfil.avatarUpload ||
+        perfil.foto ||
+        ""
+      );
+
+      const selos = normalizarSelos(perfil);
+
+      const salaRef = db
+        .collection("salasDJ")
+        .doc(DJ_ROOM_ID);
+
+      const resultado = await db.runTransaction(
+        async transaction => {
+          const salaDoc = await transaction.get(salaRef);
+
+          // Somente administrador pode criar o canal.
+          if (!salaDoc.exists && !ehAdministrador) {
+            throw new Error("CANAL_NAO_EXISTE");
+          }
+
+          const sala = salaDoc.exists
+            ? salaDoc.data()
+            : {
+                host: null,
+                usuarios: [],
+                muteAll: false
+              };
+
+          let usuarios = Array.isArray(sala.usuarios)
+            ? [...sala.usuarios]
+            : [];
+
+          usuarios = usuarios.filter(usuario =>
+            String(usuario.uid || usuario.perfilID || "") !== perfilID
+          );
+
+          if (usuarios.length >= 10) {
+            throw new Error("SALA_CHEIA");
+          }
+
+          const participante = {
+            uid: perfilID,
+            nome,
+            nickname: nome,
+            foto,
+            avatarUpload: foto,
+            selos,
+            muted: true,
+            entrouEm: admin.firestore.Timestamp.now()
+          };
+
+          usuarios.push(participante);
+
+          let host = String(sala.host || "");
+
+          // Se o canal é novo, o criador autorizado vira host.
+          // Se o canal existe sem host, somente um administrador pode assumir.
+          if (!host) {
+            if (!ehAdministrador) {
+              throw new Error("AGUARDANDO_ADMIN");
+            }
+
+            host = perfilID;
+          }
+
+          transaction.set(
+            salaRef,
+            {
+              host,
+              usuarios,
+              muteAll: sala.muteAll === true,
+              atualizadoEm:
+                admin.firestore.FieldValue.serverTimestamp()
+            },
+            { merge: true }
+          );
+
+          return {
+            host,
+            muteAll: sala.muteAll === true,
+            usuarios
+          };
+        }
+      );
+
+      return res.json({
+        ok: true,
+        perfilID,
+        host: resultado.host,
+        muteAll: resultado.muteAll,
+        usuarios: resultado.usuarios
+      });
+
+    } catch (error) {
+      const mensagens = {
+        CANAL_NAO_EXISTE:
+          "O canal ainda não foi criado por um administrador.",
+        SALA_CHEIA:
+          "O canal já possui 10 participantes.",
+        AGUARDANDO_ADMIN:
+          "Aguarde um administrador assumir o canal."
+      };
+
+      const mensagem = mensagens[error.message];
+
+      if (mensagem) {
+        return res.status(403).json({
+          ok: false,
+          error: mensagem
+        });
+      }
+
+      console.error("Erro ao entrar no DJ AC CLUB:", error);
+
+      return res.status(500).json({
+        ok: false,
+        error: "Não foi possível entrar no canal."
+      });
+    }
+  }
+);
+
+/* ========================================
+   ROTA: SAIR DO DJ AC CLUB
+======================================== */
+
+app.post(
+  "/dj/leave",
+  autenticarCastChat,
+  async (req, res) => {
+    try {
+      const perfilID = req.castchatUser.perfilID;
+
+      const salaRef = db
+        .collection("salasDJ")
+        .doc(DJ_ROOM_ID);
+
+      const resultado = await db.runTransaction(
+        async transaction => {
+          const salaDoc = await transaction.get(salaRef);
+
+          if (!salaDoc.exists) {
+            return { removido: false };
+          }
+
+          const sala = salaDoc.data();
+
+          const usuarios = (
+            Array.isArray(sala.usuarios)
+              ? sala.usuarios
+              : []
+          ).filter(usuario =>
+            String(usuario.uid || usuario.perfilID || "") !== perfilID
+          );
+
+          if (usuarios.length === 0) {
+            transaction.delete(salaRef);
+
+            return {
+              removido: true,
+              host: null,
+              vazio: true
+            };
+          }
+
+          let host = String(sala.host || "");
+
+          // Se o host saiu, prioriza outro administrador presente.
+          if (host === perfilID) {
+            const proximoAdmin = usuarios.find(usuario =>
+              String(usuario.uid || usuario.perfilID || "") === "10000" ||
+              temSeloDJ({ selos: usuario.selos, selo: usuario.selo })
+            );
+
+            host = proximoAdmin
+              ? String(proximoAdmin.uid || proximoAdmin.perfilID)
+              : "";
+          }
+
+          transaction.update(salaRef, {
+            usuarios,
+            host,
+            atualizadoEm:
+              admin.firestore.FieldValue.serverTimestamp()
+          });
+
+          return {
+            removido: true,
+            host,
+            vazio: false
+          };
+        }
+      );
+
+      return res.json({
+        ok: true,
+        ...resultado
+      });
+
+    } catch (error) {
+      console.error("Erro ao sair do DJ AC CLUB:", error);
+
+      return res.status(500).json({
+        ok: false,
+        error: "Não foi possível sair do canal."
+      });
+    }
+  }
+);
+
+
 /* ========================================
    ROTA: TOKEN DJ AC CLUB
 ======================================== */
@@ -752,16 +994,20 @@ app.post(
       const sala = salaDoc.data();
       const hostID = String(sala.host || "");
 
-      // Somente o host atual pode controlar o mute coletivo.
-      if (perfilID !== hostID) {
-        return res.status(403).json({
-          ok: false,
-          error: "Somente o administrador da sala pode usar este controle."
-        });
-      }
+     const perfilAdmin = await obterPerfilDJ(perfilID);
 
-      const perfilAdmin =
-        await obterPerfilDJ(perfilID);
+if (
+  !perfilAdmin ||
+  (
+    perfilID !== "10000" &&
+    !temSeloDJ(perfilAdmin)
+  )
+) {
+  return res.status(403).json({
+    ok: false,
+    error: "Você não possui permissão de administrador DJ."
+  });
+}
 
       if (
         !perfilAdmin ||
