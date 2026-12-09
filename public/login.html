@@ -179,15 +179,14 @@ auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL)
    usuário e cria o ranking na mesma
    transação do Firestore.
 ======================================== */
+
 async function obterOuCriarPerfilGoogle(firebaseUser) {
   if (!firebaseUser) {
     throw new Error('Usuário Google não autenticado.');
   }
 
-  // Obter o token de identidade do Firebase.
   const firebaseToken = await firebaseUser.getIdToken();
 
-  // Solicitar ao servidor a criação ou recuperação do perfil.
   const response = await fetch(
     `${BACKEND_URL}/api/auth/google/profile`,
     {
@@ -201,16 +200,17 @@ async function obterOuCriarPerfilGoogle(firebaseUser) {
 
   const data = await response.json();
 
- if (!data.ok || !data.perfilID || !data.token) {
-  throw new Error(
-    data.error || 'Não foi possível autenticar a conta Google.'
-  );
+  if (!response.ok || !data.ok || !data.perfilID || !data.token) {
+    throw new Error(
+      data.error || 'Não foi possível autenticar a conta Google.'
+    );
+  }
+
+  localStorage.setItem("castchat_token", data.token);
+
+  return String(data.perfilID);
 }
 
-// Salva o JWT próprio do CastChat.
-localStorage.setItem("castchat_token", data.token);
-
-return String(data.perfilID);
 
 /* ========================================
    FINALIZAR LOGIN GOOGLE
@@ -282,18 +282,22 @@ auth.onAuthStateChanged((firebaseUser) => {
    LOGIN GOOGLE
 ======================================== */
 
+
 document.getElementById("googleBtn")
   .addEventListener("click", async () => {
+    if (processandoLoginGoogle) return;
+
+    processandoLoginGoogle = true;
+
     try {
-      // Impede que a nova conta herde a sessão anterior.
-localStorage.removeItem("castchat_token");
-localStorage.removeItem("perfilID");
-localStorage.removeItem("profileData");
+      localStorage.removeItem("castchat_token");
+      localStorage.removeItem("perfilID");
+      localStorage.removeItem("profileData");
 
-await auth.signOut();
+      localStorage.setItem("castchat_auth_provider", "google");
 
-localStorage.setItem("castchat_auth_provider", "google");
-     
+      await auth.signOut();
+
       const provider =
         new firebase.auth.GoogleAuthProvider();
 
@@ -305,9 +309,13 @@ localStorage.setItem("castchat_auth_provider", "google");
 
     } catch (err) {
       console.error("Erro Google login:", err);
-      alert(err.message);
+
+      processandoLoginGoogle = false;
+
+      alert("Erro ao entrar com Google: " + err.message);
     }
   });
+
 
 /* ========================================
    LOGIN DISCORD
