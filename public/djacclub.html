@@ -1,3 +1,4 @@
+```html
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
@@ -6,14 +7,11 @@
 <title>DJ AC CLUB - CastChat</title>
 
 <style>
-* {
-  box-sizing: border-box;
-}
+* { box-sizing: border-box; }
 
 :root {
   --gold: #ffd700;
-  --blue: #168bff;
-  --green: #16c45b;
+  --purple: #7546db;
   --panel: rgba(0,0,0,.82);
 }
 
@@ -25,13 +23,18 @@ body {
   font-family: Arial, sans-serif;
   display: flex;
   justify-content: center;
-  align-items: flex-start;
 }
 
 button {
   border: 0;
   cursor: pointer;
   color: white;
+  font-family: inherit;
+}
+
+button:disabled {
+  opacity: .4;
+  cursor: not-allowed;
 }
 
 .app {
@@ -41,8 +44,6 @@ button {
   position: relative;
   overflow: hidden;
   background: #090909;
-  display: flex;
-  flex-direction: column;
 }
 
 .djacclub-screen {
@@ -50,9 +51,10 @@ button {
   width: 100%;
   position: relative;
   background:
-    linear-gradient(rgba(0,0,0,.22),rgba(0,0,0,.55)),
+    linear-gradient(rgba(0,0,0,.22),rgba(0,0,0,.65)),
     url("dj_ac_club.png") center center / cover no-repeat;
   padding: 12px;
+  padding-bottom: 24px;
 }
 
 .topbar {
@@ -60,7 +62,7 @@ button {
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  min-height: 42px;
+  min-height: 44px;
 }
 
 .club-title {
@@ -70,10 +72,45 @@ button {
   text-shadow: 0 2px 5px #000;
 }
 
+.topbar-right {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
 .connection-status {
   font-size: 11px;
   color: #ddd;
   text-align: right;
+}
+
+.control-button {
+  width: 45px;
+  height: 45px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: rgba(0,0,0,.78);
+  border: 1px solid rgba(255,255,255,.2);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.control-button img {
+  width: 27px;
+  height: 27px;
+  object-fit: contain;
+}
+
+.control-button.leave {
+  width: 39px;
+  height: 39px;
+  background: #a91d1d;
+}
+
+.control-button.leave img {
+  width: 24px;
+  height: 24px;
 }
 
 .admin-area {
@@ -137,8 +174,8 @@ button {
 
 .dj-crown {
   position: absolute;
-  width: 25px;
-  height: 25px;
+  width: 25px !important;
+  height: 25px !important;
   right: -5px;
   top: -7px;
   object-fit: contain;
@@ -171,16 +208,18 @@ button {
   overflow: visible;
 }
 
-.slot-avatar img.avatar {
+.slot-avatar img.avatar,
+.slot-avatar img.add {
   width: 100%;
   height: 100%;
   border-radius: 50%;
+}
+
+.slot-avatar img.avatar {
   object-fit: cover;
 }
 
 .slot-avatar img.add {
-  width: 100%;
-  height: 100%;
   padding: 13px;
   object-fit: contain;
 }
@@ -216,7 +255,16 @@ button {
   height: 23px;
   object-fit: contain;
   margin-top: 3px;
-  cursor: pointer;
+}
+
+.user-muted-icon {
+  position: absolute;
+  width: 19px;
+  height: 19px;
+  right: -5px;
+  bottom: -5px;
+  object-fit: contain;
+  z-index: 4;
 }
 
 .slot-number {
@@ -225,57 +273,15 @@ button {
   margin-top: 2px;
 }
 
-.controls {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 17px;
-  margin-top: 28px;
-  padding: 12px 5px;
-  background: rgba(0,0,0,.55);
-  border-radius: 14px;
-}
-
-.control-button {
-  width: 48px;
-  height: 48px;
-  border-radius: 50%;
-  background: rgba(0,0,0,.75);
-  border: 1px solid rgba(255,255,255,.2);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.control-button img {
-  width: 28px;
-  height: 28px;
-  object-fit: contain;
-}
-
-.control-button.leave {
-  background: #b51e1e;
-}
-
-.control-button.boost {
-  background: #7650bb;
-}
-
-.control-button:disabled {
-  opacity: .35;
-  cursor: not-allowed;
-}
-
 .admin-controls {
   display: none;
   justify-content: center;
   gap: 12px;
-  margin: 10px auto;
+  margin: 13px auto 4px;
 }
 
 .admin-controls button {
-  background: var(--green);
+  background: #b51e1e;
   padding: 9px 12px;
   border-radius: 9px;
   font-size: 11px;
@@ -283,12 +289,12 @@ button {
 }
 
 .admin-controls button.blue {
-  background: var(--blue);
+  background: #168bff;
 }
 
 .boost-card {
   width: 100%;
-  margin-top: 14px;
+  margin-top: 20px;
   padding: 12px;
   background: var(--panel);
   border: 1px solid rgba(255,215,0,.5);
@@ -325,28 +331,136 @@ button {
   margin-top: 7px;
 }
 
-.boost-modal {
+.controls {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  margin-top: 20px;
+  padding: 12px 10px;
+  background: rgba(0,0,0,.65);
+  border-radius: 14px;
+}
+
+.controls-group {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+
+.control-button.boost {
+  background: #7650bb;
+}
+
+.control-button.mic {
+  background: #176c3b;
+}
+
+.control-button.mute-all {
+  background: #9b2424;
+}
+
+.control-button:disabled {
+  opacity: .35;
+}
+
+.message {
+  min-height: 20px;
+  font-size: 12px;
+  color: var(--gold);
+  text-align: center;
+  margin-top: 8px;
+  overflow-wrap: anywhere;
+}
+
+.modal {
   display: none;
   position: fixed;
   inset: 0;
-  z-index: 20;
-  background: rgba(0,0,0,.85);
-  justify-content: center;
+  z-index: 9000;
+  background: rgba(0,0,0,.82);
   align-items: center;
-  padding: 16px;
+  justify-content: center;
+  padding: 15px;
 }
 
-.boost-modal.open {
+.modal.open {
   display: flex;
 }
 
-.boost-content {
+.modal-card {
   width: 100%;
-  max-width: 350px;
-  background: #151515;
-  border: 1px solid var(--gold);
-  border-radius: 15px;
+  max-width: 390px;
+  max-height: 85vh;
+  overflow-y: auto;
+  background: #202027;
+  border-radius: 16px;
   padding: 18px;
+  color: white;
+}
+
+.modal-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 15px;
+}
+
+.modal-header h3 {
+  margin: 0;
+  font-size: 18px;
+}
+
+.modal-close {
+  background: transparent;
+  color: white;
+  font-size: 24px;
+  padding: 2px 8px;
+}
+
+.invite-card h4 {
+  margin: 18px 0 10px;
+  color: #aaa;
+  font-size: 13px;
+}
+
+.invite-person {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 0;
+  border-bottom: 1px solid #383840;
+}
+
+.invite-person img {
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.invite-name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 13px;
+}
+
+.invite-person button,
+.modal-action {
+  background: var(--purple);
+  color: white;
+  border-radius: 8px;
+  padding: 9px 12px;
+  font-size: 12px;
+  font-weight: bold;
+}
+
+.boost-content {
+  max-width: 350px;
+  border: 1px solid var(--gold);
   text-align: center;
 }
 
@@ -382,6 +496,12 @@ button {
   padding: 9px 12px;
 }
 
+.boost-balance {
+  margin: 8px 0;
+  color: #ddd;
+  font-size: 13px;
+}
+
 .boost-close {
   margin-top: 15px;
   background: #a52b2b;
@@ -389,19 +509,104 @@ button {
   border-radius: 8px;
 }
 
-.boost-balance {
+.chat-messages {
+  height: 300px;
+  overflow-y: auto;
+  background: #111;
+  border-radius: 10px;
+  padding: 10px;
+  margin-bottom: 10px;
+}
+
+.chat-line {
+  font-size: 13px;
+  overflow-wrap: anywhere;
+  margin: 0 0 10px;
+  color: #eee;
+}
+
+.chat-line.system {
+  color: var(--gold);
+  font-style: italic;
+  text-align: center;
+  font-size: 11px;
+}
+
+.chat-form {
+  display: flex;
+  gap: 8px;
+}
+
+.chat-form input {
+  min-width: 0;
+  flex: 1;
+  background: #333;
+  color: white;
+  border: 1px solid #555;
+  border-radius: 8px;
+  padding: 11px;
+}
+
+.chat-form button {
+  background: var(--purple);
+  border-radius: 8px;
+  padding: 0 14px;
+}
+
+.received-invite {
+  z-index: 10000;
+}
+
+.received-invite-card {
+  width: 100%;
+  max-width: 320px;
+  background: #202027;
+  color: white;
+  border-radius: 18px;
+  padding: 24px 18px;
+  text-align: center;
+}
+
+.received-invite-card > img {
+  width: 86px;
+  height: 86px;
+  border-radius: 50%;
+  object-fit: cover;
+  display: block;
+  margin: 0 auto 14px;
+}
+
+.received-invite-card h3 {
   margin: 8px 0;
-  color: #ddd;
+}
+
+.received-invite-card p {
+  color: #bbb;
   font-size: 13px;
 }
 
-.message {
-  min-height: 20px;
-  font-size: 12px;
-  color: #ffd700;
-  text-align: center;
-  margin-top: 8px;
-  overflow-wrap: anywhere;
+.invite-actions {
+  display: flex;
+  gap: 12px;
+  margin-top: 22px;
+}
+
+.invite-actions button {
+  flex: 1;
+  padding: 12px 8px;
+  border: 0;
+  border-radius: 9px;
+  font-weight: bold;
+}
+
+#btnIgnorarConvite {
+  background: #444;
+  color: white;
+}
+
+#btnAceitarConvite {
+  background: var(--purple);
+  color: white;
 }
 
 @media (max-width: 360px) {
@@ -415,152 +620,20 @@ button {
   }
 
   .controls {
-    gap: 10px;
+    gap: 5px;
+    padding: 10px 6px;
+  }
+
+  .control-button {
+    width: 41px;
+    height: 41px;
+  }
+
+  .control-button img {
+    width: 24px;
+    height: 24px;
   }
 }
-
-.invite-modal {
-  display: none;
-  position: fixed;
-  inset: 0;
-  z-index: 9999;
-  background: rgba(0,0,0,.75);
-  align-items: center;
-  justify-content: center;
-  padding: 15px;
-}
-
-.invite-card {
-  width: 100%;
-  max-width: 390px;
-  max-height: 85vh;
-  overflow-y: auto;
-  background: #202027;
-  border-radius: 16px;
-  padding: 18px;
-  color: white;
-}
-
-.invite-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: 20px;
-}
-
-.invite-header h3 {
-  margin: 0;
-}
-
-.invite-header button {
-  background: none;
-  border: 0;
-  color: white;
-  font-size: 22px;
-}
-
-.invite-card h4 {
-  margin: 18px 0 10px;
-  color: #aaa;
-}
-
-.invite-person {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 10px 0;
-  border-bottom: 1px solid #383840;
-}
-
-.invite-person img {
-  width: 42px;
-  height: 42px;
-  border-radius: 50%;
-  object-fit: cover;
-}
-
-.invite-person .invite-name {
-  flex: 1;
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.invite-person button {
-  background: #7546db;
-  color: white;
-  border: 0;
-  border-radius: 8px;
-  padding: 8px 12px;
-}
-
-
-.convite-recebido {
-  position: fixed;
-  inset: 0;
-  z-index: 10000;
-  background: rgba(0,0,0,.82);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 20px;
-}
-
-.convite-card {
-  width: 100%;
-  max-width: 320px;
-  background: #202027;
-  color: white;
-  border-radius: 18px;
-  padding: 24px 18px;
-  text-align: center;
-}
-
-.convite-card > img {
-  width: 86px;
-  height: 86px;
-  border-radius: 50%;
-  object-fit: cover;
-  display: block;
-  margin: 0 auto 14px;
-}
-
-.convite-card h3 {
-  margin: 8px 0;
-}
-
-.convite-card p {
-  color: #bbb;
-  font-size: 13px;
-}
-
-.convite-acoes {
-  display: flex;
-  gap: 12px;
-  margin-top: 22px;
-}
-
-.convite-acoes button {
-  flex: 1;
-  padding: 12px 8px;
-  border: 0;
-  border-radius: 9px;
-  font-weight: bold;
-  cursor: pointer;
-}
-
-#btnIgnorarConvite {
-  background: #444;
-  color: white;
-}
-
-#btnAceitarConvite {
-  background: #7546db;
-  color: white;
-}
-
-  
 </style>
 </head>
 
@@ -570,8 +643,15 @@ button {
 
     <div class="topbar">
       <div class="club-title">DJ AC CLUB</div>
-      <div class="connection-status" id="connectionStatus">
-        Conectando...
+
+      <div class="topbar-right">
+        <div class="connection-status" id="connectionStatus">
+          Conectando...
+        </div>
+
+        <button class="control-button leave" id="leaveButton" title="Sair">
+          <img src="ic_group_leave.png" alt="Sair">
+        </button>
       </div>
     </div>
 
@@ -586,9 +666,7 @@ button {
       <div class="badges" id="adminBadges"></div>
     </section>
 
-    <section class="participants" id="participants">
-      <!-- Os dez espaços são criados pelo JavaScript -->
-    </section>
+    <section class="participants" id="participants"></section>
 
     <div class="admin-controls" id="adminControls">
       <button id="muteAllButton">Silenciar todos</button>
@@ -604,21 +682,30 @@ button {
     </section>
 
     <div class="controls">
-      <button class="control-button" id="messageButton" title="Mensagem">
-        <img src="icon_msg.png" alt="Mensagem">
-      </button>
+      <div class="controls-group">
+        <button class="control-button" id="messageButton" title="Chat">
+          <img src="icon_msg.png" alt="Chat">
+        </button>
 
-      <button class="control-button" id="inviteButton" title="Convidar">
-        <img src="ic_room_share.png" alt="Convidar">
-      </button>
+        <button class="control-button" id="inviteButton" title="Convidar">
+          <img src="ic_room_share.png" alt="Convidar">
+        </button>
+      </div>
 
-      <button class="control-button boost" id="openBoostButton" title="Impulsionar">
-        <img src="nitrobooster.png" alt="Impulsionar">
-      </button>
+      <div class="controls-group">
+        <button class="control-button boost" id="openBoostButton" title="Impulsionar">
+          <img src="nitrobooster.png" alt="Impulsionar">
+        </button>
 
-      <button class="control-button leave" id="leaveButton" title="Sair">
-        <img src="ic_group_leave.png" alt="Sair">
-      </button>
+        <button class="control-button mic" id="myMicButton" title="Meu microfone">
+          <img id="myMicIcon" src="ic_mute_on_1.png" alt="Microfone">
+        </button>
+
+        <button class="control-button mute-all" id="collectiveMuteButton"
+                title="Mute coletivo" style="display:none;">
+          <img id="collectiveMuteIcon" src="ic_mute_on_2.png" alt="Mute coletivo">
+        </button>
+      </div>
     </div>
 
     <div class="message" id="message"></div>
@@ -626,8 +713,8 @@ button {
 </div>
 
 <!-- MODAL DE IMPULSO -->
-<div class="boost-modal" id="boostModal">
-  <div class="boost-content">
+<div class="modal" id="boostModal">
+  <div class="modal-card boost-content">
     <h2>Impulsionar DJ AC CLUB</h2>
     <img class="boost-image" src="nitrobooster.png" alt="Nitro Booster">
 
@@ -653,11 +740,12 @@ button {
   </div>
 </div>
 
-<div id="inviteModal" class="invite-modal">
-  <div class="invite-card">
-    <div class="invite-header">
+<!-- MODAL DE CONVITES ENVIADOS -->
+<div id="inviteModal" class="modal">
+  <div class="modal-card invite-card">
+    <div class="modal-header">
       <h3>Convidar pessoas</h3>
-      <button onclick="fecharConvites()">✕</button>
+      <button class="modal-close" id="closeInviteButton">✕</button>
     </div>
 
     <h4>Meus amigos</h4>
@@ -672,22 +760,41 @@ button {
   </div>
 </div>
 
-  
-<div id="conviteRecebido" class="convite-recebido" style="display:none;">
-  <div class="convite-card">
-    <img id="conviteFoto" src="avatar.png" alt="Foto do convidador">
+<!-- MODAL DE CHAT -->
+<div id="chatModal" class="modal">
+  <div class="modal-card">
+    <div class="modal-header">
+      <h3>Chat DJ AC CLUB</h3>
+      <button class="modal-close" id="closeChatButton">✕</button>
+    </div>
+
+    <div class="chat-messages" id="chatMessages">
+      <p class="chat-line system">Mensagens da sala</p>
+    </div>
+
+    <form class="chat-form" id="chatForm">
+      <input id="chatInput" type="text" maxlength="500"
+             placeholder="Digite uma mensagem..." autocomplete="off">
+      <button type="submit">Enviar</button>
+    </form>
+  </div>
+</div>
+
+<!-- CONVITE RECEBIDO -->
+<div id="conviteRecebido" class="modal received-invite">
+  <div class="received-invite-card">
+    <img id="conviteFoto" src="ic_add_member.png" alt="Foto do convidador">
     <h3 id="conviteNome">Alguém convidou você</h3>
     <p>Convidou você para o DJ AC CLUB</p>
     <p id="conviteContagem">Expira em 10 segundos</p>
 
-    <div class="convite-acoes">
+    <div class="invite-actions">
       <button id="btnIgnorarConvite">Ignorar</button>
       <button id="btnAceitarConvite">Participar</button>
     </div>
   </div>
 </div>
 
-  
 <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-app.js"></script>
 <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-auth.js"></script>
 <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-firestore.js"></script>
@@ -714,13 +821,12 @@ if (!firebase.apps.length) {
 }
 
 const db = firebase.firestore();
-const auth = firebase.auth();
 
 const BACKEND_URL = "https://castchat-livekit-api.onrender.com";
 const ROOM_ID = "dj-ac-club";
 const ROOM_REF = db.collection("salasDJ").doc(ROOM_ID);
 
-const perfilID = String(localStorage.getItem("perfilID") || "");
+const perfilID = String(localStorage.getItem("perfilID") || "").trim();
 const castchatToken = localStorage.getItem("castchat_token");
 
 let meuPerfil = null;
@@ -728,13 +834,22 @@ let dadosSala = null;
 let liveRoom = null;
 let minhaFaixaAudio = null;
 let listenerSala = null;
+let listenerPerfil = null;
+
 let souDJ = false;
 let souOficial = false;
 let souAdmin = false;
 let meuMicrofoneLigado = false;
 let muteAllAtivo = false;
+
 let entrando = false;
 let saindo = false;
+let conviteAtual = null;
+let temporizadorConvite = null;
+let consultaConvitesAtiva = false;
+let intervaloConvites = null;
+let intervaloChat = null;
+let ultimaMensagemChat = null;
 
 const $ = id => document.getElementById(id);
 
@@ -743,26 +858,35 @@ function mostrarMensagem(msg) {
 }
 
 function normalizarSelos(perfil) {
-  const lista = [];
+  if (!perfil) return [];
 
-  if (Array.isArray(perfil?.selos)) {
-    lista.push(...perfil.selos);
-  }
+  const valores = [
+    ...(Array.isArray(perfil.selos) ? perfil.selos : []),
+    ...(Array.isArray(perfil.selo)
+      ? perfil.selo
+      : perfil.selo ? [perfil.selo] : [])
+  ];
 
-  if (Array.isArray(perfil?.selo)) {
-    lista.push(...perfil.selo);
-  } else if (perfil?.selo) {
-    lista.push(perfil.selo);
-  }
+  return valores.flatMap(item => {
+    if (typeof item === "string") {
+      return [item.toLowerCase().trim()];
+    }
 
-  return lista.map(s => String(s).trim().toLowerCase());
+    if (item && typeof item === "object") {
+      return [item.id, item.icon, item.nome, item.name]
+        .filter(Boolean)
+        .map(valor => String(valor).toLowerCase().trim());
+    }
+
+    return [];
+  });
 }
 
 function temSeloDJ(perfil) {
-  return normalizarSelos(perfil).some(s =>
-    s === "djacclub" ||
-    s === "ic_club_dj.png" ||
-    s === "ic_club_dj"
+  return normalizarSelos(perfil).some(selo =>
+    selo === "djacclub" ||
+    selo === "ic_club_dj.png" ||
+    selo === "ic_club_dj"
   );
 }
 
@@ -794,13 +918,44 @@ function perfilDoParticipante(usuario) {
 function criarImagem(src, classe, alt) {
   const img = document.createElement("img");
   img.src = src || "ic_add_member.png";
-  img.className = classe;
+  img.className = classe || "";
   img.alt = alt || "";
+
   img.onerror = () => {
     img.onerror = null;
     img.src = "ic_add_member.png";
   };
+
   return img;
+}
+
+async function requisicaoDJ(caminho, metodo = "GET", dados = null) {
+  if (!castchatToken) {
+    throw new Error("Token CastChat ausente. Entre novamente na sua conta.");
+  }
+
+  const resposta = await fetch(BACKEND_URL + caminho, {
+    method: metodo,
+    headers: {
+      "Authorization": "Bearer " + castchatToken,
+      "Content-Type": "application/json"
+    },
+    body: dados ? JSON.stringify(dados) : undefined
+  });
+
+  let resultado;
+
+  try {
+    resultado = await resposta.json();
+  } catch {
+    throw new Error("O servidor retornou uma resposta inválida.");
+  }
+
+  if (!resposta.ok || !resultado.ok) {
+    throw new Error(resultado.error || "Não foi possível concluir a operação.");
+  }
+
+  return resultado;
 }
 
 /* =========================================
@@ -813,9 +968,7 @@ async function carregarMeuPerfil() {
   }
 
   if (!castchatToken) {
-    throw new Error(
-      "Token CastChat ausente. Faça login novamente pelo fluxo que gera castchat_token."
-    );
+    throw new Error("Token CastChat ausente. Faça login novamente.");
   }
 
   const doc = await db.collection("usuarios").doc(perfilID).get();
@@ -833,12 +986,26 @@ async function carregarMeuPerfil() {
   souDJ = temSeloDJ(meuPerfil);
   souAdmin = souOficial || souDJ;
 
-  $("boostBalance").textContent =
-    souOficial
-      ? "Orbs: infinitos (conta oficial)"
-      : `Orbs: ${Number(meuPerfil.discordOrbs || 0)}`;
+  atualizarPermissoes();
+  atualizarSaldoBoost();
 
   return meuPerfil;
+}
+
+function atualizarPermissoes() {
+  $("collectiveMuteButton").style.display =
+    souAdmin ? "flex" : "none";
+
+  $("adminControls").style.display =
+    souAdmin ? "flex" : "none";
+}
+
+function atualizarSaldoBoost() {
+  if (!meuPerfil) return;
+
+  $("boostBalance").textContent = souOficial
+    ? "Orbs: infinitos (conta oficial)"
+    : `Orbs disponíveis: ${Number(meuPerfil.discordOrbs || 0)}`;
 }
 
 /* =========================================
@@ -857,7 +1024,9 @@ function criarSlots() {
     const avatar = document.createElement("div");
     avatar.className = "slot-avatar";
     avatar.id = `slot-avatar-${i}`;
-    avatar.appendChild(criarImagem("ic_add_member.png", "add", "Adicionar"));
+    avatar.appendChild(
+      criarImagem("ic_add_member.png", "add", "Adicionar")
+    );
 
     const nome = document.createElement("div");
     nome.className = "slot-name";
@@ -868,7 +1037,11 @@ function criarSlots() {
     badges.className = "slot-badges";
     badges.id = `slot-badges-${i}`;
 
-    const mute = criarImagem("ic_mute_on_1.png", "slot-mute", "Microfone");
+    const mute = criarImagem(
+      "ic_mute_on_1.png",
+      "slot-mute",
+      "Microfone"
+    );
     mute.id = `slot-mute-${i}`;
 
     const numero = document.createElement("div");
@@ -877,23 +1050,12 @@ function criarSlots() {
 
     slot.append(avatar, nome, badges, mute, numero);
     container.appendChild(slot);
-
-    mute.addEventListener("click", async () => {
-      const usuario = dadosSala?.usuarios?.[i - 1];
-
-      if (!usuario) return;
-
-      if (normalizarUsuario(usuario) !== perfilID) {
-        return;
-      }
-
-      await alternarMeuMicrofone();
-    });
   }
 }
 
 /* =========================================
-   ENTRAR NA SALA FIRESTORE
+   ENTRAR NA SALA
+   A gravação é feita pelo backend.
 ========================================= */
 
 async function entrarSalaDJ() {
@@ -903,71 +1065,14 @@ async function entrarSalaDJ() {
   try {
     await carregarMeuPerfil();
 
-    await db.runTransaction(async transaction => {
-      const doc = await transaction.get(ROOM_REF);
+    await requisicaoDJ("/dj/join", "POST");
 
-      let sala = doc.exists ? doc.data() : {
-        host: null,
-        usuarios: [],
-        muteAll: false
-      };
-
-      let usuarios = Array.isArray(sala.usuarios)
-        ? [...sala.usuarios]
-        : [];
-
-      usuarios = usuarios.filter(u =>
-        normalizarUsuario(u) !== perfilID
-      );
-
-      if (usuarios.length >= 10) {
-        throw new Error("Sala cheia (10 participantes).");
-      }
-
-      const participante = {
-  uid: perfilID,
-  nome: obterNome(meuPerfil),
-  nickname: obterNome(meuPerfil),
-  foto: obterFoto(meuPerfil),
-  avatarUpload: obterFoto(meuPerfil),
-  selos: normalizarSelos(meuPerfil),
-  muted: true,
-  entrouEm: firebase.firestore.Timestamp.now()
-};
-
-      usuarios.push(participante);
-
-      let host = sala.host || null;
-
-      if (!host && souAdmin) {
-        host = perfilID;
-      }
-
-      if (!host && usuarios.length === 1) {
-        host = perfilID;
-      }
-
-      const atualizacao = {
-        host,
-        usuarios,
-        atualizadoEm: firebase.firestore.FieldValue.serverTimestamp()
-      };
-
-      if (!doc.exists) {
-        atualizacao.muteAll = false;
-        transaction.set(ROOM_REF, atualizacao);
-      } else {
-        transaction.update(ROOM_REF, atualizacao);
-      }
-    });
-
-    await conectarLiveKit();
     ouvirSalaDJ();
 
-    $("connectionStatus").textContent = "Conectado";
-  } catch (error) {
-    console.error(error);
-    mostrarMensagem(error.message || "Não foi possível entrar na sala.");
+    await conectarLiveKit();
+
+    $("connectionStatus").textContent = "Voz conectada";
+
   } finally {
     entrando = false;
   }
@@ -978,22 +1083,20 @@ async function entrarSalaDJ() {
 ========================================= */
 
 async function conectarLiveKit() {
-  const response = await fetch(`${BACKEND_URL}/dj/token`, {
-    method: "POST",
-    headers: {
-      "Authorization": `Bearer ${castchatToken}`,
-      "Content-Type": "application/json"
-    }
-  });
+  const data = await requisicaoDJ("/dj/token", "POST");
 
-  const data = await response.json();
-
-  if (!response.ok || !data.ok || !data.token || !data.serverUrl) {
-    throw new Error(data.error || "Não foi possível obter o token de voz.");
+  if (!data.token || !data.serverUrl) {
+    throw new Error("O servidor não retornou os dados de conexão de voz.");
   }
 
   if (!window.LivekitClient) {
-    throw new Error("Biblioteca LiveKit não carregou.");
+    throw new Error("A biblioteca LiveKit não carregou.");
+  }
+
+  if (liveRoom) {
+    try {
+      await liveRoom.disconnect();
+    } catch {}
   }
 
   liveRoom = new LivekitClient.Room({
@@ -1001,40 +1104,50 @@ async function conectarLiveKit() {
     dynacast: true
   });
 
-  liveRoom.on(LivekitClient.RoomEvent.Connected, () => {
-    $("connectionStatus").textContent = "Voz conectada";
-  });
+  liveRoom.on(
+    LivekitClient.RoomEvent.Connected,
+    () => {
+      $("connectionStatus").textContent = "Voz conectada";
+    }
+  );
 
-  liveRoom.on(LivekitClient.RoomEvent.Disconnected, () => {
-    $("connectionStatus").textContent = "Voz desconectada";
-  });
-
-  liveRoom.on(LivekitClient.RoomEvent.ParticipantConnected, () => {
-    $("connectionStatus").textContent = "Voz conectada";
-  });
+  liveRoom.on(
+    LivekitClient.RoomEvent.Disconnected,
+    () => {
+      $("connectionStatus").textContent = "Voz desconectada";
+    }
+  );
 
   await liveRoom.connect(data.serverUrl, data.token);
 
   muteAllAtivo = Boolean(data.muteAll);
 
-  // Todos entram com o próprio microfone desligado.
+  // Todos entram com o microfone desligado.
   meuMicrofoneLigado = false;
-
-  $("connectionStatus").textContent = "Voz conectada";
+  atualizarIconeMicrofone();
+  atualizarIconeMuteColetivo();
 }
 
 /* =========================================
    MICROFONE INDIVIDUAL
 ========================================= */
 
+function atualizarIconeMicrofone() {
+  $("myMicIcon").src = meuMicrofoneLigado
+    ? "ic_mute_off_1.png"
+    : "ic_mute_on_1.png";
+}
+
 async function alternarMeuMicrofone() {
   try {
     if (!liveRoom) {
-      mostrarMensagem("Conecte-se à sala de voz primeiro.");
+      mostrarMensagem("Você ainda não está conectado à sala de voz.");
       return;
     }
 
-    if (!meuMicrofoneLigado) {
+    const novoEstado = !meuMicrofoneLigado;
+
+    if (novoEstado) {
       if (muteAllAtivo && !souAdmin) {
         mostrarMensagem("O administrador silenciou os participantes.");
         return;
@@ -1047,84 +1160,81 @@ async function alternarMeuMicrofone() {
         await liveRoom.localParticipant.publishTrack(minhaFaixaAudio);
       }
 
-      minhaFaixaAudio.unmute();
+      await minhaFaixaAudio.unmute();
       meuMicrofoneLigado = true;
+
     } else {
       if (minhaFaixaAudio) {
-        minhaFaixaAudio.mute();
+        await minhaFaixaAudio.mute();
       }
 
       meuMicrofoneLigado = false;
     }
 
-    await atualizarMeuEstadoMute(!meuMicrofoneLigado);
+    atualizarIconeMicrofone();
+
+    // A rota /dj/mute deve atualizar o estado muted do participante
+    // no documento da sala usando Firebase Admin no backend.
+    try {
+      await requisicaoDJ("/dj/mute", "POST", {
+        muted: !meuMicrofoneLigado
+      });
+    } catch (erro) {
+      console.warn("Estado individual não sincronizado:", erro.message);
+    }
+
     renderizarSala(dadosSala);
+
   } catch (error) {
     console.error("Erro no microfone:", error);
     mostrarMensagem("Não foi possível alterar o microfone: " + error.message);
   }
 }
 
-async function atualizarMeuEstadoMute(muted) {
-  await db.runTransaction(async transaction => {
-    const doc = await transaction.get(ROOM_REF);
-    if (!doc.exists) return;
-
-    const sala = doc.data();
-    const usuarios = [...(sala.usuarios || [])];
-
-    const index = usuarios.findIndex(u =>
-      normalizarUsuario(u) === perfilID
-    );
-
-    if (index < 0) return;
-
-    usuarios[index] = {
-      ...usuarios[index],
-      muted
-    };
-
-    transaction.update(ROOM_REF, { usuarios });
-  });
-}
-
 /* =========================================
    MUTE COLETIVO
 ========================================= */
 
-async function definirMuteColetivo(muted) {
+function atualizarIconeMuteColetivo() {
+  $("collectiveMuteIcon").src = muteAllAtivo
+    ? "ic_mute_off_2.png"
+    : "ic_mute_on_2.png";
+}
+
+async function alternarMuteColetivo() {
   if (!souAdmin) {
     mostrarMensagem("Somente DJ autorizado ou ID 10000 pode usar esse controle.");
     return;
   }
 
+  await definirMuteColetivo(!muteAllAtivo);
+}
+
+async function definirMuteColetivo(muted) {
+  if (!souAdmin) {
+    mostrarMensagem("Você não tem permissão para usar o mute coletivo.");
+    return;
+  }
+
   try {
-    const response = await fetch(`${BACKEND_URL}/dj/mute-all`, {
-      method: "POST",
-      headers: {
-        "Authorization": `Bearer ${castchatToken}`,
-        "Content-Type": "application/json"
-      },
-      body: JSON.stringify({ muted })
-    });
-
-    const data = await response.json();
-
-    if (!response.ok || !data.ok) {
-      throw new Error(data.error || "O servidor recusou o mute coletivo.");
-    }
+    await requisicaoDJ("/dj/mute-all", "POST", { muted });
 
     muteAllAtivo = muted;
 
-    if (muted) {
-      if (minhaFaixaAudio && !souOficial && !souDJ) {
-        minhaFaixaAudio.mute();
-        meuMicrofoneLigado = false;
+    if (muted && !souOficial && !souDJ) {
+      if (minhaFaixaAudio) {
+        await minhaFaixaAudio.mute();
       }
+      meuMicrofoneLigado = false;
+      atualizarIconeMicrofone();
     }
 
+    atualizarIconeMuteColetivo();
+
     mostrarMensagem(
-      muted ? "Participantes silenciados." : "Microfones liberados."
+      muted
+        ? "Participantes silenciados."
+        : "Mute coletivo desativado."
     );
 
   } catch (error) {
@@ -1140,16 +1250,22 @@ async function definirMuteColetivo(muted) {
 function ouvirSalaDJ() {
   if (listenerSala) {
     listenerSala();
+    listenerSala = null;
   }
 
   listenerSala = ROOM_REF.onSnapshot(doc => {
-    if (!doc.exists) return;
+    if (!doc.exists) {
+      dadosSala = null;
+      renderizarSala(null);
+      return;
+    }
 
     dadosSala = doc.data();
-
     muteAllAtivo = Boolean(dadosSala.muteAll);
 
+    atualizarIconeMuteColetivo();
     renderizarSala(dadosSala);
+
   }, error => {
     console.error("Erro ao observar sala:", error);
     mostrarMensagem("Erro ao atualizar participantes.");
@@ -1157,11 +1273,57 @@ function ouvirSalaDJ() {
 }
 
 /* =========================================
+   SELOS
+========================================= */
+
+const MAPA_SELOS = {
+  "verifypadrao": "ic_settings_verify.png",
+  "verifyamarelo": "ic_settings_verify_amarelo.png",
+  "verifyvermelho": "ic_settings_verify_vermelho.png",
+  "verifyverdeescuro": "ic_settings_verifyverdeescuro.png",
+  "probronze": "probronze.png",
+  "premium7": "ic_premium_not_activated.png",
+  "avatarpro": "ic_avatar_pro.png",
+  "official": "ic_official.png",
+  "support": "support.png",
+  "streamer": "strimer.png",
+  "parceria": "parceria.png",
+  "djacclub": "ic_club_dj.png",
+  "nitrobasico": "nitrobasico01.png",
+  "nitrobronze": "nitrobronze.png",
+  "nitroprata": "nitroprata.png",
+  "nitroouro": "nitroouro.png",
+  "nitroplatina": "nitroplatina.png",
+  "nitrodiamante": "nitrodiamante.png",
+  "nitroesmeralda": "nitroesmeralda.png",
+  "nitrorubi": "nitrorubi.png",
+  "nitroopal": "nitroopal.png"
+};
+
+function obterArquivoSelo(selo) {
+  const chave = String(selo || "").toLowerCase().trim();
+
+  if (MAPA_SELOS[chave]) return MAPA_SELOS[chave];
+
+  if (chave.endsWith(".png")) return chave;
+
+  return null;
+}
+
+/* =========================================
    RENDERIZAR PARTICIPANTES
 ========================================= */
 
 function renderizarSala(sala) {
-  if (!sala) return;
+  if (!sala) {
+    renderizarAdmin(null);
+
+    for (let i = 1; i <= 10; i++) {
+      preencherSlotVazio(i);
+    }
+
+    return;
+  }
 
   const usuarios = Array.isArray(sala.usuarios)
     ? sala.usuarios.slice(0, 10)
@@ -1178,90 +1340,88 @@ function renderizarSala(sala) {
 
   for (let i = 1; i <= 10; i++) {
     const usuario = usuarios[i - 1];
-    const avatar = $(`slot-avatar-${i}`);
-    const nome = $(`slot-name-${i}`);
-    const badges = $(`slot-badges-${i}`);
-    const mute = $(`slot-mute-${i}`);
-
-    avatar.innerHTML = "";
-    badges.innerHTML = "";
 
     if (!usuario) {
-      avatar.appendChild(
-        criarImagem("ic_add_member.png", "add", "Vazio")
-      );
-      nome.textContent = "Vazio";
-      mute.src = "ic_mute_on_1.png";
-      mute.style.opacity = ".3";
-      mute.style.cursor = "default";
+      preencherSlotVazio(i);
       continue;
     }
 
-    const perfil = perfilDoParticipante(usuario);
-    const uid = normalizarUsuario(usuario);
-    const ehMeuSlot = uid === perfilID;
-
-    avatar.appendChild(
-      criarImagem(obterFoto(perfil), "avatar", obterNome(perfil))
-    );
-
-    nome.textContent = obterNome(perfil);
-
-    const listaSelos = normalizarSelos(perfil);
-
-    const mapaSelos = {
-      "verifypadrao": "ic_settings_verify.png",
-      "verifyamarelo": "ic_settings_verify_amarelo.png",
-      "verifyvermelho": "ic_settings_verify_vermelho.png",
-      "verifyverdeescuro": "ic_settings_verifyverdeescuro.png",
-      "probronze": "probronze.png",
-      "premium7": "ic_premium_not_activated.png",
-      "avatarpro": "ic_avatar_pro.png",
-      "official": "ic_official.png",
-      "support": "support.png",
-      "streamer": "strimer.png",
-      "parceria": "parceria.png",
-      "djacclub": "ic_club_dj.png",
-      "nitrobasico": "nitrobasico01.png",
-      "nitrobronze": "nitrobronze.png",
-      "nitroprata": "nitroprata.png",
-      "nitroouro": "nitroouro.png",
-      "nitroplatina": "nitroplatina.png",
-      "nitrodiamante": "nitrodiamante.png",
-      "nitroesmeralda": "nitroesmeralda.png",
-      "nitrorubi": "nitrorubi.png",
-      "nitroopal": "nitroopal.png"
-    };
-
-    listaSelos.forEach(selo => {
-      const arquivo = mapaSelos[selo] ||
-        (selo.endsWith(".png") ? selo : null);
-
-      if (arquivo) {
-        badges.appendChild(
-          criarImagem(arquivo, "", "Selo")
-        );
-      }
-    });
-
-    const estaMutado = usuario.muted !== false;
-
-    mute.src = estaMutado
-      ? "ic_mute_on_1.png"
-      : "ic_mute_off_1.png";
-
-    mute.style.opacity = ehMeuSlot ? "1" : ".65";
-    mute.style.cursor = ehMeuSlot ? "pointer" : "default";
+    preencherSlot(i, usuario);
   }
 
-  $("adminControls").style.display =
-    souAdmin ? "flex" : "none";
+  atualizarPermissoes();
+  atualizarIconeMuteColetivo();
+}
 
-  $("muteAllButton").textContent =
-    muteAllAtivo ? "Todos silenciados" : "Silenciar todos";
+function preencherSlotVazio(i) {
+  const avatar = $(`slot-avatar-${i}`);
+  const nome = $(`slot-name-${i}`);
+  const badges = $(`slot-badges-${i}`);
+  const mute = $(`slot-mute-${i}`);
 
-  $("unmuteAllButton").textContent =
-    muteAllAtivo ? "Liberar todos" : "Liberar microfones";
+  avatar.innerHTML = "";
+  avatar.appendChild(
+    criarImagem("ic_add_member.png", "add", "Vazio")
+  );
+
+  nome.textContent = "Vazio";
+  badges.innerHTML = "";
+
+  mute.src = "ic_mute_on_1.png";
+  mute.style.opacity = ".3";
+}
+
+function preencherSlot(i, usuario) {
+  const avatar = $(`slot-avatar-${i}`);
+  const nome = $(`slot-name-${i}`);
+  const badges = $(`slot-badges-${i}`);
+  const mute = $(`slot-mute-${i}`);
+
+  avatar.innerHTML = "";
+  badges.innerHTML = "";
+
+  const perfil = perfilDoParticipante(usuario);
+  const uid = normalizarUsuario(usuario);
+
+  avatar.appendChild(
+    criarImagem(obterFoto(perfil), "avatar", obterNome(perfil))
+  );
+
+  nome.textContent = obterNome(perfil);
+
+  const listaSelos = normalizarSelos(perfil);
+
+  listaSelos.forEach(selo => {
+    const arquivo = obterArquivoSelo(selo);
+
+    if (arquivo) {
+      badges.appendChild(
+        criarImagem(arquivo, "", "Selo")
+      );
+    }
+  });
+
+  const estaMutado = usuario.muted !== false;
+
+  mute.src = estaMutado
+    ? "ic_mute_off_1.png"
+    : "ic_mute_on_1.png";
+
+  mute.style.opacity = ".8";
+
+  const iconeMutadoExistente = avatar.querySelector(".user-muted-icon");
+
+  if (estaMutado) {
+    if (!iconeMutadoExistente) {
+      avatar.appendChild(
+        criarImagem(
+          "icon_user_mute.png",
+          "user-muted-icon",
+          "Usuário silenciado"
+        )
+      );
+    }
+  }
 }
 
 function renderizarAdmin(usuario) {
@@ -1276,6 +1436,7 @@ function renderizarAdmin(usuario) {
     avatar.appendChild(
       criarImagem("ic_add_member.png", "avatar", "Aguardando DJ")
     );
+
     nome.textContent = "Aguardando DJ";
     return;
   }
@@ -1295,19 +1456,12 @@ function renderizarAdmin(usuario) {
   }
 
   normalizarSelos(perfil).forEach(selo => {
-    const mapa = {
-      "djacclub": "ic_club_dj.png",
-      "official": "ic_official.png",
-      "support": "support.png",
-      "streamer": "strimer.png",
-      "parceria": "parceria.png"
-    };
-
-    const arquivo = mapa[selo] ||
-      (selo.endsWith(".png") ? selo : null);
+    const arquivo = obterArquivoSelo(selo);
 
     if (arquivo) {
-      badges.appendChild(criarImagem(arquivo, "", "Selo"));
+      badges.appendChild(
+        criarImagem(arquivo, "", "Selo")
+      );
     }
   });
 }
@@ -1325,41 +1479,43 @@ function fecharBoost() {
   $("boostModal").classList.remove("open");
 }
 
+function converterData(valor) {
+  if (!valor) return null;
+
+  if (valor.toDate) return valor.toDate();
+
+  const data = new Date(valor);
+
+  return Number.isNaN(data.getTime()) ? null : data;
+}
+
 function atualizarBoostVisual() {
   if (!meuPerfil) return;
 
-  const saldo = Number(meuPerfil.discordOrbs || 0);
+  atualizarSaldoBoost();
 
-  $("boostBalance").textContent = souOficial
-    ? "Orbs: infinitos (conta oficial)"
-    : `Orbs disponíveis: ${saldo}`;
+  const expiraDate = converterData(meuPerfil.boostExpiraEm);
 
-  const expira = meuPerfil.boostExpiraEm;
-
-  if (!expira) {
+  if (!expiraDate) {
     $("boostProgress").style.width = "0%";
     $("boostInfo").textContent = "Nenhum impulso ativo";
     return;
   }
 
-  const expiraDate = expira.toDate
-    ? expira.toDate()
-    : new Date(expira);
-
-  const inicio = meuPerfil.boostAtivadoEm?.toDate
-    ? meuPerfil.boostAtivadoEm.toDate()
-    : new Date(meuPerfil.boostAtivadoEm || Date.now());
-
+  const inicio = converterData(meuPerfil.boostAtivadoEm) || new Date();
   const total = Math.max(1, expiraDate.getTime() - inicio.getTime());
   const restante = Math.max(0, expiraDate.getTime() - Date.now());
-  const porcentagem = Math.max(0, Math.min(100, restante / total * 100));
+
+  const porcentagem = Math.max(
+    0,
+    Math.min(100, restante / total * 100)
+  );
 
   $("boostProgress").style.width = `${porcentagem}%`;
 
-  $("boostInfo").textContent =
-    restante > 0
-      ? `Impulso ativo até ${expiraDate.toLocaleDateString("pt-BR")}`
-      : "Impulso expirado";
+  $("boostInfo").textContent = restante > 0
+    ? `Impulso ativo até ${expiraDate.toLocaleDateString("pt-BR")}`
+    : "Impulso expirado";
 }
 
 async function comprarBoost(dias, custo, plano) {
@@ -1379,19 +1535,13 @@ async function comprarBoost(dias, custo, plano) {
       const saldo = Number(dados.discordOrbs || 0);
 
       if (perfilID !== "10000" && saldo < custo) {
-        throw new Error("Saldo insuficiente.");
+        throw new Error("Saldo insuficiente de Orbs.");
       }
 
       const agora = new Date();
 
-      const expiraAtual = dados.boostExpiraEm?.toDate
-        ? dados.boostExpiraEm.toDate()
-        : dados.boostExpiraEm
-          ? new Date(dados.boostExpiraEm)
-          : agora;
-
-      const inicioNovo =
-        expiraAtual > agora ? expiraAtual : agora;
+      const expiraAtual = converterData(dados.boostExpiraEm) || agora;
+      const inicioNovo = expiraAtual > agora ? expiraAtual : agora;
 
       const novaExpiracao = new Date(
         inicioNovo.getTime() + dias * 24 * 60 * 60 * 1000
@@ -1412,16 +1562,14 @@ async function comprarBoost(dias, custo, plano) {
       transaction.update(perfilRef, atualizacao);
     });
 
-    const perfilAtualizado =
-      await perfilRef.get();
+    const atualizado = await perfilRef.get();
 
     meuPerfil = {
-      ...perfilAtualizado.data(),
+      ...atualizado.data(),
       uid: perfilID
     };
 
     atualizarBoostVisual();
-
     mostrarMensagem("Impulso ativado com sucesso!");
     fecharBoost();
 
@@ -1432,55 +1580,23 @@ async function comprarBoost(dias, custo, plano) {
 }
 
 /* =========================================
-   BOTÕES
+   LISTA DE CONVITES
+   Estrutura esperada:
+   usuarios/{perfilID}/seguindo/{ID_DA_PESSOA}
 ========================================= */
 
-$("muteAllButton").addEventListener("click", () => {
-  definirMuteColetivo(true);
-});
-
-$("unmuteAllButton").addEventListener("click", () => {
-  definirMuteColetivo(false);
-});
-
-$("openBoostButton").addEventListener("click", abrirBoost);
-$("closeBoostButton").addEventListener("click", fecharBoost);
-
-$("monthlyBoost").addEventListener("click", () => {
-  comprarBoost(30, 500, "mensal");
-});
-
-$("yearlyBoost").addEventListener("click", () => {
-  comprarBoost(365, 2000, "anual");
-});
-
-$("messageButton").addEventListener("click", () => {
-  mostrarMensagem("O chat de mensagens ainda não está conectado.");
-});
-
-$("inviteButton").addEventListener("click", async () => {
-  try {
-    await navigator.clipboard.writeText(window.location.href);
-    mostrarMensagem("Link da sala copiado!");
-  } catch {
-    mostrarMensagem("Não foi possível copiar o link.");
-  }
-});
-
-$("leaveButton").addEventListener("click", sairDaSala);
-
 function abrirConvites() {
-  document.getElementById("inviteModal").style.display = "flex";
+  $("inviteModal").classList.add("open");
   carregarListaConvites();
 }
 
 function fecharConvites() {
-  document.getElementById("inviteModal").style.display = "none";
+  $("inviteModal").classList.remove("open");
 }
 
 async function carregarListaConvites() {
-  const amigosEl = document.getElementById("listaMeusAmigos");
-  const outrosEl = document.getElementById("listaOutrasPessoas");
+  const amigosEl = $("listaMeusAmigos");
+  const outrosEl = $("listaOutrasPessoas");
 
   amigosEl.innerHTML = "<p>Carregando...</p>";
   outrosEl.innerHTML = "<p>Carregando...</p>";
@@ -1488,43 +1604,53 @@ async function carregarListaConvites() {
   try {
     const seguindoSnapshot = await db
       .collection("usuarios")
-      .doc(String(perfilID))
+      .doc(perfilID)
       .collection("seguindo")
       .get();
 
     const idsSeguidos = seguindoSnapshot.docs.map(doc => doc.id);
-    const conjuntoSeguidos = new Set(idsSeguidos);
+    const idsAmigos = [];
+    const perfisSeguidos = [];
 
-    const amigos = [];
-    const outros = [];
-
-    // Verifica quais pessoas também seguem você.
     for (const id of idsSeguidos) {
-      const perfilRef = db.collection("usuarios").doc(id);
-      const [perfilDoc, segueDeVolta] = await Promise.all([
-        perfilRef.get(),
-        perfilRef.collection("seguindo")
-          .doc(String(perfilID))
-          .get()
-      ]);
+      const perfilDoc = await db.collection("usuarios").doc(id).get();
 
       if (!perfilDoc.exists) continue;
 
       const pessoa = {
-        id: id,
+        id,
         ...perfilDoc.data()
       };
 
+      perfisSeguidos.push(pessoa);
+
+      const segueDeVolta = await db
+        .collection("usuarios")
+        .doc(id)
+        .collection("seguindo")
+        .doc(perfilID)
+        .get();
+
       if (segueDeVolta.exists) {
-        amigos.push(pessoa);
+        idsAmigos.push(id);
       }
     }
 
-    // Busca os demais usuários que você ainda não segue.
-    const usuariosSnapshot = await db.collection("usuarios").get();
+    const amigos = perfisSeguidos.filter(p =>
+      idsAmigos.includes(p.id)
+    );
+
+    const conjuntoSeguidos = new Set(idsSeguidos);
+
+    const usuariosSnapshot = await db
+      .collection("usuarios")
+      .limit(100)
+      .get();
+
+    const outros = [];
 
     usuariosSnapshot.forEach(doc => {
-      if (doc.id === String(perfilID)) return;
+      if (doc.id === perfilID) return;
       if (conjuntoSeguidos.has(doc.id)) return;
 
       outros.push({
@@ -1553,438 +1679,248 @@ function renderizarListaConvites(container, pessoas) {
   }
 
   pessoas.forEach(pessoa => {
-    const nome = pessoa.nickname || pessoa.nome || "Usuário";
-    const foto = pessoa.avatarUpload || "avatar.png";
-
     const linha = document.createElement("div");
     linha.className = "invite-person";
 
-    const imagem = document.createElement("img");
-    imagem.src = foto;
-    imagem.alt = "";
+    const imagem = criarImagem(
+      obterFoto(pessoa),
+      "",
+      obterNome(pessoa)
+    );
 
-    const nomeEl = document.createElement("span");
-    nomeEl.className = "invite-name";
-    nomeEl.textContent = nome;
+    const nome = document.createElement("span");
+    nome.className = "invite-name";
+    nome.textContent = obterNome(pessoa);
 
     const botao = document.createElement("button");
     botao.textContent = "Convidar";
 
-    botao.onclick = () => convidarParaSalaDJ(pessoa.id);
+    botao.addEventListener("click", async () => {
+      botao.disabled = true;
 
-    linha.append(imagem, nomeEl, botao);
+      try {
+        await convidarParaSalaDJ(pessoa.id);
+        botao.textContent = "Enviado";
+        mostrarMensagem("Convite enviado para " + obterNome(pessoa) + ".");
+      } catch (erro) {
+        botao.disabled = false;
+        mostrarMensagem(erro.message);
+      }
+    });
+
+    linha.append(imagem, nome, botao);
     container.appendChild(linha);
   });
 }
 
 async function convidarParaSalaDJ(idConvidado) {
-  // O envio real depende da rota /dj/invite no backend.
-  alert("A lista está carregada. O envio de convites precisa da rota /dj/invite no backend.");
+  return requisicaoDJ("/dj/invite", "POST", {
+    convidadoID: String(idConvidado)
+  });
 }
 
+/* =========================================
+   CONVITES RECEBIDOS
+========================================= */
 
-/* ========================================
-   CONVITES DJ AC CLUB
-======================================== */
+function mostrarConvite(convite) {
+  if (conviteAtual) return;
 
-const CONVITES_DJ = "convites_dj";
-const TEMPO_CONVITE_MS = 10 * 1000;
+  conviteAtual = convite;
 
-function obterNomePerfil(perfil, perfilID) {
-  return String(
-    perfil.nickname ||
-    perfil.nome ||
-    perfil.name ||
-    perfil.username ||
-    "Usuário " + perfilID
+  $("conviteFoto").src =
+    convite.remetenteFoto || "ic_add_member.png";
+
+  $("conviteNome").textContent =
+    convite.remetenteNome || "Usuário";
+
+  $("conviteRecebido").classList.add("open");
+
+  atualizarContagemConvite();
+
+  temporizadorConvite = setInterval(
+    atualizarContagemConvite,
+    200
   );
 }
 
-// Enviar convite
-app.post(
-  "/dj/invite",
-  autenticarCastChat,
-  async (req, res) => {
-    try {
-      const remetenteID = req.castchatUser.perfilID;
-      const convidadoID = String(req.body.convidadoID || "").trim();
+function atualizarContagemConvite() {
+  if (!conviteAtual) return;
 
-      if (!convidadoID || convidadoID === remetenteID) {
-        return res.status(400).json({
-          ok: false,
-          error: "ID do convidado inválido."
-        });
-      }
+  const restante = Math.max(
+    0,
+    Number(conviteAtual.expiraEm) - Date.now()
+  );
 
-      const salaRef = db.collection("salasDJ").doc(DJ_ROOM_ID);
-      const salaDoc = await salaRef.get();
+  $("conviteContagem").textContent =
+    `Expira em ${Math.ceil(restante / 1000)} segundo(s)`;
 
-      if (!salaDoc.exists) {
-        return res.status(404).json({
-          ok: false,
-          error: "Sala DJ AC CLUB não encontrada."
-        });
-      }
-
-      const sala = salaDoc.data();
-      const usuarios = Array.isArray(sala.usuarios)
-        ? sala.usuarios
-        : [];
-
-      const remetenteEstaNaSala =
-        String(sala.host || "") === remetenteID ||
-        usuarios.some(u =>
-          String(u.uid || u.perfilID || "") === remetenteID
-        );
-
-      if (!remetenteEstaNaSala) {
-        return res.status(403).json({
-          ok: false,
-          error: "Você precisa estar na sala para convidar."
-        });
-      }
-
-      const jaEstaNaSala = usuarios.some(u =>
-        String(u.uid || u.perfilID || "") === convidadoID
-      );
-
-      if (jaEstaNaSala || String(sala.host || "") === convidadoID) {
-        return res.status(409).json({
-          ok: false,
-          error: "Essa pessoa já está na sala."
-        });
-      }
-
-      const [remetenteDoc, convidadoDoc] = await Promise.all([
-        db.collection("usuarios").doc(remetenteID).get(),
-        db.collection("usuarios").doc(convidadoID).get()
-      ]);
-
-      if (!remetenteDoc.exists || !convidadoDoc.exists) {
-        return res.status(404).json({
-          ok: false,
-          error: "Um dos perfis não foi encontrado."
-        });
-      }
-
-      const remetente = remetenteDoc.data();
-      const convidado = convidadoDoc.data();
-
-      const agora = Date.now();
-      const conviteRef = db.collection(CONVITES_DJ).doc();
-
-      await conviteRef.set({
-        salaID: DJ_ROOM_ID,
-        remetenteID,
-        remetenteNome: obterNomePerfil(remetente, remetenteID),
-        remetenteFoto: remetente.avatarUpload || "",
-        convidadoID,
-        convidadoNome: obterNomePerfil(convidado, convidadoID),
-        status: "pendente",
-        criadoEm: admin.firestore.Timestamp.fromMillis(agora),
-        expiraEm: admin.firestore.Timestamp.fromMillis(
-          agora + TEMPO_CONVITE_MS
-        )
-      });
-
-      return res.json({
-        ok: true,
-        conviteId: conviteRef.id,
-        expiraEm: agora + TEMPO_CONVITE_MS
-      });
-
-    } catch (error) {
-      console.error("Erro ao enviar convite DJ:", error);
-
-      return res.status(500).json({
-        ok: false,
-        error: "Não foi possível enviar o convite."
-      });
-    }
+  if (restante <= 0) {
+    fecharConviteRecebido();
   }
-);
-
-// Consultar convites recebidos ainda válidos
-app.get(
-  "/dj/invites",
-  autenticarCastChat,
-  async (req, res) => {
-    try {
-      const perfilID = req.castchatUser.perfilID;
-      const agora = Date.now();
-
-      const snapshot = await db
-        .collection(CONVITES_DJ)
-        .where("convidadoID", "==", perfilID)
-        .get();
-
-      const convites = [];
-
-      for (const doc of snapshot.docs) {
-        const convite = doc.data();
-        const expiracao = convite.expiraEm?.toMillis?.() || 0;
-
-        if (convite.status !== "pendente") continue;
-
-        if (expiracao <= agora) {
-          await doc.ref.update({ status: "expirado" });
-          continue;
-        }
-
-        convites.push({
-          id: doc.id,
-          remetenteID: convite.remetenteID,
-          remetenteNome: convite.remetenteNome,
-          remetenteFoto: convite.remetenteFoto || "",
-          expiraEm: expiracao
-        });
-      }
-
-      return res.json({
-        ok: true,
-        convites
-      });
-
-    } catch (error) {
-      console.error("Erro ao consultar convites DJ:", error);
-
-      return res.status(500).json({
-        ok: false,
-        error: "Não foi possível consultar os convites."
-      });
-    }
-  }
-);
-
-// Ignorar ou aceitar convite
-app.post(
-  "/dj/invite/respond",
-  autenticarCastChat,
-  async (req, res) => {
-    try {
-      const perfilID = req.castchatUser.perfilID;
-      const conviteID = String(req.body.conviteID || "").trim();
-      const aceitar = req.body.aceitar;
-
-      if (!conviteID || typeof aceitar !== "boolean") {
-        return res.status(400).json({
-          ok: false,
-          error: "Dados do convite inválidos."
-        });
-      }
-
-      const conviteRef = db.collection(CONVITES_DJ).doc(conviteID);
-      const salaRef = db.collection("salasDJ").doc(DJ_ROOM_ID);
-
-      const resultado = await db.runTransaction(async transaction => {
-        const conviteDoc = await transaction.get(conviteRef);
-
-        if (!conviteDoc.exists) {
-          throw new Error("CONVITE_NAO_ENCONTRADO");
-        }
-
-        const convite = conviteDoc.data();
-
-        if (String(convite.convidadoID) !== perfilID) {
-          throw new Error("CONVITE_NAO_PERTENCE_AO_USUARIO");
-        }
-
-        if (convite.status !== "pendente") {
-          throw new Error("CONVITE_JA_RESPONDIDO");
-        }
-
-        const expiracao = convite.expiraEm?.toMillis?.() || 0;
-
-        if (expiracao <= Date.now()) {
-  transaction.update(conviteRef, {
-    status: "expirado"
-  });
-  return { expirado: true };
 }
 
-        if (!aceitar) {
-          transaction.update(conviteRef, {
-            status: "ignorado",
-            respondidoEm: admin.firestore.FieldValue.serverTimestamp()
-          });
-
-          return { aceito: false };
-        }
-
-        const salaDoc = await transaction.get(salaRef);
-
-        if (!salaDoc.exists) {
-          throw new Error("SALA_NAO_ENCONTRADA");
-        }
-
-        const sala = salaDoc.data();
-        const usuarios = Array.isArray(sala.usuarios)
-          ? [...sala.usuarios]
-          : [];
-
-        const jaEstaNaSala =
-          String(sala.host || "") === perfilID ||
-          usuarios.some(u =>
-            String(u.uid || u.perfilID || "") === perfilID
-          );
-
-        if (!jaEstaNaSala && usuarios.length >= 10) {
-          throw new Error("SALA_CHEIA");
-        }
-
-        if (!jaEstaNaSala) {
-          const perfilDoc = await transaction.get(
-            db.collection("usuarios").doc(perfilID)
-          );
-
-          if (!perfilDoc.exists) {
-            throw new Error("PERFIL_NAO_ENCONTRADO");
-          }
-
-          const perfil = perfilDoc.data();
-
-          usuarios.push({
-            uid: perfilID,
-            perfilID,
-            nome: obterNomePerfil(perfil, perfilID),
-            nickname: perfil.nickname || "",
-            foto: perfil.avatarUpload || "",
-            avatarUpload: perfil.avatarUpload || "",
-            selos: Array.isArray(perfil.selos) ? perfil.selos : [],
-            muted: true,
-            entrouEm: admin.firestore.Timestamp.now()
-          });
-
-          transaction.update(salaRef, {
-            usuarios,
-            atualizadaEm: admin.firestore.FieldValue.serverTimestamp()
-          });
-        }
-
-        transaction.update(conviteRef, {
-          status: "aceito",
-          respondidoEm: admin.firestore.FieldValue.serverTimestamp()
-        });
-
-        return { aceito: true };
-      });
-
-      return res.json({
-        ok: true,
-        aceito: resultado.aceito
-      });
-
-    } catch (error) {
-      const erros = {
-        CONVITE_NAO_ENCONTRADO: [404, "Convite não encontrado."],
-        CONVITE_NAO_PERTENCE_AO_USUARIO: [403, "Este convite não pertence a você."],
-        CONVITE_JA_RESPONDIDO: [409, "Este convite já foi respondido."],
-        CONVITE_EXPIRADO: [410, "Este convite expirou."],
-        SALA_NAO_ENCONTRADA: [404, "Sala não encontrada."],
-        SALA_CHEIA: [409, "A sala já está cheia."],
-        PERFIL_NAO_ENCONTRADO: [404, "Perfil não encontrado."]
-      };
-
-      const erro = erros[error.message];
-
-      if (erro) {
-        return res.status(erro[0]).json({
-          ok: false,
-          error: erro[1]
-        });
-      }
-
-      console.error("Erro ao responder convite DJ:", error);
-
-      return res.status(500).json({
-        ok: false,
-        error: "Não foi possível responder ao convite."
-      });
-    }
+function fecharConviteRecebido() {
+  if (temporizadorConvite) {
+    clearInterval(temporizadorConvite);
+    temporizadorConvite = null;
   }
-);
 
-  
-/* =========================================
-   SAIR DA SALA
-========================================= */
+  $("conviteRecebido").classList.remove("open");
+  conviteAtual = null;
+}
 
-async function sairDaSala() {
-  if (saindo) return;
-  saindo = true;
+async function consultarConvitesDJ() {
+  if (consultaConvitesAtiva || conviteAtual) return;
+
+  consultaConvitesAtiva = true;
 
   try {
-    if (minhaFaixaAudio) {
-      minhaFaixaAudio.stop();
-      minhaFaixaAudio = null;
+    const resultado = await requisicaoDJ("/dj/invites");
+
+    if (resultado.convites?.length) {
+      mostrarConvite(resultado.convites[0]);
     }
 
-    if (liveRoom) {
-      await liveRoom.disconnect();
-      liveRoom = null;
-    }
+  } catch (erro) {
+    console.warn("Consulta de convites:", erro.message);
 
-    if (listenerSala) {
-      listenerSala();
-      listenerSala = null;
-    }
-
-    await db.runTransaction(async transaction => {
-      const doc = await transaction.get(ROOM_REF);
-      if (!doc.exists) return;
-
-      const sala = doc.data();
-      let usuarios = (sala.usuarios || []).filter(u =>
-        normalizarUsuario(u) !== perfilID
-      );
-
-      let host = sala.host || null;
-
-      if (resultado.expirado) {
-  return res.status(410).json({
-    ok: false,
-    error: "Este convite expirou."
-  });
+  } finally {
+    consultaConvitesAtiva = false;
+  }
 }
-      
-      if (String(host) === perfilID) {
-        const novoHost =
-          usuarios.find(u => temSeloDJ(u)) ||
-          usuarios.find(u => normalizarUsuario(u) === "10000") ||
-          usuarios[0];
 
-        host = novoHost ? normalizarUsuario(novoHost) : null;
-      }
+async function responderConvite(aceitar) {
+  if (!conviteAtual) return;
 
-      transaction.update(ROOM_REF, {
-        usuarios,
-        host,
-        atualizadoEm: firebase.firestore.FieldValue.serverTimestamp()
-      });
+  const convite = conviteAtual;
+
+  $("btnIgnorarConvite").disabled = true;
+  $("btnAceitarConvite").disabled = true;
+
+  try {
+    await requisicaoDJ("/dj/invite/respond", "POST", {
+      conviteID: convite.id,
+      aceitar
     });
 
-    window.location.href = "home.html";
+    fecharConviteRecebido();
 
-  } catch (error) {
-    console.error("Erro ao sair:", error);
-    mostrarMensagem("Erro ao sair da sala.");
-    saindo = false;
+    if (aceitar) {
+      mostrarMensagem("Convite aceito. Conectando à sala...");
+
+      if (listenerSala) {
+        listenerSala();
+        listenerSala = null;
+      }
+
+      ouvirSalaDJ();
+      await conectarLiveKit();
+
+      $("connectionStatus").textContent = "Voz conectada";
+    }
+
+  } catch (erro) {
+    fecharConviteRecebido();
+    mostrarMensagem(erro.message);
+
+  } finally {
+    $("btnIgnorarConvite").disabled = false;
+    $("btnAceitarConvite").disabled = false;
   }
 }
 
 /* =========================================
-   INICIALIZAÇÃO
+   CHAT
+   Requer as rotas /dj/messages GET e POST
 ========================================= */
 
-async function iniciarDJClub() {
-  criarSlots();
+function abrirChat() {
+  $("chatModal").classList.add("open");
+  carregarMensagensChat();
+}
 
+function fecharChat() {
+  $("chatModal").classList.remove("open");
+}
+
+function adicionarMensagemChat(mensagem) {
+  const container = $("chatMessages");
+
+  if (mensagem.id && container.querySelector(
+    `[data-message-id="${mensagem.id}"]`
+  )) {
+    return;
+  }
+
+  const linha = document.createElement("p");
+  linha.className = "chat-line";
+
+  if (mensagem.tipo === "sistema") {
+    linha.classList.add("system");
+    linha.textContent = mensagem.texto || "";
+  } else {
+    const nome = mensagem.nome || "Usuário";
+    const texto = mensagem.texto || "";
+
+    linha.textContent = `${nome}: ${texto}`;
+  }
+
+  if (mensagem.id) {
+    linha.dataset.messageId = mensagem.id;
+  }
+
+  container.appendChild(linha);
+  container.scrollTop = container.scrollHeight;
+}
+
+async function carregarMensagensChat() {
   try {
-    await entrarSalaDJ();
+    const resultado = await requisicaoDJ("/dj/messages");
 
-    const perfilRef = db.collection("usuarios").doc(perfilID);
+    const mensagens = resultado.mensagens || [];
 
-    perfilRef.onSnapshot(doc => {
+    $("chatMessages").innerHTML = "";
+
+    mensagens.forEach(adicionarMensagemChat);
+
+    if (mensagens.length) {
+      ultimaMensagemChat = mensagens[mensagens.length - 1].id || null;
+    }
+
+  } catch (erro) {
+    console.warn("Chat:", erro.message);
+    mostrarMensagem("O chat precisa estar habilitado no backend.");
+  }
+}
+
+async function enviarMensagemChat(texto) {
+  const mensagem = String(texto || "").trim();
+
+  if (!mensagem) return;
+
+  await requisicaoDJ("/dj/messages", "POST", {
+    texto: mensagem
+  });
+
+  $("chatInput").value = "";
+  await carregarMensagensChat();
+}
+
+/* =========================================
+   PERFIL EM TEMPO REAL
+========================================= */
+
+function ouvirMeuPerfil() {
+  if (listenerPerfil) {
+    listenerPerfil();
+    listenerPerfil = null;
+  }
+
+  listenerPerfil = db
+    .collection("usuarios")
+    .doc(perfilID)
+    .onSnapshot(doc => {
       if (!doc.exists) return;
 
       meuPerfil = {
@@ -1996,26 +1932,207 @@ async function iniciarDJClub() {
       souDJ = temSeloDJ(meuPerfil);
       souAdmin = souOficial || souDJ;
 
-      $("boostBalance").textContent = souOficial
-        ? "Orbs: infinitos (conta oficial)"
-        : `Orbs disponíveis: ${Number(meuPerfil.discordOrbs || 0)}`;
-
+      atualizarPermissoes();
+      atualizarSaldoBoost();
       atualizarBoostVisual();
     });
+}
+
+/* =========================================
+   BOTÕES
+========================================= */
+
+$("myMicButton").addEventListener(
+  "click",
+  alternarMeuMicrofone
+);
+
+$("collectiveMuteButton").addEventListener(
+  "click",
+  alternarMuteColetivo
+);
+
+$("muteAllButton").addEventListener(
+  "click",
+  () => definirMuteColetivo(true)
+);
+
+$("unmuteAllButton").addEventListener(
+  "click",
+  () => definirMuteColetivo(false)
+);
+
+$("openBoostButton").addEventListener(
+  "click",
+  abrirBoost
+);
+
+$("closeBoostButton").addEventListener(
+  "click",
+  fecharBoost
+);
+
+$("monthlyBoost").addEventListener(
+  "click",
+  () => comprarBoost(30, 500, "mensal")
+);
+
+$("yearlyBoost").addEventListener(
+  "click",
+  () => comprarBoost(365, 2000, "anual")
+);
+
+$("messageButton").addEventListener(
+  "click",
+  abrirChat
+);
+
+$("inviteButton").addEventListener(
+  "click",
+  abrirConvites
+);
+
+$("closeInviteButton").addEventListener(
+  "click",
+  fecharConvites
+);
+
+$("closeChatButton").addEventListener(
+  "click",
+  fecharChat
+);
+
+$("btnIgnorarConvite").addEventListener(
+  "click",
+  () => responderConvite(false)
+);
+
+$("btnAceitarConvite").addEventListener(
+  "click",
+  () => responderConvite(true)
+);
+
+$("chatForm").addEventListener("submit", async event => {
+  event.preventDefault();
+
+  const texto = $("chatInput").value.trim();
+
+  if (!texto) return;
+
+  try {
+    await enviarMensagemChat(texto);
+  } catch (erro) {
+    mostrarMensagem(erro.message);
+  }
+});
+
+/* =========================================
+   SAIR DA SALA
+   A remoção é feita pelo backend.
+========================================= */
+
+async function sairDaSala() {
+  if (saindo) return;
+  saindo = true;
+
+  $("leaveButton").disabled = true;
+
+  try {
+    if (minhaFaixaAudio) {
+      try {
+        await minhaFaixaAudio.stop();
+      } catch {}
+
+      minhaFaixaAudio = null;
+    }
+
+    if (liveRoom) {
+      try {
+        await liveRoom.disconnect();
+      } catch {}
+
+      liveRoom = null;
+    }
+
+    if (listenerSala) {
+      listenerSala();
+      listenerSala = null;
+    }
+
+    if (listenerPerfil) {
+      listenerPerfil();
+      listenerPerfil = null;
+    }
+
+    await requisicaoDJ("/dj/leave", "POST");
+
+    window.location.href = "home.html";
+
+  } catch (error) {
+    console.error("Erro ao sair:", error);
+    mostrarMensagem(error.message || "Não foi possível sair da sala.");
+    $("leaveButton").disabled = false;
+    saindo = false;
+  }
+}
+
+/* =========================================
+   INICIALIZAÇÃO
+========================================= */
+
+async function iniciarDJClub() {
+  criarSlots();
+
+  if (!perfilID || !castchatToken) {
+    $("connectionStatus").textContent = "Login necessário";
+    mostrarMensagem("Entre novamente no CastChat para acessar o DJ AC CLUB.");
+    return;
+  }
+
+  try {
+    await carregarMeuPerfil();
+
+    ouvirMeuPerfil();
+
+    await entrarSalaDJ();
+
+    intervaloConvites = setInterval(
+      consultarConvitesDJ,
+      1500
+    );
+
+    consultarConvitesDJ();
+
+    intervaloChat = setInterval(() => {
+      if ($("chatModal").classList.contains("open")) {
+        carregarMensagensChat();
+      }
+    }, 3000);
+
+    atualizarBoostVisual();
 
   } catch (error) {
     console.error("Falha ao iniciar DJ AC CLUB:", error);
+
     $("connectionStatus").textContent = "Erro de conexão";
-    mostrarMensagem(error.message);
+    mostrarMensagem(error.message || "Não foi possível iniciar o DJ AC CLUB.");
   }
 }
 
 window.addEventListener("beforeunload", () => {
   if (listenerSala) listenerSala();
-  if (liveRoom) liveRoom.disconnect();
+  if (listenerPerfil) listenerPerfil();
+
+  if (intervaloConvites) clearInterval(intervaloConvites);
+  if (intervaloChat) clearInterval(intervaloChat);
+
+  if (liveRoom) {
+    liveRoom.disconnect();
+  }
 });
 
 iniciarDJClub();
 </script>
 </body>
 </html>
+```
