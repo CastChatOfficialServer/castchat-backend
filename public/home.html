@@ -121,6 +121,22 @@ body{
   color:#ffd700;
 }
 
+.dj-botoes {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+#btnParticiparDJ {
+  background: #36c978;
+  color: #000;
+}
+
+#btnParticiparDJ:hover {
+  background: #65e99b;
+}
+  
 .btn-criar{
   margin-top:10px;
   background:#ffd700;
@@ -808,13 +824,19 @@ body{
         <img src="ic_ac_club.png">
         <span>DJ AC CLUB</span>
       </div>
+    </div>
 
       <img src="dj_ac_club.png" alt="DJ AC CLUB" class="dj-banner">
 
-      <button id="btnCriarDJ" class="btn-criar" style="display:none;">
-        CRIAR
-      </button>
-    </div>
+      <div id="djBotoes" class="dj-botoes">
+  <button id="btnCriarDJ" class="btn-criar" style="display:none;">
+    CRIAR CANAL
+  </button>
+
+  <button id="btnParticiparDJ" class="btn-criar" style="display:none;">
+    PARTICIPAR
+  </button>
+</div>
 
     <!-- Seções -->
     <div class="section-title">Partida Rápida</div>
@@ -1067,9 +1089,12 @@ async function carregarUsuarioAtual() {
 
     const data = doc.data();
 
-    usuarioAtual.id = String(perfilID);
-    usuarioAtual.nome = data.nome || "Usuário";
-    usuarioAtual.selo = data.selo || "";
+   usuarioAtual.id = String(perfilID);
+usuarioAtual.nome = data.nickname || data.nome || "Usuário";
+usuarioAtual.selo = data.selo || "";
+usuarioAtual.dados = data;
+
+atualizarBotoesDJ();
 
     console.log("Usuário atual:", usuarioAtual);
 
@@ -1236,32 +1261,18 @@ document.addEventListener("DOMContentLoaded", () => {
     if (modal) modal.classList.add("hidden");
   };
 
-  const eventoCard = document.getElementById("eventoCard");
   const btnCriarDJ = document.getElementById("btnCriarDJ");
-
-  function atualizarEvento() {
-    const ativo =
-      localStorage.getItem("evento_boas_vindas") === "true";
-
-    if (eventoCard) {
-      eventoCard.style.display = ativo ? "block" : "none";
-    }
-
-    if (btnCriarDJ) {
-      btnCriarDJ.style.display =
-        (usuarioAtual.id === "10000" &&
-         usuarioAtual.selo === "ic_official.png")
-          ? "inline-block"
-          : "none";
-    }
-  }
-
-  atualizarEvento();
-  setInterval(atualizarEvento, 1000);
+  const btnParticiparDJ = document.getElementById("btnParticiparDJ");
 
   if (btnCriarDJ) {
     btnCriarDJ.addEventListener("click", () => {
-      window.location.href = "DJACCLUB.html";
+      window.location.href = "djacclub.html";
+    });
+  }
+
+  if (btnParticiparDJ) {
+    btnParticiparDJ.addEventListener("click", () => {
+      window.location.href = "djacclub.html";
     });
   }
 
@@ -1471,6 +1482,64 @@ function renderizarDemaisSelos(usuario) {
     .join("");
 }
 
+// =========================
+// PERMISSÕES DJ AC CLUB
+// =========================
+
+function usuarioTemSeloDJ(usuario) {
+  const selos = obterSelosUsuario(usuario);
+
+  return selos.some(selo =>
+    selo === "djacclub" ||
+    selo === "ic_club_dj.png"
+  );
+}
+
+function usuarioPodeCriarCanalDJ() {
+  return (
+    String(usuarioAtual.id) === "10000" ||
+    usuarioTemSeloDJ(usuarioAtual.dados)
+  );
+}
+
+let canalDJDisponivel = false;
+
+function atualizarBotoesDJ() {
+  const btnCriar = document.getElementById("btnCriarDJ");
+  const btnParticipar = document.getElementById("btnParticiparDJ");
+
+  if (!btnCriar || !btnParticipar) return;
+
+  const podeCriar = usuarioPodeCriarCanalDJ();
+
+  btnCriar.style.display = podeCriar ? "inline-block" : "none";
+
+  btnParticipar.style.display =
+    !podeCriar && canalDJDisponivel
+      ? "inline-block"
+      : "none";
+}
+
+// =========================
+// MONITORAR CANAL DJ
+// =========================
+
+function monitorarCanalDJ() {
+  db.collection("salasDJ")
+    .doc("dj-ac-club")
+    .onSnapshot(snapshot => {
+
+      canalDJDisponivel = snapshot.exists;
+
+      atualizarBotoesDJ();
+
+    }, erro => {
+      console.error("Erro ao verificar canal DJ:", erro);
+    });
+}
+
+monitorarCanalDJ();
+  
 // =========================
 // CRIAR AVATAR COM VERIFICAÇÃO
 // =========================
