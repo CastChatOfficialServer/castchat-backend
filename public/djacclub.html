@@ -48,7 +48,6 @@ button:disabled {
 .djacclub-screen {
   min-height: 100vh;
   width: 100%;
-  position: relative;
   background:
     linear-gradient(rgba(0,0,0,.22),rgba(0,0,0,.65)),
     url("dj_ac_club.png") center center / cover no-repeat;
@@ -56,12 +55,19 @@ button:disabled {
   padding-bottom: 24px;
 }
 
+/* TOPO */
+
 .topbar {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   justify-content: space-between;
-  gap: 8px;
-  min-height: 44px;
+  gap: 10px;
+  min-height: 65px;
+}
+
+.topbar-left {
+  flex: 1;
+  min-width: 0;
 }
 
 .club-title {
@@ -69,23 +75,68 @@ button:disabled {
   font-size: 19px;
   font-weight: 900;
   text-shadow: 0 2px 5px #000;
+  margin-bottom: 9px;
+}
+
+.boost-top {
+  width: 100%;
+  max-width: 220px;
+  display: block;
+  padding: 7px 9px;
+  border-radius: 9px;
+  border: 1px solid rgba(255,215,0,.65);
+  background: rgba(0,0,0,.78);
+  text-align: left;
+}
+
+.boost-top-label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 5px;
+  color: var(--gold);
+  font-size: 10px;
+  font-weight: bold;
+  margin-bottom: 5px;
+}
+
+.boost-progress {
+  width: 100%;
+  height: 8px;
+  background: #333;
+  border-radius: 20px;
+  overflow: hidden;
+}
+
+.boost-progress-fill {
+  height: 100%;
+  width: 0%;
+  background: linear-gradient(90deg,#ff9d00,#ffe600);
+  transition: width .3s;
+}
+
+.boost-info {
+  color: #ddd;
+  font-size: 9px;
+  margin-top: 4px;
 }
 
 .topbar-right {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
 }
 
 .connection-status {
-  font-size: 11px;
+  font-size: 10px;
   color: #ddd;
   text-align: right;
+  max-width: 85px;
 }
 
 .control-button {
-  width: 45px;
-  height: 45px;
+  width: 43px;
+  height: 43px;
   flex-shrink: 0;
   border-radius: 50%;
   background: rgba(0,0,0,.78);
@@ -96,8 +147,8 @@ button:disabled {
 }
 
 .control-button img {
-  width: 27px;
-  height: 27px;
+  width: 26px;
+  height: 26px;
   object-fit: contain;
 }
 
@@ -112,13 +163,15 @@ button:disabled {
   height: 24px;
 }
 
+/* ADMIN */
+
 .admin-area {
   width: 100%;
   display: flex;
   flex-direction: column;
   align-items: center;
-  margin-top: 14px;
-  margin-bottom: 20px;
+  margin-top: 17px;
+  margin-bottom: 22px;
 }
 
 .admin-title {
@@ -180,6 +233,8 @@ button:disabled {
   object-fit: contain;
   z-index: 3;
 }
+
+/* PARTICIPANTES */
 
 .participants {
   display: grid;
@@ -249,13 +304,6 @@ button:disabled {
   object-fit: contain;
 }
 
-.slot-mute {
-  width: 23px;
-  height: 23px;
-  object-fit: contain;
-  margin-top: 3px;
-}
-
 .user-muted-icon {
   position: absolute;
   width: 19px;
@@ -272,72 +320,16 @@ button:disabled {
   margin-top: 2px;
 }
 
-.admin-controls {
-  display: none;
-  justify-content: center;
-  gap: 12px;
-  margin: 13px auto 4px;
-}
-
-.admin-controls button {
-  background: #b51e1e;
-  padding: 9px 12px;
-  border-radius: 9px;
-  font-size: 11px;
-  font-weight: bold;
-}
-
-.admin-controls button.blue {
-  background: #168bff;
-}
-
-.boost-card {
-  width: 100%;
-  margin-top: 20px;
-  padding: 12px;
-  background: var(--panel);
-  border: 1px solid rgba(255,215,0,.5);
-  border-radius: 12px;
-}
-
-.boost-heading {
-  color: var(--gold);
-  font-size: 13px;
-  font-weight: bold;
-  text-align: center;
-}
-
-.boost-progress {
-  width: 100%;
-  height: 13px;
-  background: #333;
-  border-radius: 20px;
-  overflow: hidden;
-  margin-top: 9px;
-}
-
-.boost-progress-fill {
-  height: 100%;
-  width: 0%;
-  background: linear-gradient(90deg,#ff9d00,#ffe600);
-  transition: width .3s;
-}
-
-.boost-info {
-  font-size: 11px;
-  color: #ddd;
-  text-align: center;
-  margin-top: 7px;
-}
+/* CONTROLES INFERIORES */
 
 .controls {
   display: flex;
   justify-content: space-between;
   align-items: center;
   gap: 8px;
-  margin-top: 20px;
+  margin-top: 24px;
   padding: 12px 10px;
-  background: rgba(0,0,0,.65);
+  background: rgba(0,0,0,.72);
   border-radius: 14px;
 }
 
@@ -345,10 +337,6 @@ button:disabled {
   display: flex;
   align-items: center;
   gap: 9px;
-}
-
-.control-button.boost {
-  background: #7650bb;
 }
 
 .control-button.mic {
@@ -359,10 +347,6 @@ button:disabled {
   background: #9b2424;
 }
 
-.control-button:disabled {
-  opacity: .35;
-}
-
 .message {
   min-height: 20px;
   font-size: 12px;
@@ -371,6 +355,8 @@ button:disabled {
   margin-top: 8px;
   overflow-wrap: anywhere;
 }
+
+/* MODAIS */
 
 .modal {
   display: none;
@@ -417,6 +403,61 @@ button:disabled {
   padding: 2px 8px;
 }
 
+/* IMPULSO */
+
+.boost-content {
+  max-width: 350px;
+  border: 1px solid var(--gold);
+  text-align: center;
+}
+
+.boost-content h2 {
+  color: var(--gold);
+  font-size: 20px;
+  margin: 4px 0 12px;
+}
+
+.boost-image {
+  width: 90px;
+  height: 90px;
+  object-fit: contain;
+}
+
+.boost-balance {
+  margin: 8px 0;
+  color: #ddd;
+  font-size: 13px;
+}
+
+.boost-plan {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 12px;
+  margin-top: 10px;
+  background: #252525;
+  border-radius: 10px;
+  text-align: left;
+}
+
+.boost-plan button {
+  background: var(--gold);
+  color: #000;
+  font-weight: bold;
+  border-radius: 8px;
+  padding: 9px 12px;
+}
+
+.boost-close {
+  margin-top: 15px;
+  background: #a52b2b;
+  padding: 10px 20px;
+  border-radius: 8px;
+}
+
+/* CONVITES */
+
 .invite-card h4 {
   margin: 18px 0 10px;
   color: #aaa;
@@ -457,56 +498,7 @@ button:disabled {
   font-weight: bold;
 }
 
-.boost-content {
-  max-width: 350px;
-  border: 1px solid var(--gold);
-  text-align: center;
-}
-
-.boost-content h2 {
-  color: var(--gold);
-  font-size: 20px;
-  margin: 4px 0 12px;
-}
-
-.boost-image {
-  width: 100px;
-  height: 100px;
-  object-fit: contain;
-}
-
-.boost-plan {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  padding: 12px;
-  margin-top: 10px;
-  background: #252525;
-  border-radius: 10px;
-  text-align: left;
-}
-
-.boost-plan button {
-  background: var(--gold);
-  color: #000;
-  font-weight: bold;
-  border-radius: 8px;
-  padding: 9px 12px;
-}
-
-.boost-balance {
-  margin: 8px 0;
-  color: #ddd;
-  font-size: 13px;
-}
-
-.boost-close {
-  margin-top: 15px;
-  background: #a52b2b;
-  padding: 10px 20px;
-  border-radius: 8px;
-}
+/* CHAT */
 
 .chat-messages {
   height: 300px;
@@ -551,6 +543,8 @@ button:disabled {
   border-radius: 8px;
   padding: 0 14px;
 }
+
+/* CONVITE RECEBIDO */
 
 .received-invite {
   z-index: 10000;
@@ -641,14 +635,29 @@ button:disabled {
   <main class="djacclub-screen">
 
     <div class="topbar">
-      <div class="club-title">DJ AC CLUB</div>
+      <div class="topbar-left">
+        <div class="club-title">DJ AC CLUB</div>
+
+        <button class="boost-top" id="openBoostButton" type="button"
+                title="Ver opções de impulso">
+          <div class="boost-top-label">
+            <span>IMPULSO DJ AC CLUB</span>
+            <span>＋</span>
+          </div>
+          <div class="boost-progress">
+            <div class="boost-progress-fill" id="boostProgress"></div>
+          </div>
+          <div class="boost-info" id="boostInfo">Nenhum impulso ativo</div>
+        </button>
+      </div>
 
       <div class="topbar-right">
         <div class="connection-status" id="connectionStatus">
           Conectando...
         </div>
 
-        <button class="control-button leave" id="leaveButton" title="Sair">
+        <button class="control-button leave" id="leaveButton"
+                type="button" title="Sair">
           <img src="ic_group_leave.png" alt="Sair">
         </button>
       </div>
@@ -667,42 +676,30 @@ button:disabled {
 
     <section class="participants" id="participants"></section>
 
-    <div class="admin-controls" id="adminControls">
-      <button id="muteAllButton">Silenciar todos</button>
-      <button class="blue" id="unmuteAllButton">Liberar todos</button>
-    </div>
-
-    <section class="boost-card">
-      <div class="boost-heading">IMPULSO DJ AC CLUB</div>
-      <div class="boost-progress">
-        <div class="boost-progress-fill" id="boostProgress"></div>
-      </div>
-      <div class="boost-info" id="boostInfo">Nenhum impulso ativo</div>
-    </section>
-
     <div class="controls">
       <div class="controls-group">
-        <button class="control-button" id="messageButton" title="Chat">
+        <button class="control-button" id="messageButton"
+                type="button" title="Chat">
           <img src="icon_msg.png" alt="Chat">
         </button>
 
-        <button class="control-button" id="inviteButton" title="Convidar">
+        <button class="control-button" id="inviteButton"
+                type="button" title="Convidar">
           <img src="ic_room_share.png" alt="Convidar">
         </button>
       </div>
 
       <div class="controls-group">
-        <button class="control-button boost" id="openBoostButton" title="Impulsionar">
-          <img src="nitrobooster.png" alt="Impulsionar">
-        </button>
-
-        <button class="control-button mic" id="myMicButton" title="Meu microfone">
+        <button class="control-button mic" id="myMicButton"
+                type="button" title="Meu microfone">
           <img id="myMicIcon" src="ic_mute_on_1.png" alt="Microfone">
         </button>
 
         <button class="control-button mute-all" id="collectiveMuteButton"
-                title="Mute coletivo" style="display:none;">
-          <img id="collectiveMuteIcon" src="ic_mute_on_2.png" alt="Mute coletivo">
+                type="button" title="Silenciar ou liberar participantes"
+                style="display:none;">
+          <img id="collectiveMuteIcon" src="ic_mute_on_2.png"
+               alt="Mute coletivo">
         </button>
       </div>
     </div>
@@ -724,7 +721,7 @@ button:disabled {
         <strong>Mensal</strong><br>
         <small>30 dias - 500 Orbs</small>
       </div>
-      <button id="monthlyBoost">Impulsionar</button>
+      <button id="monthlyBoost" type="button">Impulsionar</button>
     </div>
 
     <div class="boost-plan">
@@ -732,30 +729,29 @@ button:disabled {
         <strong>Anual</strong><br>
         <small>365 dias - 2000 Orbs</small>
       </div>
-      <button id="yearlyBoost">Impulsionar</button>
+      <button id="yearlyBoost" type="button">Impulsionar</button>
     </div>
 
-    <button class="boost-close" id="closeBoostButton">Fechar</button>
+    <button class="boost-close" id="closeBoostButton" type="button">
+      Fechar
+    </button>
   </div>
 </div>
 
-<!-- MODAL DE CONVITES ENVIADOS -->
+<!-- MODAL DE CONVITES -->
 <div id="inviteModal" class="modal">
   <div class="modal-card invite-card">
     <div class="modal-header">
       <h3>Convidar pessoas</h3>
-      <button class="modal-close" id="closeInviteButton">✕</button>
+      <button class="modal-close" id="closeInviteButton"
+              type="button">✕</button>
     </div>
 
     <h4>Meus amigos</h4>
-    <div id="listaMeusAmigos">
-      <p>Carregando...</p>
-    </div>
+    <div id="listaMeusAmigos"><p>Carregando...</p></div>
 
     <h4>Pessoas que você não segue</h4>
-    <div id="listaOutrasPessoas">
-      <p>Carregando...</p>
-    </div>
+    <div id="listaOutrasPessoas"><p>Carregando...</p></div>
   </div>
 </div>
 
@@ -764,7 +760,8 @@ button:disabled {
   <div class="modal-card">
     <div class="modal-header">
       <h3>Chat DJ AC CLUB</h3>
-      <button class="modal-close" id="closeChatButton">✕</button>
+      <button class="modal-close" id="closeChatButton"
+              type="button">✕</button>
     </div>
 
     <div class="chat-messages" id="chatMessages">
@@ -782,14 +779,15 @@ button:disabled {
 <!-- CONVITE RECEBIDO -->
 <div id="conviteRecebido" class="modal received-invite">
   <div class="received-invite-card">
-    <img id="conviteFoto" src="ic_add_member.png" alt="Foto do convidador">
+    <img id="conviteFoto" src="ic_add_member.png"
+         alt="Foto do convidador">
     <h3 id="conviteNome">Alguém convidou você</h3>
     <p>Convidou você para o DJ AC CLUB</p>
     <p id="conviteContagem">Expira em 10 segundos</p>
 
     <div class="invite-actions">
-      <button id="btnIgnorarConvite">Ignorar</button>
-      <button id="btnAceitarConvite">Participar</button>
+      <button id="btnIgnorarConvite" type="button">Ignorar</button>
+      <button id="btnAceitarConvite" type="button">Participar</button>
     </div>
   </div>
 </div>
@@ -848,7 +846,6 @@ let temporizadorConvite = null;
 let consultaConvitesAtiva = false;
 let intervaloConvites = null;
 let intervaloChat = null;
-let ultimaMensagemChat = null;
 
 const $ = id => document.getElementById(id);
 
@@ -951,14 +948,18 @@ async function requisicaoDJ(caminho, metodo = "GET", dados = null) {
   }
 
   if (!resposta.ok || !resultado.ok) {
-    throw new Error(resultado.error || "Não foi possível concluir a operação.");
+    throw new Error(
+      resultado.error ||
+      resultado.message ||
+      `Não foi possível concluir a operação (${resposta.status}).`
+    );
   }
 
   return resultado;
 }
 
 /* =========================================
-   CARREGAR PERFIL
+   PERFIL E PERMISSÕES
 ========================================= */
 
 async function carregarMeuPerfil() {
@@ -987,6 +988,7 @@ async function carregarMeuPerfil() {
 
   atualizarPermissoes();
   atualizarSaldoBoost();
+  atualizarBoostVisual();
 
   return meuPerfil;
 }
@@ -994,21 +996,18 @@ async function carregarMeuPerfil() {
 function atualizarPermissoes() {
   $("collectiveMuteButton").style.display =
     souAdmin ? "flex" : "none";
-
-  $("adminControls").style.display =
-    souAdmin ? "flex" : "none";
 }
 
 function atualizarSaldoBoost() {
   if (!meuPerfil) return;
 
   $("boostBalance").textContent = souOficial
-    ? "Orbs: infinitos (conta oficial)"
+    ? "Orbs disponíveis: infinitos (conta oficial)"
     : `Orbs disponíveis: ${Number(meuPerfil.discordOrbs || 0)}`;
 }
 
 /* =========================================
-   CRIAR OS DEZ ESPAÇOS
+   SLOTS
 ========================================= */
 
 function criarSlots() {
@@ -1036,25 +1035,18 @@ function criarSlots() {
     badges.className = "slot-badges";
     badges.id = `slot-badges-${i}`;
 
-    const mute = criarImagem(
-      "ic_mute_on_1.png",
-      "slot-mute",
-      "Microfone"
-    );
-    mute.id = `slot-mute-${i}`;
-
     const numero = document.createElement("div");
     numero.className = "slot-number";
     numero.textContent = `Participante ${i}`;
 
-    slot.append(avatar, nome, badges, mute, numero);
+    // Não existe mais ícone de microfone abaixo do avatar.
+    slot.append(avatar, nome, badges, numero);
     container.appendChild(slot);
   }
 }
 
 /* =========================================
    ENTRAR NA SALA
-   A gravação é feita pelo backend.
 ========================================= */
 
 async function entrarSalaDJ() {
@@ -1067,7 +1059,6 @@ async function entrarSalaDJ() {
     await requisicaoDJ("/dj/join", "POST");
 
     ouvirSalaDJ();
-
     await conectarLiveKit();
 
     $("connectionStatus").textContent = "Voz conectada";
@@ -1146,12 +1137,12 @@ async function alternarMeuMicrofone() {
 
     const novoEstado = !meuMicrofoneLigado;
 
-    if (novoEstado) {
-      if (muteAllAtivo && !souAdmin) {
-        mostrarMensagem("O administrador silenciou os participantes.");
-        return;
-      }
+    if (novoEstado && muteAllAtivo && !souAdmin) {
+      mostrarMensagem("O administrador silenciou os participantes.");
+      return;
+    }
 
+    if (novoEstado) {
       if (!minhaFaixaAudio) {
         minhaFaixaAudio =
           await LivekitClient.createLocalAudioTrack();
@@ -1172,8 +1163,7 @@ async function alternarMeuMicrofone() {
 
     atualizarIconeMicrofone();
 
-    // A rota /dj/mute deve atualizar o estado muted do participante
-    // no documento da sala usando Firebase Admin no backend.
+    // Sincronização visual depende da rota /dj/mute no backend.
     try {
       await requisicaoDJ("/dj/mute", "POST", {
         muted: !meuMicrofoneLigado
@@ -1182,8 +1172,6 @@ async function alternarMeuMicrofone() {
       console.warn("Estado individual não sincronizado:", erro.message);
     }
 
-    renderizarSala(dadosSala);
-
   } catch (error) {
     console.error("Erro no microfone:", error);
     mostrarMensagem("Não foi possível alterar o microfone: " + error.message);
@@ -1191,7 +1179,7 @@ async function alternarMeuMicrofone() {
 }
 
 /* =========================================
-   MUTE COLETIVO
+   MUTE COLETIVO: UM ÚNICO BOTÃO
 ========================================= */
 
 function atualizarIconeMuteColetivo() {
@@ -1206,39 +1194,39 @@ async function alternarMuteColetivo() {
     return;
   }
 
-  await definirMuteColetivo(!muteAllAtivo);
-}
-
-async function definirMuteColetivo(muted) {
-  if (!souAdmin) {
-    mostrarMensagem("Você não tem permissão para usar o mute coletivo.");
-    return;
-  }
+  const botao = $("collectiveMuteButton");
+  botao.disabled = true;
 
   try {
-    await requisicaoDJ("/dj/mute-all", "POST", { muted });
+    const novoEstado = !muteAllAtivo;
 
-    muteAllAtivo = muted;
+    await requisicaoDJ("/dj/mute-all", "POST", {
+      muted: novoEstado
+    });
 
-    if (muted && !souOficial && !souDJ) {
+    muteAllAtivo = novoEstado;
+    atualizarIconeMuteColetivo();
+
+    if (novoEstado && !souOficial && !souDJ) {
       if (minhaFaixaAudio) {
         await minhaFaixaAudio.mute();
       }
+
       meuMicrofoneLigado = false;
       atualizarIconeMicrofone();
     }
 
-    atualizarIconeMuteColetivo();
-
     mostrarMensagem(
-      muted
+      novoEstado
         ? "Participantes silenciados."
-        : "Mute coletivo desativado."
+        : "Microfones liberados."
     );
 
   } catch (error) {
     console.error(error);
     mostrarMensagem(error.message);
+  } finally {
+    botao.disabled = false;
   }
 }
 
@@ -1310,7 +1298,7 @@ function obterArquivoSelo(selo) {
 }
 
 /* =========================================
-   RENDERIZAR PARTICIPANTES
+   RENDERIZAÇÃO
 ========================================= */
 
 function renderizarSala(sala) {
@@ -1325,11 +1313,12 @@ function renderizarSala(sala) {
   }
 
   const usuarios = Array.isArray(sala.usuarios)
-    ? sala.usuarios.slice(0, 10)
+    ? sala.usuarios
     : [];
 
   const hostId = String(sala.host || "");
 
+  // Localiza o administrador/host para exibi-lo somente no topo.
   const host =
     usuarios.find(u => normalizarUsuario(u) === hostId) ||
     usuarios.find(u => temSeloDJ(u)) ||
@@ -1337,15 +1326,21 @@ function renderizarSala(sala) {
 
   renderizarAdmin(host);
 
+  // Remove o host da lista de slots para impedir duplicação.
+  const participantes = usuarios.filter(usuario => {
+    if (!host) return true;
+
+    return normalizarUsuario(usuario) !== normalizarUsuario(host);
+  }).slice(0, 10);
+
   for (let i = 1; i <= 10; i++) {
-    const usuario = usuarios[i - 1];
+    const usuario = participantes[i - 1];
 
     if (!usuario) {
       preencherSlotVazio(i);
-      continue;
+    } else {
+      preencherSlot(i, usuario);
     }
-
-    preencherSlot(i, usuario);
   }
 
   atualizarPermissoes();
@@ -1356,7 +1351,6 @@ function preencherSlotVazio(i) {
   const avatar = $(`slot-avatar-${i}`);
   const nome = $(`slot-name-${i}`);
   const badges = $(`slot-badges-${i}`);
-  const mute = $(`slot-mute-${i}`);
 
   avatar.innerHTML = "";
   avatar.appendChild(
@@ -1365,22 +1359,17 @@ function preencherSlotVazio(i) {
 
   nome.textContent = "Vazio";
   badges.innerHTML = "";
-
-  mute.src = "ic_mute_on_1.png";
-  mute.style.opacity = ".3";
 }
 
 function preencherSlot(i, usuario) {
   const avatar = $(`slot-avatar-${i}`);
   const nome = $(`slot-name-${i}`);
   const badges = $(`slot-badges-${i}`);
-  const mute = $(`slot-mute-${i}`);
 
   avatar.innerHTML = "";
   badges.innerHTML = "";
 
   const perfil = perfilDoParticipante(usuario);
-  const uid = normalizarUsuario(usuario);
 
   avatar.appendChild(
     criarImagem(obterFoto(perfil), "avatar", obterNome(perfil))
@@ -1388,9 +1377,7 @@ function preencherSlot(i, usuario) {
 
   nome.textContent = obterNome(perfil);
 
-  const listaSelos = normalizarSelos(perfil);
-
-  listaSelos.forEach(selo => {
+  normalizarSelos(perfil).forEach(selo => {
     const arquivo = obterArquivoSelo(selo);
 
     if (arquivo) {
@@ -1400,26 +1387,17 @@ function preencherSlot(i, usuario) {
     }
   });
 
+  // O ícone aparece sobre o avatar, não abaixo dele.
   const estaMutado = usuario.muted !== false;
 
-  mute.src = estaMutado
-    ? "ic_mute_off_1.png"
-    : "ic_mute_on_1.png";
-
-  mute.style.opacity = ".8";
-
-  const iconeMutadoExistente = avatar.querySelector(".user-muted-icon");
-
   if (estaMutado) {
-    if (!iconeMutadoExistente) {
-      avatar.appendChild(
-        criarImagem(
-          "icon_user_mute.png",
-          "user-muted-icon",
-          "Usuário silenciado"
-        )
-      );
-    }
+    avatar.appendChild(
+      criarImagem(
+        "icon_user_mute.png",
+        "user-muted-icon",
+        "Usuário silenciado"
+      )
+    );
   }
 }
 
@@ -1466,12 +1444,12 @@ function renderizarAdmin(usuario) {
 }
 
 /* =========================================
-   IMPULSOS / ORBS
+   IMPULSO / ORBS
 ========================================= */
 
 function abrirBoost() {
+  atualizarSaldoBoost();
   $("boostModal").classList.add("open");
-  atualizarBoostVisual();
 }
 
 function fecharBoost() {
@@ -1501,7 +1479,14 @@ function atualizarBoostVisual() {
     return;
   }
 
-  const inicio = converterData(meuPerfil.boostAtivadoEm) || new Date();
+  const inicio = converterData(meuPerfil.boostAtivadoEm);
+
+  if (!inicio) {
+    $("boostProgress").style.width = "0%";
+    $("boostInfo").textContent = "Impulso ativo";
+    return;
+  }
+
   const total = Math.max(1, expiraDate.getTime() - inicio.getTime());
   const restante = Math.max(0, expiraDate.getTime() - Date.now());
 
@@ -1513,75 +1498,46 @@ function atualizarBoostVisual() {
   $("boostProgress").style.width = `${porcentagem}%`;
 
   $("boostInfo").textContent = restante > 0
-    ? `Impulso ativo até ${expiraDate.toLocaleDateString("pt-BR")}`
-    : "Impulso expirado";
+    ? `Ativo até ${expiraDate.toLocaleDateString("pt-BR")} · Toque para ver planos`
+    : "Impulso expirado · Toque para renovar";
 }
 
 async function comprarBoost(dias, custo, plano) {
-  if (!meuPerfil) return;
+  const botoes = [$("monthlyBoost"), $("yearlyBoost")];
+  botoes.forEach(botao => botao.disabled = true);
 
   try {
-    const perfilRef = db.collection("usuarios").doc(perfilID);
-
-    await db.runTransaction(async transaction => {
-      const doc = await transaction.get(perfilRef);
-
-      if (!doc.exists) {
-        throw new Error("Perfil não encontrado.");
-      }
-
-      const dados = doc.data();
-      const saldo = Number(dados.discordOrbs || 0);
-
-      if (perfilID !== "10000" && saldo < custo) {
-        throw new Error("Saldo insuficiente de Orbs.");
-      }
-
-      const agora = new Date();
-
-      const expiraAtual = converterData(dados.boostExpiraEm) || agora;
-      const inicioNovo = expiraAtual > agora ? expiraAtual : agora;
-
-      const novaExpiracao = new Date(
-        inicioNovo.getTime() + dias * 24 * 60 * 60 * 1000
-      );
-
-      const atualizacao = {
-        boostPlano: plano,
-        boostAtivadoEm: firebase.firestore.Timestamp.fromDate(agora),
-        boostExpiraEm: firebase.firestore.Timestamp.fromDate(novaExpiracao),
-        boostAtualizadoEm: firebase.firestore.FieldValue.serverTimestamp(),
-        boostCount: firebase.firestore.FieldValue.increment(1)
-      };
-
-      if (perfilID !== "10000") {
-        atualizacao.discordOrbs = saldo - custo;
-      }
-
-      transaction.update(perfilRef, atualizacao);
+    // A compra deve ser validada e gravada pelo Firebase Admin no backend.
+    const resultado = await requisicaoDJ("/dj/boost", "POST", {
+      dias,
+      custo,
+      plano
     });
 
-    const atualizado = await perfilRef.get();
+    const perfilDoc = await db.collection("usuarios").doc(perfilID).get();
 
-    meuPerfil = {
-      ...atualizado.data(),
-      uid: perfilID
-    };
+    if (perfilDoc.exists) {
+      meuPerfil = {
+        ...perfilDoc.data(),
+        uid: perfilID
+      };
+    }
 
     atualizarBoostVisual();
-    mostrarMensagem("Impulso ativado com sucesso!");
+
+    mostrarMensagem(resultado.message || "Impulso ativado com sucesso!");
     fecharBoost();
 
   } catch (error) {
     console.error("Erro ao impulsionar:", error);
     mostrarMensagem(error.message || "Não foi possível ativar o impulso.");
+  } finally {
+    botoes.forEach(botao => botao.disabled = false);
   }
 }
 
 /* =========================================
-   LISTA DE CONVITES
-   Estrutura esperada:
-   usuarios/{perfilID}/seguindo/{ID_DA_PESSOA}
+   CONVITES
 ========================================= */
 
 function abrirConvites() {
@@ -1608,7 +1564,6 @@ async function carregarListaConvites() {
       .get();
 
     const idsSeguidos = seguindoSnapshot.docs.map(doc => doc.id);
-    const idsAmigos = [];
     const perfisSeguidos = [];
 
     for (const id of idsSeguidos) {
@@ -1621,8 +1576,6 @@ async function carregarListaConvites() {
         ...perfilDoc.data()
       };
 
-      perfisSeguidos.push(pessoa);
-
       const segueDeVolta = await db
         .collection("usuarios")
         .doc(id)
@@ -1631,13 +1584,9 @@ async function carregarListaConvites() {
         .get();
 
       if (segueDeVolta.exists) {
-        idsAmigos.push(id);
+        perfisSeguidos.push(pessoa);
       }
     }
-
-    const amigos = perfisSeguidos.filter(p =>
-      idsAmigos.includes(p.id)
-    );
 
     const conjuntoSeguidos = new Set(idsSeguidos);
 
@@ -1658,7 +1607,7 @@ async function carregarListaConvites() {
       });
     });
 
-    renderizarListaConvites(amigosEl, amigos);
+    renderizarListaConvites(amigosEl, perfisSeguidos);
     renderizarListaConvites(outrosEl, outros);
 
   } catch (erro) {
@@ -1692,6 +1641,7 @@ function renderizarListaConvites(container, pessoas) {
     nome.textContent = obterNome(pessoa);
 
     const botao = document.createElement("button");
+    botao.type = "button";
     botao.textContent = "Convidar";
 
     botao.addEventListener("click", async () => {
@@ -1808,11 +1758,6 @@ async function responderConvite(aceitar) {
     if (aceitar) {
       mostrarMensagem("Convite aceito. Conectando à sala...");
 
-      if (listenerSala) {
-        listenerSala();
-        listenerSala = null;
-      }
-
       ouvirSalaDJ();
       await conectarLiveKit();
 
@@ -1831,7 +1776,6 @@ async function responderConvite(aceitar) {
 
 /* =========================================
    CHAT
-   Requer as rotas /dj/messages GET e POST
 ========================================= */
 
 function abrirChat() {
@@ -1859,10 +1803,8 @@ function adicionarMensagemChat(mensagem) {
     linha.classList.add("system");
     linha.textContent = mensagem.texto || "";
   } else {
-    const nome = mensagem.nome || "Usuário";
-    const texto = mensagem.texto || "";
-
-    linha.textContent = `${nome}: ${texto}`;
+    linha.textContent =
+      `${mensagem.nome || "Usuário"}: ${mensagem.texto || ""}`;
   }
 
   if (mensagem.id) {
@@ -1882,10 +1824,6 @@ async function carregarMensagensChat() {
     $("chatMessages").innerHTML = "";
 
     mensagens.forEach(adicionarMensagemChat);
-
-    if (mensagens.length) {
-      ultimaMensagemChat = mensagens[mensagens.length - 1].id || null;
-    }
 
   } catch (erro) {
     console.warn("Chat:", erro.message);
@@ -1938,8 +1876,69 @@ function ouvirMeuPerfil() {
 }
 
 /* =========================================
-   BOTÕES
+   SAIR DA SALA
 ========================================= */
+
+async function sairDaSala() {
+  if (saindo) return;
+
+  saindo = true;
+  $("leaveButton").disabled = true;
+  $("connectionStatus").textContent = "Saindo...";
+
+  // A navegação não fica presa caso a rota de saída falhe.
+  const destino = "home.html";
+
+  try {
+    if (castchatToken) {
+      await requisicaoDJ("/dj/leave", "POST");
+    }
+  } catch (error) {
+    console.warn("Não foi possível registrar a saída no backend:", error);
+  }
+
+  try {
+    if (listenerSala) {
+      listenerSala();
+      listenerSala = null;
+    }
+
+    if (listenerPerfil) {
+      listenerPerfil();
+      listenerPerfil = null;
+    }
+
+    if (intervaloConvites) clearInterval(intervaloConvites);
+    if (intervaloChat) clearInterval(intervaloChat);
+
+    if (temporizadorConvite) clearInterval(temporizadorConvite);
+
+    if (minhaFaixaAudio) {
+      try {
+        await minhaFaixaAudio.stop();
+      } catch {}
+
+      minhaFaixaAudio = null;
+    }
+
+    if (liveRoom) {
+      try {
+        await liveRoom.disconnect();
+      } catch {}
+
+      liveRoom = null;
+    }
+
+  } finally {
+    window.location.replace(destino);
+  }
+}
+
+/* =========================================
+   EVENTOS DOS BOTÕES
+========================================= */
+
+$("leaveButton").addEventListener("click", sairDaSala);
 
 $("myMicButton").addEventListener(
   "click",
@@ -1949,16 +1948,6 @@ $("myMicButton").addEventListener(
 $("collectiveMuteButton").addEventListener(
   "click",
   alternarMuteColetivo
-);
-
-$("muteAllButton").addEventListener(
-  "click",
-  () => definirMuteColetivo(true)
-);
-
-$("unmuteAllButton").addEventListener(
-  "click",
-  () => definirMuteColetivo(false)
 );
 
 $("openBoostButton").addEventListener(
@@ -1981,25 +1970,11 @@ $("yearlyBoost").addEventListener(
   () => comprarBoost(365, 2000, "anual")
 );
 
-$("messageButton").addEventListener(
-  "click",
-  abrirChat
-);
+$("messageButton").addEventListener("click", abrirChat);
+$("inviteButton").addEventListener("click", abrirConvites);
 
-$("inviteButton").addEventListener(
-  "click",
-  abrirConvites
-);
-
-$("closeInviteButton").addEventListener(
-  "click",
-  fecharConvites
-);
-
-$("closeChatButton").addEventListener(
-  "click",
-  fecharChat
-);
+$("closeInviteButton").addEventListener("click", fecharConvites);
+$("closeChatButton").addEventListener("click", fecharChat);
 
 $("btnIgnorarConvite").addEventListener(
   "click",
@@ -2025,55 +2000,14 @@ $("chatForm").addEventListener("submit", async event => {
   }
 });
 
-/* =========================================
-   SAIR DA SALA
-   A remoção é feita pelo backend.
-========================================= */
-
-async function sairDaSala() {
-  if (saindo) return;
-  saindo = true;
-
-  $("leaveButton").disabled = true;
-
-  try {
-    if (minhaFaixaAudio) {
-      try {
-        await minhaFaixaAudio.stop();
-      } catch {}
-
-      minhaFaixaAudio = null;
+/* Fechar modais clicando fora do card. */
+["boostModal", "inviteModal", "chatModal"].forEach(id => {
+  $(id).addEventListener("click", event => {
+    if (event.target.id === id) {
+      $(id).classList.remove("open");
     }
-
-    if (liveRoom) {
-      try {
-        await liveRoom.disconnect();
-      } catch {}
-
-      liveRoom = null;
-    }
-
-    if (listenerSala) {
-      listenerSala();
-      listenerSala = null;
-    }
-
-    if (listenerPerfil) {
-      listenerPerfil();
-      listenerPerfil = null;
-    }
-
-    await requisicaoDJ("/dj/leave", "POST");
-
-    window.location.href = "home.html";
-
-  } catch (error) {
-    console.error("Erro ao sair:", error);
-    mostrarMensagem(error.message || "Não foi possível sair da sala.");
-    $("leaveButton").disabled = false;
-    saindo = false;
-  }
-}
+  });
+});
 
 /* =========================================
    INICIALIZAÇÃO
@@ -2114,7 +2048,9 @@ async function iniciarDJClub() {
     console.error("Falha ao iniciar DJ AC CLUB:", error);
 
     $("connectionStatus").textContent = "Erro de conexão";
-    mostrarMensagem(error.message || "Não foi possível iniciar o DJ AC CLUB.");
+    mostrarMensagem(
+      error.message || "Não foi possível iniciar o DJ AC CLUB."
+    );
   }
 }
 
@@ -2124,6 +2060,7 @@ window.addEventListener("beforeunload", () => {
 
   if (intervaloConvites) clearInterval(intervaloConvites);
   if (intervaloChat) clearInterval(intervaloChat);
+  if (temporizadorConvite) clearInterval(temporizadorConvite);
 
   if (liveRoom) {
     liveRoom.disconnect();
