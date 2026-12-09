@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
@@ -748,15 +747,15 @@ async function entrarSalaDJ() {
       }
 
       const participante = {
-        uid: perfilID,
-        nome: obterNome(meuPerfil),
-        nickname: obterNome(meuPerfil),
-        foto: obterFoto(meuPerfil),
-        avatarUpload: obterFoto(meuPerfil),
-        selos: normalizarSelos(meuPerfil),
-        muted: true,
-        entrouEm: firebase.firestore.FieldValue.serverTimestamp()
-      };
+  uid: perfilID,
+  nome: obterNome(meuPerfil),
+  nickname: obterNome(meuPerfil),
+  foto: obterFoto(meuPerfil),
+  avatarUpload: obterFoto(meuPerfil),
+  selos: normalizarSelos(meuPerfil),
+  muted: true,
+  entrouEm: firebase.firestore.Timestamp.now()
+};
 
       usuarios.push(participante);
 
