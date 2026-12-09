@@ -201,14 +201,16 @@ async function obterOuCriarPerfilGoogle(firebaseUser) {
 
   const data = await response.json();
 
-  if (!response.ok || !data.ok || !data.perfilID) {
-    throw new Error(
-      data.error || 'Não foi possível obter o perfil Google.'
-    );
-  }
-
-  return String(data.perfilID);
+ if (!data.ok || !data.perfilID || !data.token) {
+  throw new Error(
+    data.error || 'Não foi possível autenticar a conta Google.'
+  );
 }
+
+// Salva o JWT próprio do CastChat.
+localStorage.setItem("castchat_token", data.token);
+
+return String(data.perfilID);
 
 /* ========================================
    FINALIZAR LOGIN GOOGLE
@@ -283,12 +285,14 @@ auth.onAuthStateChanged((firebaseUser) => {
 document.getElementById("googleBtn")
   .addEventListener("click", async () => {
     try {
-      await auth.signOut();
+      // Impede que a nova conta herde a sessão anterior.
+localStorage.removeItem("castchat_token");
+localStorage.removeItem("perfilID");
+localStorage.removeItem("profileData");
 
-    localStorage.setItem(
-      "castchat_auth_provider",
-      "google"
-    );
+await auth.signOut();
+
+localStorage.setItem("castchat_auth_provider", "google");
      
       const provider =
         new firebase.auth.GoogleAuthProvider();
