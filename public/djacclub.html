@@ -1,183 +1,530 @@
+
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-<meta charset="utf-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>DJ AC CLUB - Canal</title>
-<link rel="stylesheet" href="style.css" />
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DJ AC CLUB - CastChat</title>
+
+<style>
+* {
+  box-sizing: border-box;
+}
+
+:root {
+  --gold: #ffd700;
+  --blue: #168bff;
+  --green: #16c45b;
+  --panel: rgba(0,0,0,.82);
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: #050505;
+  color: white;
+  font-family: Arial, sans-serif;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+}
+
+button {
+  border: 0;
+  cursor: pointer;
+  color: white;
+}
+
+.app {
+  width: 100%;
+  max-width: 430px;
+  min-height: 100vh;
+  position: relative;
+  overflow: hidden;
+  background: #090909;
+  display: flex;
+  flex-direction: column;
+}
+
+.djacclub-screen {
+  min-height: 100vh;
+  width: 100%;
+  position: relative;
+  background:
+    linear-gradient(rgba(0,0,0,.22),rgba(0,0,0,.55)),
+    url("dj_ac_club.png") center center / cover no-repeat;
+  padding: 12px;
+}
+
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 42px;
+}
+
+.club-title {
+  color: var(--gold);
+  font-size: 19px;
+  font-weight: 900;
+  text-shadow: 0 2px 5px #000;
+}
+
+.connection-status {
+  font-size: 11px;
+  color: #ddd;
+  text-align: right;
+}
+
+.admin-area {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin-top: 14px;
+  margin-bottom: 20px;
+}
+
+.admin-title {
+  color: var(--gold);
+  font-size: 12px;
+  font-weight: bold;
+  margin-bottom: 7px;
+  text-shadow: 0 2px 4px #000;
+}
+
+.admin-avatar {
+  width: 76px;
+  height: 76px;
+  border: 2px solid var(--gold);
+  border-radius: 50%;
+  position: relative;
+  background: #222;
+  overflow: visible;
+}
+
+.admin-avatar img.avatar {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 50%;
+}
+
+.admin-name {
+  margin-top: 7px;
+  font-size: 13px;
+  font-weight: bold;
+  text-shadow: 0 2px 4px #000;
+  max-width: 180px;
+  overflow-wrap: anywhere;
+  text-align: center;
+}
+
+.badges {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 3px;
+  margin-top: 4px;
+}
+
+.badges img {
+  width: 19px;
+  height: 19px;
+  object-fit: contain;
+}
+
+.dj-crown {
+  position: absolute;
+  width: 25px;
+  height: 25px;
+  right: -5px;
+  top: -7px;
+  object-fit: contain;
+  z-index: 3;
+}
+
+.participants {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 20px 5px;
+  width: 100%;
+  margin-top: 10px;
+}
+
+.slot {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  position: relative;
+}
+
+.slot-avatar {
+  width: 54px;
+  height: 54px;
+  border: 2px solid rgba(255,255,255,.7);
+  border-radius: 50%;
+  background: rgba(0,0,0,.65);
+  position: relative;
+  overflow: visible;
+}
+
+.slot-avatar img.avatar {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.slot-avatar img.add {
+  width: 100%;
+  height: 100%;
+  padding: 13px;
+  object-fit: contain;
+}
+
+.slot-name {
+  margin-top: 5px;
+  font-size: 10px;
+  font-weight: bold;
+  text-align: center;
+  max-width: 72px;
+  overflow-wrap: anywhere;
+  text-shadow: 0 2px 4px #000;
+  min-height: 12px;
+}
+
+.slot-badges {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 2px;
+  min-height: 17px;
+  margin-top: 2px;
+}
+
+.slot-badges img {
+  width: 14px;
+  height: 14px;
+  object-fit: contain;
+}
+
+.slot-mute {
+  width: 23px;
+  height: 23px;
+  object-fit: contain;
+  margin-top: 3px;
+  cursor: pointer;
+}
+
+.slot-number {
+  font-size: 9px;
+  color: #ddd;
+  margin-top: 2px;
+}
+
+.controls {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 17px;
+  margin-top: 28px;
+  padding: 12px 5px;
+  background: rgba(0,0,0,.55);
+  border-radius: 14px;
+}
+
+.control-button {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background: rgba(0,0,0,.75);
+  border: 1px solid rgba(255,255,255,.2);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.control-button img {
+  width: 28px;
+  height: 28px;
+  object-fit: contain;
+}
+
+.control-button.leave {
+  background: #b51e1e;
+}
+
+.control-button.boost {
+  background: #7650bb;
+}
+
+.control-button:disabled {
+  opacity: .35;
+  cursor: not-allowed;
+}
+
+.admin-controls {
+  display: none;
+  justify-content: center;
+  gap: 12px;
+  margin: 10px auto;
+}
+
+.admin-controls button {
+  background: var(--green);
+  padding: 9px 12px;
+  border-radius: 9px;
+  font-size: 11px;
+  font-weight: bold;
+}
+
+.admin-controls button.blue {
+  background: var(--blue);
+}
+
+.boost-card {
+  width: 100%;
+  margin-top: 14px;
+  padding: 12px;
+  background: var(--panel);
+  border: 1px solid rgba(255,215,0,.5);
+  border-radius: 12px;
+}
+
+.boost-heading {
+  color: var(--gold);
+  font-size: 13px;
+  font-weight: bold;
+  text-align: center;
+}
+
+.boost-progress {
+  width: 100%;
+  height: 13px;
+  background: #333;
+  border-radius: 20px;
+  overflow: hidden;
+  margin-top: 9px;
+}
+
+.boost-progress-fill {
+  height: 100%;
+  width: 0%;
+  background: linear-gradient(90deg,#ff9d00,#ffe600);
+  transition: width .3s;
+}
+
+.boost-info {
+  font-size: 11px;
+  color: #ddd;
+  text-align: center;
+  margin-top: 7px;
+}
+
+.boost-modal {
+  display: none;
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  background: rgba(0,0,0,.85);
+  justify-content: center;
+  align-items: center;
+  padding: 16px;
+}
+
+.boost-modal.open {
+  display: flex;
+}
+
+.boost-content {
+  width: 100%;
+  max-width: 350px;
+  background: #151515;
+  border: 1px solid var(--gold);
+  border-radius: 15px;
+  padding: 18px;
+  text-align: center;
+}
+
+.boost-content h2 {
+  color: var(--gold);
+  font-size: 20px;
+  margin: 4px 0 12px;
+}
+
+.boost-image {
+  width: 100px;
+  height: 100px;
+  object-fit: contain;
+}
+
+.boost-plan {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 12px;
+  margin-top: 10px;
+  background: #252525;
+  border-radius: 10px;
+  text-align: left;
+}
+
+.boost-plan button {
+  background: var(--gold);
+  color: #000;
+  font-weight: bold;
+  border-radius: 8px;
+  padding: 9px 12px;
+}
+
+.boost-close {
+  margin-top: 15px;
+  background: #a52b2b;
+  padding: 10px 20px;
+  border-radius: 8px;
+}
+
+.boost-balance {
+  margin: 8px 0;
+  color: #ddd;
+  font-size: 13px;
+}
+
+.message {
+  min-height: 20px;
+  font-size: 12px;
+  color: #ffd700;
+  text-align: center;
+  margin-top: 8px;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 360px) {
+  .slot-avatar {
+    width: 47px;
+    height: 47px;
+  }
+
+  .participants {
+    gap: 16px 3px;
+  }
+
+  .controls {
+    gap: 10px;
+  }
+}
+</style>
 </head>
+
 <body>
+<div class="app">
+  <main class="djacclub-screen">
 
-<div class="app djacclub-screen">
-
-  <!-- voltar -->
-  <div class="boost-box" onclick="abrirImpulso()">
-    <span class="boost-title">Impulso</span>
-
-  <div class="boost-progress">
-    <div class="boost-fill" style="width:0%"></div>
-  </div>
-
-  <span class="boost-level">Nível 0</span>
-</div>
-
-  <div class="stage">
-
-    <!-- Admin -->
-    <div class="admin">
-  <div class="star">
-    <img src="ic_add_member.png" class="admin-icon">
-  </div>
-
-  <span>Admin</span>
-</div>
-
- <!-- posições -->
-<div class="spot pos1">
-  <img src="ic_add_member.png" class="member-icon">
-  <div class="label">1</div>
-  <div class="mute-icon"></div>
-</div>
-
-<div class="spot pos2">
-  <img src="ic_add_member.png" class="member-icon">
-  <div class="label">2</div>
-  <div class="mute-icon"></div>
-</div>
-
-<div class="spot pos3">
-  <img src="ic_add_member.png" class="member-icon">
-  <div class="label">3</div>
-  <div class="mute-icon"></div>
-</div>
-
-<div class="spot pos4">
-  <img src="ic_add_member.png" class="member-icon">
-  <div class="label">4</div>
-  <div class="mute-icon"></div>
-</div>
-
-<div class="spot pos5">
-  <img src="ic_add_member.png" class="member-icon">
-  <div class="label">5</div>
-  <div class="mute-icon"></div>
-</div>
-
-<div class="spot pos6">
-  <img src="ic_add_member.png" class="member-icon">
-  <div class="label">6</div>
-  <div class="mute-icon"></div>
-</div>
-
-<div class="spot pos7">
-  <img src="ic_add_member.png" class="member-icon">
-  <div class="label">7</div>
-  <div class="mute-icon"></div>
-</div>
-
-<div class="spot pos8">
-  <img src="ic_add_member.png" class="member-icon">
-  <div class="label">8</div>
-  <div class="mute-icon"></div>
-</div>
-
-<div class="spot pos9">
-  <img src="ic_add_member.png" class="member-icon">
-  <div class="label">9</div>
-  <div class="mute-icon"></div>
-</div>
-
-<div class="spot pos10">
-  <img src="ic_add_member.png" class="member-icon">
-  <div class="label">10</div>
-  <div class="mute-icon"></div>
-</div>
-
-  </div>
-
-    <div class="leave-top">
-      <img src="ic_group_leave.png" id="btnLeave" title="Sair do canal">
-    </div>
-
-  <div class="left-actions">
-    <img src="icon_msg.png" id="btnMsg" title="Mensagens">
-    <img src="ic_room_share.png" id="btnInvite" title="Convidar">
-  </div>
-
-  <div class="right-controls">
-    <img src="ic_mute_on_1.png" id="btnMicAdmin">
-    <img src="ic_mute_on_2.png" id="btnMuteAll">
-  </div>
-
-  <div class="footer">Canal exclusivo 🎧 DJ AC CLUB</div>
-
-</div>
-
-
-<!-- MODAL IMPULSO -->
-<div class="boost-modal hidden" id="boostModal">
-  <div class="boost-card">
-  <button class="boost-close" id="closeBoostModal">✕</button>
-    <h3>Você deseja impulsionar esse canal de voz?</h3>
-
-    <!-- escolha do tipo -->
-    <div class="boost-types">
-      <img src="nitrobooster.png" id="chooseBooster" alt="Nitro Booster">
-      <img src="nitrobasico.png" id="chooseBasico" alt="Nitro Básico">
-    </div>
-
-    <!-- planos -->
-    <div class="boost-plans hidden" id="plansArea">
-      <div class="plan" data-plan="anual">
-        <span>Anual</span>
-        <strong id="priceAnual">0</strong>
-        <img src="discordorbs.gif">
-      </div>
-
-      <div class="plan" data-plan="mensal">
-        <span>Mensal</span>
-        <strong id="priceMensal">0</strong>
-        <img src="discordorbs.gif">
+    <div class="topbar">
+      <div class="club-title">DJ AC CLUB</div>
+      <div class="connection-status" id="connectionStatus">
+        Conectando...
       </div>
     </div>
 
-    <!-- botão -->
-    <button class="btn-get-nitro hidden" id="getNitroBtn">
-      Obter Nitro
-    </button>
+    <section class="admin-area">
+      <div class="admin-title">ADMIN / DJ</div>
 
+      <div class="admin-avatar" id="adminAvatar">
+        <img class="avatar" src="ic_add_member.png" alt="Admin">
+      </div>
+
+      <div class="admin-name" id="adminName">Aguardando DJ</div>
+      <div class="badges" id="adminBadges"></div>
+    </section>
+
+    <section class="participants" id="participants">
+      <!-- Os dez espaços são criados pelo JavaScript -->
+    </section>
+
+    <div class="admin-controls" id="adminControls">
+      <button id="muteAllButton">Silenciar todos</button>
+      <button class="blue" id="unmuteAllButton">Liberar todos</button>
+    </div>
+
+    <section class="boost-card">
+      <div class="boost-heading">IMPULSO DJ AC CLUB</div>
+      <div class="boost-progress">
+        <div class="boost-progress-fill" id="boostProgress"></div>
+      </div>
+      <div class="boost-info" id="boostInfo">Nenhum impulso ativo</div>
+    </section>
+
+    <div class="controls">
+      <button class="control-button" id="messageButton" title="Mensagem">
+        <img src="icon_msg.png" alt="Mensagem">
+      </button>
+
+      <button class="control-button" id="inviteButton" title="Convidar">
+        <img src="ic_room_share.png" alt="Convidar">
+      </button>
+
+      <button class="control-button boost" id="openBoostButton" title="Impulsionar">
+        <img src="nitrobooster.png" alt="Impulsionar">
+      </button>
+
+      <button class="control-button leave" id="leaveButton" title="Sair">
+        <img src="ic_group_leave.png" alt="Sair">
+      </button>
+    </div>
+
+    <div class="message" id="message"></div>
+  </main>
+</div>
+
+<!-- MODAL DE IMPULSO -->
+<div class="boost-modal" id="boostModal">
+  <div class="boost-content">
+    <h2>Impulsionar DJ AC CLUB</h2>
+    <img class="boost-image" src="nitrobooster.png" alt="Nitro Booster">
+
+    <div class="boost-balance" id="boostBalance">Orbs: carregando...</div>
+
+    <div class="boost-plan">
+      <div>
+        <strong>Mensal</strong><br>
+        <small>30 dias - 500 Orbs</small>
+      </div>
+      <button id="monthlyBoost">Impulsionar</button>
+    </div>
+
+    <div class="boost-plan">
+      <div>
+        <strong>Anual</strong><br>
+        <small>365 dias - 2000 Orbs</small>
+      </div>
+      <button id="yearlyBoost">Impulsionar</button>
+    </div>
+
+    <button class="boost-close" id="closeBoostButton">Fechar</button>
   </div>
 </div>
 
 <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-app.js"></script>
+<script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-auth.js"></script>
 <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-firestore.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/livekit-client@2.9.6/dist/livekit-client.umd.min.js"></script>
 
 <script>
-// =========================
-// 🔥 UID ÚNICO (OBRIGATÓRIO)
-// =========================
-let savedUID = localStorage.getItem("autoUID");
+/* =========================================
+   CONFIGURAÇÃO
+========================================= */
 
-if(!savedUID){
-  savedUID = "user_" + Math.floor(Math.random()*1000000);
-  localStorage.setItem("autoUID", savedUID);
-}
-
-const currentUID = savedUID;
-
-// =========================
-// 🔥 CONFIG USER
-// =========================
-const profile = JSON.parse(localStorage.getItem("profileData")) || {};
-const currentName = profile.nickname || "User";
-
-// =========================
-// 🔥 FIREBASE
-// =========================
-// 🔥 1. Firebase (APENAS UMA VEZ, fora)
 const firebaseConfig = {
-  apiKey: "AIzaSyBAOQC_mEjF-m5fdEO2no1-XfsQUjZc2mU",
+  apiKey: "AIzaSyBAOQC_mEj-Fm5fdEO2no1-XfsQUjZc2mU",
   authDomain: "amongchat-848f9.firebaseapp.com",
+  databaseURL: "https://amongchat-848f9-default-rtdb.firebaseio.com/",
   projectId: "amongchat-848f9",
   storageBucket: "amongchat-848f9.firebasestorage.app",
   messagingSenderId: "317096866187",
@@ -185,219 +532,870 @@ const firebaseConfig = {
   measurementId: "G-ZFE9C5E595"
 };
 
-firebase.initializeApp(firebaseConfig);
+if (!firebase.apps.length) {
+  firebase.initializeApp(firebaseConfig);
+}
+
 const db = firebase.firestore();
+const auth = firebase.auth();
 
-// =========================
-// 🔥 SALA DJ
-// =========================
-let roomId = "dj-ac-club";
-let currentHost = null;
+const BACKEND_URL = "https://castchat-livekit-api.onrender.com";
+const ROOM_ID = "dj-ac-club";
+const ROOM_REF = db.collection("salasDJ").doc(ROOM_ID);
 
-// =========================
-// 🚪 ENTRAR NA SALA
-// =========================
-async function entrarSalaDJ(){
+const perfilID = String(localStorage.getItem("perfilID") || "");
+const castchatToken = localStorage.getItem("castchat_token");
 
-  const ref = db.collection("salasDJ").doc(roomId);
-  let doc = await ref.get();
+let meuPerfil = null;
+let dadosSala = null;
+let liveRoom = null;
+let minhaFaixaAudio = null;
+let listenerSala = null;
+let souDJ = false;
+let souOficial = false;
+let souAdmin = false;
+let meuMicrofoneLigado = false;
+let muteAllAtivo = false;
+let entrando = false;
+let saindo = false;
 
-  // 🔥 cria sala
-  if(!doc.exists){
-    await ref.set({
-      host: currentUID,
-      usuarios: []
+const $ = id => document.getElementById(id);
+
+function mostrarMensagem(msg) {
+  $("message").textContent = msg || "";
+}
+
+function normalizarSelos(perfil) {
+  const lista = [];
+
+  if (Array.isArray(perfil?.selos)) {
+    lista.push(...perfil.selos);
+  }
+
+  if (Array.isArray(perfil?.selo)) {
+    lista.push(...perfil.selo);
+  } else if (perfil?.selo) {
+    lista.push(perfil.selo);
+  }
+
+  return lista.map(s => String(s).trim().toLowerCase());
+}
+
+function temSeloDJ(perfil) {
+  return normalizarSelos(perfil).some(s =>
+    s === "djacclub" ||
+    s === "ic_club_dj.png" ||
+    s === "ic_club_dj"
+  );
+}
+
+function obterFoto(perfil) {
+  return perfil?.avatarUpload ||
+         perfil?.foto ||
+         perfil?.photoURL ||
+         "ic_add_member.png";
+}
+
+function obterNome(perfil) {
+  return perfil?.nickname ||
+         perfil?.nome ||
+         `Usuário ${perfil?.uid || perfilID}`;
+}
+
+function normalizarUsuario(usuario) {
+  return String(usuario?.uid || usuario?.perfilID || "");
+}
+
+function perfilDoParticipante(usuario) {
+  return {
+    ...usuario,
+    nickname: usuario.nickname || usuario.nome,
+    avatarUpload: usuario.avatarUpload || usuario.foto
+  };
+}
+
+function criarImagem(src, classe, alt) {
+  const img = document.createElement("img");
+  img.src = src || "ic_add_member.png";
+  img.className = classe;
+  img.alt = alt || "";
+  img.onerror = () => {
+    img.onerror = null;
+    img.src = "ic_add_member.png";
+  };
+  return img;
+}
+
+/* =========================================
+   CARREGAR PERFIL
+========================================= */
+
+async function carregarMeuPerfil() {
+  if (!perfilID) {
+    throw new Error("Perfil não encontrado. Entre novamente no CastChat.");
+  }
+
+  if (!castchatToken) {
+    throw new Error(
+      "Token CastChat ausente. Faça login novamente pelo fluxo que gera castchat_token."
+    );
+  }
+
+  const doc = await db.collection("usuarios").doc(perfilID).get();
+
+  if (!doc.exists) {
+    throw new Error("Seu perfil não foi encontrado no CastChat.");
+  }
+
+  meuPerfil = {
+    ...doc.data(),
+    uid: perfilID
+  };
+
+  souOficial = perfilID === "10000";
+  souDJ = temSeloDJ(meuPerfil);
+  souAdmin = souOficial || souDJ;
+
+  $("boostBalance").textContent =
+    souOficial
+      ? "Orbs: infinitos (conta oficial)"
+      : `Orbs: ${Number(meuPerfil.discordOrbs || 0)}`;
+
+  return meuPerfil;
+}
+
+/* =========================================
+   CRIAR OS DEZ ESPAÇOS
+========================================= */
+
+function criarSlots() {
+  const container = $("participants");
+  container.innerHTML = "";
+
+  for (let i = 1; i <= 10; i++) {
+    const slot = document.createElement("div");
+    slot.className = "slot";
+    slot.id = `slot-${i}`;
+
+    const avatar = document.createElement("div");
+    avatar.className = "slot-avatar";
+    avatar.id = `slot-avatar-${i}`;
+    avatar.appendChild(criarImagem("ic_add_member.png", "add", "Adicionar"));
+
+    const nome = document.createElement("div");
+    nome.className = "slot-name";
+    nome.id = `slot-name-${i}`;
+    nome.textContent = "Vazio";
+
+    const badges = document.createElement("div");
+    badges.className = "slot-badges";
+    badges.id = `slot-badges-${i}`;
+
+    const mute = criarImagem("ic_mute_on_1.png", "slot-mute", "Microfone");
+    mute.id = `slot-mute-${i}`;
+
+    const numero = document.createElement("div");
+    numero.className = "slot-number";
+    numero.textContent = `Participante ${i}`;
+
+    slot.append(avatar, nome, badges, mute, numero);
+    container.appendChild(slot);
+
+    mute.addEventListener("click", async () => {
+      const usuario = dadosSala?.usuarios?.[i - 1];
+
+      if (!usuario) return;
+
+      if (normalizarUsuario(usuario) !== perfilID) {
+        return;
+      }
+
+      await alternarMeuMicrofone();
     });
-    doc = await ref.get();
   }
-
-  const data = doc.data();
-  let hostId = data.host;
-
-  // 🔥 define host se não tiver
-  if(!hostId){
-    await ref.update({ host: currentUID });
-    hostId = currentUID;
-  }
-
-  let usuarios = data.usuarios || [];
-
-  // 🔥 limite de 10 (exceto master)
-  if(usuarios.length >= 10 && currentUID !== "10000"){
-    alert("Sala cheia (10 pessoas)");
-    return;
-  }
-
-  // 🔥 remove versão antiga
-  usuarios = usuarios.filter(u => u.uid !== currentUID);
-
-  // 🔥 adiciona usuário
-  usuarios.push({
-    uid: currentUID,
-    nome: currentName
-  });
-
-  await ref.update({ usuarios });
-
-  ouvirSalaDJ();
 }
 
-// =========================
-// 👀 OUVIR SALA
-// =========================
-function ouvirSalaDJ(){
+/* =========================================
+   ENTRAR NA SALA FIRESTORE
+========================================= */
 
-  db.collection("salasDJ").doc(roomId)
-  .onSnapshot(doc => {
+async function entrarSalaDJ() {
+  if (entrando) return;
+  entrando = true;
 
-    if(!doc.exists) return;
+  try {
+    await carregarMeuPerfil();
 
-    const data = doc.data();
-    renderDJ(data.usuarios || [], data.host);
+    await db.runTransaction(async transaction => {
+      const doc = await transaction.get(ROOM_REF);
 
-  });
+      let sala = doc.exists ? doc.data() : {
+        host: null,
+        usuarios: [],
+        muteAll: false
+      };
 
+      let usuarios = Array.isArray(sala.usuarios)
+        ? [...sala.usuarios]
+        : [];
+
+      usuarios = usuarios.filter(u =>
+        normalizarUsuario(u) !== perfilID
+      );
+
+      if (usuarios.length >= 10) {
+        throw new Error("Sala cheia (10 participantes).");
+      }
+
+      const participante = {
+        uid: perfilID,
+        nome: obterNome(meuPerfil),
+        nickname: obterNome(meuPerfil),
+        foto: obterFoto(meuPerfil),
+        avatarUpload: obterFoto(meuPerfil),
+        selos: normalizarSelos(meuPerfil),
+        muted: true,
+        entrouEm: firebase.firestore.FieldValue.serverTimestamp()
+      };
+
+      usuarios.push(participante);
+
+      let host = sala.host || null;
+
+      if (!host && souAdmin) {
+        host = perfilID;
+      }
+
+      if (!host && usuarios.length === 1) {
+        host = perfilID;
+      }
+
+      const atualizacao = {
+        host,
+        usuarios,
+        atualizadoEm: firebase.firestore.FieldValue.serverTimestamp()
+      };
+
+      if (!doc.exists) {
+        atualizacao.muteAll = false;
+        transaction.set(ROOM_REF, atualizacao);
+      } else {
+        transaction.update(ROOM_REF, atualizacao);
+      }
+    });
+
+    await conectarLiveKit();
+    ouvirSalaDJ();
+
+    $("connectionStatus").textContent = "Conectado";
+  } catch (error) {
+    console.error(error);
+    mostrarMensagem(error.message || "Não foi possível entrar na sala.");
+  } finally {
+    entrando = false;
+  }
 }
 
-// =========================
-// 🎨 RENDER
-// =========================
-function renderDJ(users, hostId){
+/* =========================================
+   LIVEKIT
+========================================= */
 
-  currentHost = hostId;
+async function conectarLiveKit() {
+  const response = await fetch(`${BACKEND_URL}/dj/token`, {
+    method: "POST",
+    headers: {
+      "Authorization": `Bearer ${castchatToken}`,
+      "Content-Type": "application/json"
+    }
+  });
 
-  const adminBox = document.querySelector(".admin span");
+  const data = await response.json();
 
-  const hostUser = users.find(u => u.uid === hostId);
-
-  if(hostUser){
-    adminBox.innerHTML = `
-      <div style="color:#006400">${hostUser.nome}</div>
-      <div style="color:#ffd700;font-size:12px">ADM</div>
-    `;
+  if (!response.ok || !data.ok || !data.token || !data.serverUrl) {
+    throw new Error(data.error || "Não foi possível obter o token de voz.");
   }
 
-  const spots = document.querySelectorAll(".spot");
-  const others = users.filter(u => u.uid !== hostId);
+  if (!window.LivekitClient) {
+    throw new Error("Biblioteca LiveKit não carregou.");
+  }
 
-  spots.forEach((spot, i) => {
+  liveRoom = new LivekitClient.Room({
+    adaptiveStream: true,
+    dynacast: true
+  });
 
-    const label = spot.querySelector(".label");
-    const user = others[i];
+  liveRoom.on(LivekitClient.RoomEvent.Connected, () => {
+    $("connectionStatus").textContent = "Voz conectada";
+  });
 
-    if(!user){
-      label.textContent = i + 1;
+  liveRoom.on(LivekitClient.RoomEvent.Disconnected, () => {
+    $("connectionStatus").textContent = "Voz desconectada";
+  });
+
+  liveRoom.on(LivekitClient.RoomEvent.ParticipantConnected, () => {
+    $("connectionStatus").textContent = "Voz conectada";
+  });
+
+  await liveRoom.connect(data.serverUrl, data.token);
+
+  muteAllAtivo = Boolean(data.muteAll);
+
+  // Todos entram com o próprio microfone desligado.
+  meuMicrofoneLigado = false;
+
+  $("connectionStatus").textContent = "Voz conectada";
+}
+
+/* =========================================
+   MICROFONE INDIVIDUAL
+========================================= */
+
+async function alternarMeuMicrofone() {
+  try {
+    if (!liveRoom) {
+      mostrarMensagem("Conecte-se à sala de voz primeiro.");
       return;
     }
 
-    label.textContent = user.nome;
-  });
+    if (!meuMicrofoneLigado) {
+      if (muteAllAtivo && !souAdmin) {
+        mostrarMensagem("O administrador silenciou os participantes.");
+        return;
+      }
 
-}
+      if (!minhaFaixaAudio) {
+        minhaFaixaAudio =
+          await LivekitClient.createLocalAudioTrack();
 
-// =========================
-// 🔊 CONTROLES DE ÁUDIO
-// =========================
-let adminMic = true;
-let allMuted = false;
+        await liveRoom.localParticipant.publishTrack(minhaFaixaAudio);
+      }
 
-const adminBtn = document.getElementById("btnMicAdmin");
-const allBtn = document.getElementById("btnMuteAll");
+      minhaFaixaAudio.unmute();
+      meuMicrofoneLigado = true;
+    } else {
+      if (minhaFaixaAudio) {
+        minhaFaixaAudio.mute();
+      }
 
-// 🔊 MUTE ADMIN
-adminBtn?.addEventListener("click", () => {
-
-  if(currentUID !== currentHost){
-    alert("Apenas o ADM pode controlar.");
-    return;
-  }
-
-  adminMic = !adminMic;
-
-  adminBtn.src = adminMic
-    ? "ic_mute_on_1.png"
-    : "ic_mute_off_1.png";
-});
-
-// 🔇 MUTE TODOS
-allBtn?.addEventListener("click", () => {
-
-  if(currentUID !== currentHost){
-    alert("Apenas o ADM pode mutar todos.");
-    return;
-  }
-
-  allMuted = !allMuted;
-
-  allBtn.src = allMuted
-    ? "ic_mute_off_2.png"
-    : "ic_mute_on_2.png";
-
-  document.querySelectorAll(".mute-icon")
-    .forEach(el => el.style.display = allMuted ? "block" : "none");
-});
-
-// =========================
-// 💬 MENSAGENS
-// =========================
-document.getElementById('btnMsg')?.addEventListener('click', () => {
-  const msg = prompt("Digite sua mensagem:");
-  if (msg) alert("Mensagem enviada!");
-});
-
-// =========================
-// 🤝 CONVITE
-// =========================
-document.getElementById('btnInvite')?.addEventListener('click', () => {
-  alert("Convites em breve!");
-});
-
-document.getElementById('btnLeave')?.addEventListener('click', async () => {
-
-  if (!confirm("Deseja sair?")) return;
-
-  try {
-
-    const ref = db.collection("salasDJ").doc(roomId);
-    const doc = await ref.get();
-
-    if(doc.exists){
-
-      let usuarios = doc.data().usuarios || [];
-      usuarios = usuarios.filter(u => u.uid !== currentUID);
-
-      await ref.update({ usuarios });
+      meuMicrofoneLigado = false;
     }
 
-  } catch (e) {
-    console.error("Erro ao sair:", e);
+    await atualizarMeuEstadoMute(!meuMicrofoneLigado);
+    renderizarSala(dadosSala);
+  } catch (error) {
+    console.error("Erro no microfone:", error);
+    mostrarMensagem("Não foi possível alterar o microfone: " + error.message);
+  }
+}
+
+async function atualizarMeuEstadoMute(muted) {
+  await db.runTransaction(async transaction => {
+    const doc = await transaction.get(ROOM_REF);
+    if (!doc.exists) return;
+
+    const sala = doc.data();
+    const usuarios = [...(sala.usuarios || [])];
+
+    const index = usuarios.findIndex(u =>
+      normalizarUsuario(u) === perfilID
+    );
+
+    if (index < 0) return;
+
+    usuarios[index] = {
+      ...usuarios[index],
+      muted
+    };
+
+    transaction.update(ROOM_REF, { usuarios });
+  });
+}
+
+/* =========================================
+   MUTE COLETIVO
+========================================= */
+
+async function definirMuteColetivo(muted) {
+  if (!souAdmin) {
+    mostrarMensagem("Somente DJ autorizado ou ID 10000 pode usar esse controle.");
+    return;
   }
 
-  // 🔥 garante que SEMPRE vai sair
-  window.location.href = 'home.html';
+  try {
+    const response = await fetch(`${BACKEND_URL}/dj/mute-all`, {
+      method: "POST",
+      headers: {
+        "Authorization": `Bearer ${castchatToken}`,
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({ muted })
+    });
+
+    const data = await response.json();
+
+    if (!response.ok || !data.ok) {
+      throw new Error(data.error || "O servidor recusou o mute coletivo.");
+    }
+
+    muteAllAtivo = muted;
+
+    if (muted) {
+      if (minhaFaixaAudio && !souOficial && !souDJ) {
+        minhaFaixaAudio.mute();
+        meuMicrofoneLigado = false;
+      }
+    }
+
+    mostrarMensagem(
+      muted ? "Participantes silenciados." : "Microfones liberados."
+    );
+
+  } catch (error) {
+    console.error(error);
+    mostrarMensagem(error.message);
+  }
+}
+
+/* =========================================
+   OUVIR SALA
+========================================= */
+
+function ouvirSalaDJ() {
+  if (listenerSala) {
+    listenerSala();
+  }
+
+  listenerSala = ROOM_REF.onSnapshot(doc => {
+    if (!doc.exists) return;
+
+    dadosSala = doc.data();
+
+    muteAllAtivo = Boolean(dadosSala.muteAll);
+
+    renderizarSala(dadosSala);
+  }, error => {
+    console.error("Erro ao observar sala:", error);
+    mostrarMensagem("Erro ao atualizar participantes.");
+  });
+}
+
+/* =========================================
+   RENDERIZAR PARTICIPANTES
+========================================= */
+
+function renderizarSala(sala) {
+  if (!sala) return;
+
+  const usuarios = Array.isArray(sala.usuarios)
+    ? sala.usuarios.slice(0, 10)
+    : [];
+
+  const hostId = String(sala.host || "");
+
+  const host =
+    usuarios.find(u => normalizarUsuario(u) === hostId) ||
+    usuarios.find(u => temSeloDJ(u)) ||
+    usuarios.find(u => normalizarUsuario(u) === "10000");
+
+  renderizarAdmin(host);
+
+  for (let i = 1; i <= 10; i++) {
+    const usuario = usuarios[i - 1];
+    const avatar = $(`slot-avatar-${i}`);
+    const nome = $(`slot-name-${i}`);
+    const badges = $(`slot-badges-${i}`);
+    const mute = $(`slot-mute-${i}`);
+
+    avatar.innerHTML = "";
+    badges.innerHTML = "";
+
+    if (!usuario) {
+      avatar.appendChild(
+        criarImagem("ic_add_member.png", "add", "Vazio")
+      );
+      nome.textContent = "Vazio";
+      mute.src = "ic_mute_on_1.png";
+      mute.style.opacity = ".3";
+      mute.style.cursor = "default";
+      continue;
+    }
+
+    const perfil = perfilDoParticipante(usuario);
+    const uid = normalizarUsuario(usuario);
+    const ehMeuSlot = uid === perfilID;
+
+    avatar.appendChild(
+      criarImagem(obterFoto(perfil), "avatar", obterNome(perfil))
+    );
+
+    nome.textContent = obterNome(perfil);
+
+    const listaSelos = normalizarSelos(perfil);
+
+    const mapaSelos = {
+      "verifypadrao": "ic_settings_verify.png",
+      "verifyamarelo": "ic_settings_verify_amarelo.png",
+      "verifyvermelho": "ic_settings_verify_vermelho.png",
+      "verifyverdeescuro": "ic_settings_verifyverdeescuro.png",
+      "probronze": "probronze.png",
+      "premium7": "ic_premium_not_activated.png",
+      "avatarpro": "ic_avatar_pro.png",
+      "official": "ic_official.png",
+      "support": "support.png",
+      "streamer": "strimer.png",
+      "parceria": "parceria.png",
+      "djacclub": "ic_club_dj.png",
+      "nitrobasico": "nitrobasico01.png",
+      "nitrobronze": "nitrobronze.png",
+      "nitroprata": "nitroprata.png",
+      "nitroouro": "nitroouro.png",
+      "nitroplatina": "nitroplatina.png",
+      "nitrodiamante": "nitrodiamante.png",
+      "nitroesmeralda": "nitroesmeralda.png",
+      "nitrorubi": "nitrorubi.png",
+      "nitroopal": "nitroopal.png"
+    };
+
+    listaSelos.forEach(selo => {
+      const arquivo = mapaSelos[selo] ||
+        (selo.endsWith(".png") ? selo : null);
+
+      if (arquivo) {
+        badges.appendChild(
+          criarImagem(arquivo, "", "Selo")
+        );
+      }
+    });
+
+    const estaMutado = usuario.muted !== false;
+
+    mute.src = estaMutado
+      ? "ic_mute_on_1.png"
+      : "ic_mute_off_1.png";
+
+    mute.style.opacity = ehMeuSlot ? "1" : ".65";
+    mute.style.cursor = ehMeuSlot ? "pointer" : "default";
+  }
+
+  $("adminControls").style.display =
+    souAdmin ? "flex" : "none";
+
+  $("muteAllButton").textContent =
+    muteAllAtivo ? "Todos silenciados" : "Silenciar todos";
+
+  $("unmuteAllButton").textContent =
+    muteAllAtivo ? "Liberar todos" : "Liberar microfones";
+}
+
+function renderizarAdmin(usuario) {
+  const avatar = $("adminAvatar");
+  const nome = $("adminName");
+  const badges = $("adminBadges");
+
+  avatar.innerHTML = "";
+  badges.innerHTML = "";
+
+  if (!usuario) {
+    avatar.appendChild(
+      criarImagem("ic_add_member.png", "avatar", "Aguardando DJ")
+    );
+    nome.textContent = "Aguardando DJ";
+    return;
+  }
+
+  const perfil = perfilDoParticipante(usuario);
+
+  avatar.appendChild(
+    criarImagem(obterFoto(perfil), "avatar", obterNome(perfil))
+  );
+
+  nome.textContent = obterNome(perfil);
+
+  if (temSeloDJ(perfil)) {
+    avatar.appendChild(
+      criarImagem("ic_club_dj.png", "dj-crown", "DJ AC CLUB")
+    );
+  }
+
+  normalizarSelos(perfil).forEach(selo => {
+    const mapa = {
+      "djacclub": "ic_club_dj.png",
+      "official": "ic_official.png",
+      "support": "support.png",
+      "streamer": "strimer.png",
+      "parceria": "parceria.png"
+    };
+
+    const arquivo = mapa[selo] ||
+      (selo.endsWith(".png") ? selo : null);
+
+    if (arquivo) {
+      badges.appendChild(criarImagem(arquivo, "", "Selo"));
+    }
+  });
+}
+
+/* =========================================
+   IMPULSOS / ORBS
+========================================= */
+
+function abrirBoost() {
+  $("boostModal").classList.add("open");
+  atualizarBoostVisual();
+}
+
+function fecharBoost() {
+  $("boostModal").classList.remove("open");
+}
+
+function atualizarBoostVisual() {
+  if (!meuPerfil) return;
+
+  const saldo = Number(meuPerfil.discordOrbs || 0);
+
+  $("boostBalance").textContent = souOficial
+    ? "Orbs: infinitos (conta oficial)"
+    : `Orbs disponíveis: ${saldo}`;
+
+  const expira = meuPerfil.boostExpiraEm;
+
+  if (!expira) {
+    $("boostProgress").style.width = "0%";
+    $("boostInfo").textContent = "Nenhum impulso ativo";
+    return;
+  }
+
+  const expiraDate = expira.toDate
+    ? expira.toDate()
+    : new Date(expira);
+
+  const inicio = meuPerfil.boostAtivadoEm?.toDate
+    ? meuPerfil.boostAtivadoEm.toDate()
+    : new Date(meuPerfil.boostAtivadoEm || Date.now());
+
+  const total = Math.max(1, expiraDate.getTime() - inicio.getTime());
+  const restante = Math.max(0, expiraDate.getTime() - Date.now());
+  const porcentagem = Math.max(0, Math.min(100, restante / total * 100));
+
+  $("boostProgress").style.width = `${porcentagem}%`;
+
+  $("boostInfo").textContent =
+    restante > 0
+      ? `Impulso ativo até ${expiraDate.toLocaleDateString("pt-BR")}`
+      : "Impulso expirado";
+}
+
+async function comprarBoost(dias, custo, plano) {
+  if (!meuPerfil) return;
+
+  try {
+    const perfilRef = db.collection("usuarios").doc(perfilID);
+
+    await db.runTransaction(async transaction => {
+      const doc = await transaction.get(perfilRef);
+
+      if (!doc.exists) {
+        throw new Error("Perfil não encontrado.");
+      }
+
+      const dados = doc.data();
+      const saldo = Number(dados.discordOrbs || 0);
+
+      if (perfilID !== "10000" && saldo < custo) {
+        throw new Error("Saldo insuficiente.");
+      }
+
+      const agora = new Date();
+
+      const expiraAtual = dados.boostExpiraEm?.toDate
+        ? dados.boostExpiraEm.toDate()
+        : dados.boostExpiraEm
+          ? new Date(dados.boostExpiraEm)
+          : agora;
+
+      const inicioNovo =
+        expiraAtual > agora ? expiraAtual : agora;
+
+      const novaExpiracao = new Date(
+        inicioNovo.getTime() + dias * 24 * 60 * 60 * 1000
+      );
+
+      const atualizacao = {
+        boostPlano: plano,
+        boostAtivadoEm: firebase.firestore.Timestamp.fromDate(agora),
+        boostExpiraEm: firebase.firestore.Timestamp.fromDate(novaExpiracao),
+        boostAtualizadoEm: firebase.firestore.FieldValue.serverTimestamp(),
+        boostCount: firebase.firestore.FieldValue.increment(1)
+      };
+
+      if (perfilID !== "10000") {
+        atualizacao.discordOrbs = saldo - custo;
+      }
+
+      transaction.update(perfilRef, atualizacao);
+    });
+
+    const perfilAtualizado =
+      await perfilRef.get();
+
+    meuPerfil = {
+      ...perfilAtualizado.data(),
+      uid: perfilID
+    };
+
+    atualizarBoostVisual();
+
+    mostrarMensagem("Impulso ativado com sucesso!");
+    fecharBoost();
+
+  } catch (error) {
+    console.error("Erro ao impulsionar:", error);
+    mostrarMensagem(error.message || "Não foi possível ativar o impulso.");
+  }
+}
+
+/* =========================================
+   BOTÕES
+========================================= */
+
+$("muteAllButton").addEventListener("click", () => {
+  definirMuteColetivo(true);
 });
 
-// =========================
-// 🚀 BOOST (MODAL)
-// =========================
-const boostBox = document.querySelector(".boost-box");
-const boostModal = document.getElementById("boostModal");
-const closeBoostModal = document.getElementById("closeBoostModal");
-
-boostBox?.addEventListener("click", () => {
-  boostModal?.classList.remove("hidden");
+$("unmuteAllButton").addEventListener("click", () => {
+  definirMuteColetivo(false);
 });
 
-closeBoostModal?.addEventListener("click", () => {
-  boostModal?.classList.add("hidden");
+$("openBoostButton").addEventListener("click", abrirBoost);
+$("closeBoostButton").addEventListener("click", fecharBoost);
+
+$("monthlyBoost").addEventListener("click", () => {
+  comprarBoost(30, 500, "mensal");
 });
 
-// =========================
-// 🚀 INICIAR
-// =========================
-entrarSalaDJ();
+$("yearlyBoost").addEventListener("click", () => {
+  comprarBoost(365, 2000, "anual");
+});
 
+$("messageButton").addEventListener("click", () => {
+  mostrarMensagem("O chat de mensagens ainda não está conectado.");
+});
+
+$("inviteButton").addEventListener("click", async () => {
+  try {
+    await navigator.clipboard.writeText(window.location.href);
+    mostrarMensagem("Link da sala copiado!");
+  } catch {
+    mostrarMensagem("Não foi possível copiar o link.");
+  }
+});
+
+$("leaveButton").addEventListener("click", sairDaSala);
+
+/* =========================================
+   SAIR DA SALA
+========================================= */
+
+async function sairDaSala() {
+  if (saindo) return;
+  saindo = true;
+
+  try {
+    if (minhaFaixaAudio) {
+      minhaFaixaAudio.stop();
+      minhaFaixaAudio = null;
+    }
+
+    if (liveRoom) {
+      await liveRoom.disconnect();
+      liveRoom = null;
+    }
+
+    if (listenerSala) {
+      listenerSala();
+      listenerSala = null;
+    }
+
+    await db.runTransaction(async transaction => {
+      const doc = await transaction.get(ROOM_REF);
+      if (!doc.exists) return;
+
+      const sala = doc.data();
+      let usuarios = (sala.usuarios || []).filter(u =>
+        normalizarUsuario(u) !== perfilID
+      );
+
+      let host = sala.host || null;
+
+      if (String(host) === perfilID) {
+        const novoHost =
+          usuarios.find(u => temSeloDJ(u)) ||
+          usuarios.find(u => normalizarUsuario(u) === "10000") ||
+          usuarios[0];
+
+        host = novoHost ? normalizarUsuario(novoHost) : null;
+      }
+
+      transaction.update(ROOM_REF, {
+        usuarios,
+        host,
+        atualizadoEm: firebase.firestore.FieldValue.serverTimestamp()
+      });
+    });
+
+    window.location.href = "home.html";
+
+  } catch (error) {
+    console.error("Erro ao sair:", error);
+    mostrarMensagem("Erro ao sair da sala.");
+    saindo = false;
+  }
+}
+
+/* =========================================
+   INICIALIZAÇÃO
+========================================= */
+
+async function iniciarDJClub() {
+  criarSlots();
+
+  try {
+    await entrarSalaDJ();
+
+    const perfilRef = db.collection("usuarios").doc(perfilID);
+
+    perfilRef.onSnapshot(doc => {
+      if (!doc.exists) return;
+
+      meuPerfil = {
+        ...doc.data(),
+        uid: perfilID
+      };
+
+      souOficial = perfilID === "10000";
+      souDJ = temSeloDJ(meuPerfil);
+      souAdmin = souOficial || souDJ;
+
+      $("boostBalance").textContent = souOficial
+        ? "Orbs: infinitos (conta oficial)"
+        : `Orbs disponíveis: ${Number(meuPerfil.discordOrbs || 0)}`;
+
+      atualizarBoostVisual();
+    });
+
+  } catch (error) {
+    console.error("Falha ao iniciar DJ AC CLUB:", error);
+    $("connectionStatus").textContent = "Erro de conexão";
+    mostrarMensagem(error.message);
+  }
+}
+
+window.addEventListener("beforeunload", () => {
+  if (listenerSala) listenerSala();
+  if (liveRoom) liveRoom.disconnect();
+});
+
+iniciarDJClub();
 </script>
-
 </body>
 </html>
