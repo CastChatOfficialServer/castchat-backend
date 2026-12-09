@@ -433,10 +433,19 @@ app.post('/api/auth/google/profile', async (req, res) => {
       return id;
     });
 
-    return res.json({
-      ok: true,
-      perfilID: String(perfilID)
-    });
+   // Gerar o JWT próprio do CastChat para o serviço LiveKit.
+const token = makeToken({
+  uid: String(perfilID),
+  id: String(perfilID),
+  role: "user",
+  isACClub: false
+});
+
+return res.json({
+  ok: true,
+  perfilID: String(perfilID),
+  token
+});
 
   } catch (err) {
     console.error('Erro na autenticação Google segura:', err);
