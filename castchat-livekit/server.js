@@ -19,7 +19,9 @@ const app = express();
 
 const PORT = process.env.PORT || 3000;
 
-const LIVEKIT_URL = process.env.LIVEKIT_URL;
+const LIVEKIT_URL = (process.env.LIVEKIT_URL || "")
+  .trim()
+  .replace(/\/+$/, "");
 const LIVEKIT_API_KEY = process.env.LIVEKIT_API_KEY;
 const LIVEKIT_API_SECRET = process.env.LIVEKIT_API_SECRET;
 
