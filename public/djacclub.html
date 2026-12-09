@@ -418,6 +418,149 @@ button {
     gap: 10px;
   }
 }
+
+.invite-modal {
+  display: none;
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  background: rgba(0,0,0,.75);
+  align-items: center;
+  justify-content: center;
+  padding: 15px;
+}
+
+.invite-card {
+  width: 100%;
+  max-width: 390px;
+  max-height: 85vh;
+  overflow-y: auto;
+  background: #202027;
+  border-radius: 16px;
+  padding: 18px;
+  color: white;
+}
+
+.invite-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 20px;
+}
+
+.invite-header h3 {
+  margin: 0;
+}
+
+.invite-header button {
+  background: none;
+  border: 0;
+  color: white;
+  font-size: 22px;
+}
+
+.invite-card h4 {
+  margin: 18px 0 10px;
+  color: #aaa;
+}
+
+.invite-person {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 0;
+  border-bottom: 1px solid #383840;
+}
+
+.invite-person img {
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.invite-person .invite-name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.invite-person button {
+  background: #7546db;
+  color: white;
+  border: 0;
+  border-radius: 8px;
+  padding: 8px 12px;
+}
+
+
+.convite-recebido {
+  position: fixed;
+  inset: 0;
+  z-index: 10000;
+  background: rgba(0,0,0,.82);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+
+.convite-card {
+  width: 100%;
+  max-width: 320px;
+  background: #202027;
+  color: white;
+  border-radius: 18px;
+  padding: 24px 18px;
+  text-align: center;
+}
+
+.convite-card > img {
+  width: 86px;
+  height: 86px;
+  border-radius: 50%;
+  object-fit: cover;
+  display: block;
+  margin: 0 auto 14px;
+}
+
+.convite-card h3 {
+  margin: 8px 0;
+}
+
+.convite-card p {
+  color: #bbb;
+  font-size: 13px;
+}
+
+.convite-acoes {
+  display: flex;
+  gap: 12px;
+  margin-top: 22px;
+}
+
+.convite-acoes button {
+  flex: 1;
+  padding: 12px 8px;
+  border: 0;
+  border-radius: 9px;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+#btnIgnorarConvite {
+  background: #444;
+  color: white;
+}
+
+#btnAceitarConvite {
+  background: #7546db;
+  color: white;
+}
+
+  
 </style>
 </head>
 
@@ -510,6 +653,41 @@ button {
   </div>
 </div>
 
+<div id="inviteModal" class="invite-modal">
+  <div class="invite-card">
+    <div class="invite-header">
+      <h3>Convidar pessoas</h3>
+      <button onclick="fecharConvites()">✕</button>
+    </div>
+
+    <h4>Meus amigos</h4>
+    <div id="listaMeusAmigos">
+      <p>Carregando...</p>
+    </div>
+
+    <h4>Pessoas que você não segue</h4>
+    <div id="listaOutrasPessoas">
+      <p>Carregando...</p>
+    </div>
+  </div>
+</div>
+
+  
+<div id="conviteRecebido" class="convite-recebido" style="display:none;">
+  <div class="convite-card">
+    <img id="conviteFoto" src="avatar.png" alt="Foto do convidador">
+    <h3 id="conviteNome">Alguém convidou você</h3>
+    <p>Convidou você para o DJ AC CLUB</p>
+    <p id="conviteContagem">Expira em 10 segundos</p>
+
+    <div class="convite-acoes">
+      <button id="btnIgnorarConvite">Ignorar</button>
+      <button id="btnAceitarConvite">Participar</button>
+    </div>
+  </div>
+</div>
+
+  
 <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-app.js"></script>
 <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-auth.js"></script>
 <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-firestore.js"></script>
@@ -1291,6 +1469,442 @@ $("inviteButton").addEventListener("click", async () => {
 
 $("leaveButton").addEventListener("click", sairDaSala);
 
+function abrirConvites() {
+  document.getElementById("inviteModal").style.display = "flex";
+  carregarListaConvites();
+}
+
+function fecharConvites() {
+  document.getElementById("inviteModal").style.display = "none";
+}
+
+async function carregarListaConvites() {
+  const amigosEl = document.getElementById("listaMeusAmigos");
+  const outrosEl = document.getElementById("listaOutrasPessoas");
+
+  amigosEl.innerHTML = "<p>Carregando...</p>";
+  outrosEl.innerHTML = "<p>Carregando...</p>";
+
+  try {
+    const seguindoSnapshot = await db
+      .collection("usuarios")
+      .doc(String(perfilID))
+      .collection("seguindo")
+      .get();
+
+    const idsSeguidos = seguindoSnapshot.docs.map(doc => doc.id);
+    const conjuntoSeguidos = new Set(idsSeguidos);
+
+    const amigos = [];
+    const outros = [];
+
+    // Verifica quais pessoas também seguem você.
+    for (const id of idsSeguidos) {
+      const perfilRef = db.collection("usuarios").doc(id);
+      const [perfilDoc, segueDeVolta] = await Promise.all([
+        perfilRef.get(),
+        perfilRef.collection("seguindo")
+          .doc(String(perfilID))
+          .get()
+      ]);
+
+      if (!perfilDoc.exists) continue;
+
+      const pessoa = {
+        id: id,
+        ...perfilDoc.data()
+      };
+
+      if (segueDeVolta.exists) {
+        amigos.push(pessoa);
+      }
+    }
+
+    // Busca os demais usuários que você ainda não segue.
+    const usuariosSnapshot = await db.collection("usuarios").get();
+
+    usuariosSnapshot.forEach(doc => {
+      if (doc.id === String(perfilID)) return;
+      if (conjuntoSeguidos.has(doc.id)) return;
+
+      outros.push({
+        id: doc.id,
+        ...doc.data()
+      });
+    });
+
+    renderizarListaConvites(amigosEl, amigos);
+    renderizarListaConvites(outrosEl, outros);
+
+  } catch (erro) {
+    console.error("Erro ao carregar convites:", erro);
+
+    amigosEl.innerHTML = "<p>Não foi possível carregar seus amigos.</p>";
+    outrosEl.innerHTML = "<p>Não foi possível carregar os usuários.</p>";
+  }
+}
+
+function renderizarListaConvites(container, pessoas) {
+  container.innerHTML = "";
+
+  if (!pessoas.length) {
+    container.innerHTML = "<p>Ninguém encontrado.</p>";
+    return;
+  }
+
+  pessoas.forEach(pessoa => {
+    const nome = pessoa.nickname || pessoa.nome || "Usuário";
+    const foto = pessoa.avatarUpload || "avatar.png";
+
+    const linha = document.createElement("div");
+    linha.className = "invite-person";
+
+    const imagem = document.createElement("img");
+    imagem.src = foto;
+    imagem.alt = "";
+
+    const nomeEl = document.createElement("span");
+    nomeEl.className = "invite-name";
+    nomeEl.textContent = nome;
+
+    const botao = document.createElement("button");
+    botao.textContent = "Convidar";
+
+    botao.onclick = () => convidarParaSalaDJ(pessoa.id);
+
+    linha.append(imagem, nomeEl, botao);
+    container.appendChild(linha);
+  });
+}
+
+async function convidarParaSalaDJ(idConvidado) {
+  // O envio real depende da rota /dj/invite no backend.
+  alert("A lista está carregada. O envio de convites precisa da rota /dj/invite no backend.");
+}
+
+
+/* ========================================
+   CONVITES DJ AC CLUB
+======================================== */
+
+const CONVITES_DJ = "convites_dj";
+const TEMPO_CONVITE_MS = 10 * 1000;
+
+function obterNomePerfil(perfil, perfilID) {
+  return String(
+    perfil.nickname ||
+    perfil.nome ||
+    perfil.name ||
+    perfil.username ||
+    "Usuário " + perfilID
+  );
+}
+
+// Enviar convite
+app.post(
+  "/dj/invite",
+  autenticarCastChat,
+  async (req, res) => {
+    try {
+      const remetenteID = req.castchatUser.perfilID;
+      const convidadoID = String(req.body.convidadoID || "").trim();
+
+      if (!convidadoID || convidadoID === remetenteID) {
+        return res.status(400).json({
+          ok: false,
+          error: "ID do convidado inválido."
+        });
+      }
+
+      const salaRef = db.collection("salasDJ").doc(DJ_ROOM_ID);
+      const salaDoc = await salaRef.get();
+
+      if (!salaDoc.exists) {
+        return res.status(404).json({
+          ok: false,
+          error: "Sala DJ AC CLUB não encontrada."
+        });
+      }
+
+      const sala = salaDoc.data();
+      const usuarios = Array.isArray(sala.usuarios)
+        ? sala.usuarios
+        : [];
+
+      const remetenteEstaNaSala =
+        String(sala.host || "") === remetenteID ||
+        usuarios.some(u =>
+          String(u.uid || u.perfilID || "") === remetenteID
+        );
+
+      if (!remetenteEstaNaSala) {
+        return res.status(403).json({
+          ok: false,
+          error: "Você precisa estar na sala para convidar."
+        });
+      }
+
+      const jaEstaNaSala = usuarios.some(u =>
+        String(u.uid || u.perfilID || "") === convidadoID
+      );
+
+      if (jaEstaNaSala || String(sala.host || "") === convidadoID) {
+        return res.status(409).json({
+          ok: false,
+          error: "Essa pessoa já está na sala."
+        });
+      }
+
+      const [remetenteDoc, convidadoDoc] = await Promise.all([
+        db.collection("usuarios").doc(remetenteID).get(),
+        db.collection("usuarios").doc(convidadoID).get()
+      ]);
+
+      if (!remetenteDoc.exists || !convidadoDoc.exists) {
+        return res.status(404).json({
+          ok: false,
+          error: "Um dos perfis não foi encontrado."
+        });
+      }
+
+      const remetente = remetenteDoc.data();
+      const convidado = convidadoDoc.data();
+
+      const agora = Date.now();
+      const conviteRef = db.collection(CONVITES_DJ).doc();
+
+      await conviteRef.set({
+        salaID: DJ_ROOM_ID,
+        remetenteID,
+        remetenteNome: obterNomePerfil(remetente, remetenteID),
+        remetenteFoto: remetente.avatarUpload || "",
+        convidadoID,
+        convidadoNome: obterNomePerfil(convidado, convidadoID),
+        status: "pendente",
+        criadoEm: admin.firestore.Timestamp.fromMillis(agora),
+        expiraEm: admin.firestore.Timestamp.fromMillis(
+          agora + TEMPO_CONVITE_MS
+        )
+      });
+
+      return res.json({
+        ok: true,
+        conviteId: conviteRef.id,
+        expiraEm: agora + TEMPO_CONVITE_MS
+      });
+
+    } catch (error) {
+      console.error("Erro ao enviar convite DJ:", error);
+
+      return res.status(500).json({
+        ok: false,
+        error: "Não foi possível enviar o convite."
+      });
+    }
+  }
+);
+
+// Consultar convites recebidos ainda válidos
+app.get(
+  "/dj/invites",
+  autenticarCastChat,
+  async (req, res) => {
+    try {
+      const perfilID = req.castchatUser.perfilID;
+      const agora = Date.now();
+
+      const snapshot = await db
+        .collection(CONVITES_DJ)
+        .where("convidadoID", "==", perfilID)
+        .get();
+
+      const convites = [];
+
+      for (const doc of snapshot.docs) {
+        const convite = doc.data();
+        const expiracao = convite.expiraEm?.toMillis?.() || 0;
+
+        if (convite.status !== "pendente") continue;
+
+        if (expiracao <= agora) {
+          await doc.ref.update({ status: "expirado" });
+          continue;
+        }
+
+        convites.push({
+          id: doc.id,
+          remetenteID: convite.remetenteID,
+          remetenteNome: convite.remetenteNome,
+          remetenteFoto: convite.remetenteFoto || "",
+          expiraEm: expiracao
+        });
+      }
+
+      return res.json({
+        ok: true,
+        convites
+      });
+
+    } catch (error) {
+      console.error("Erro ao consultar convites DJ:", error);
+
+      return res.status(500).json({
+        ok: false,
+        error: "Não foi possível consultar os convites."
+      });
+    }
+  }
+);
+
+// Ignorar ou aceitar convite
+app.post(
+  "/dj/invite/respond",
+  autenticarCastChat,
+  async (req, res) => {
+    try {
+      const perfilID = req.castchatUser.perfilID;
+      const conviteID = String(req.body.conviteID || "").trim();
+      const aceitar = req.body.aceitar;
+
+      if (!conviteID || typeof aceitar !== "boolean") {
+        return res.status(400).json({
+          ok: false,
+          error: "Dados do convite inválidos."
+        });
+      }
+
+      const conviteRef = db.collection(CONVITES_DJ).doc(conviteID);
+      const salaRef = db.collection("salasDJ").doc(DJ_ROOM_ID);
+
+      const resultado = await db.runTransaction(async transaction => {
+        const conviteDoc = await transaction.get(conviteRef);
+
+        if (!conviteDoc.exists) {
+          throw new Error("CONVITE_NAO_ENCONTRADO");
+        }
+
+        const convite = conviteDoc.data();
+
+        if (String(convite.convidadoID) !== perfilID) {
+          throw new Error("CONVITE_NAO_PERTENCE_AO_USUARIO");
+        }
+
+        if (convite.status !== "pendente") {
+          throw new Error("CONVITE_JA_RESPONDIDO");
+        }
+
+        const expiracao = convite.expiraEm?.toMillis?.() || 0;
+
+        if (expiracao <= Date.now()) {
+  transaction.update(conviteRef, {
+    status: "expirado"
+  });
+  return { expirado: true };
+}
+
+        if (!aceitar) {
+          transaction.update(conviteRef, {
+            status: "ignorado",
+            respondidoEm: admin.firestore.FieldValue.serverTimestamp()
+          });
+
+          return { aceito: false };
+        }
+
+        const salaDoc = await transaction.get(salaRef);
+
+        if (!salaDoc.exists) {
+          throw new Error("SALA_NAO_ENCONTRADA");
+        }
+
+        const sala = salaDoc.data();
+        const usuarios = Array.isArray(sala.usuarios)
+          ? [...sala.usuarios]
+          : [];
+
+        const jaEstaNaSala =
+          String(sala.host || "") === perfilID ||
+          usuarios.some(u =>
+            String(u.uid || u.perfilID || "") === perfilID
+          );
+
+        if (!jaEstaNaSala && usuarios.length >= 10) {
+          throw new Error("SALA_CHEIA");
+        }
+
+        if (!jaEstaNaSala) {
+          const perfilDoc = await transaction.get(
+            db.collection("usuarios").doc(perfilID)
+          );
+
+          if (!perfilDoc.exists) {
+            throw new Error("PERFIL_NAO_ENCONTRADO");
+          }
+
+          const perfil = perfilDoc.data();
+
+          usuarios.push({
+            uid: perfilID,
+            perfilID,
+            nome: obterNomePerfil(perfil, perfilID),
+            nickname: perfil.nickname || "",
+            foto: perfil.avatarUpload || "",
+            avatarUpload: perfil.avatarUpload || "",
+            selos: Array.isArray(perfil.selos) ? perfil.selos : [],
+            muted: true,
+            entrouEm: admin.firestore.Timestamp.now()
+          });
+
+          transaction.update(salaRef, {
+            usuarios,
+            atualizadaEm: admin.firestore.FieldValue.serverTimestamp()
+          });
+        }
+
+        transaction.update(conviteRef, {
+          status: "aceito",
+          respondidoEm: admin.firestore.FieldValue.serverTimestamp()
+        });
+
+        return { aceito: true };
+      });
+
+      return res.json({
+        ok: true,
+        aceito: resultado.aceito
+      });
+
+    } catch (error) {
+      const erros = {
+        CONVITE_NAO_ENCONTRADO: [404, "Convite não encontrado."],
+        CONVITE_NAO_PERTENCE_AO_USUARIO: [403, "Este convite não pertence a você."],
+        CONVITE_JA_RESPONDIDO: [409, "Este convite já foi respondido."],
+        CONVITE_EXPIRADO: [410, "Este convite expirou."],
+        SALA_NAO_ENCONTRADA: [404, "Sala não encontrada."],
+        SALA_CHEIA: [409, "A sala já está cheia."],
+        PERFIL_NAO_ENCONTRADO: [404, "Perfil não encontrado."]
+      };
+
+      const erro = erros[error.message];
+
+      if (erro) {
+        return res.status(erro[0]).json({
+          ok: false,
+          error: erro[1]
+        });
+      }
+
+      console.error("Erro ao responder convite DJ:", error);
+
+      return res.status(500).json({
+        ok: false,
+        error: "Não foi possível responder ao convite."
+      });
+    }
+  }
+);
+
+  
 /* =========================================
    SAIR DA SALA
 ========================================= */
@@ -1326,6 +1940,13 @@ async function sairDaSala() {
 
       let host = sala.host || null;
 
+      if (resultado.expirado) {
+  return res.status(410).json({
+    ok: false,
+    error: "Este convite expirou."
+  });
+}
+      
       if (String(host) === perfilID) {
         const novoHost =
           usuarios.find(u => temSeloDJ(u)) ||
