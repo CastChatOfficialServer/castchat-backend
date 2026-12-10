@@ -736,7 +736,7 @@ button:disabled {
       <div class="controls-group">
         <button class="control-button mic" id="myMicButton"
                 type="button" title="Meu microfone">
-          <img id="myMicIcon" src="ic_mute_on_1.png" alt="Microfone">
+          <img id="myMicIcon" src="ic_mute_off_1.png" alt="Microfone silenciado">
         </button>
 
         <button class="control-button mute-all" id="collectiveMuteButton"
@@ -1188,9 +1188,18 @@ async function conectarLiveKit() {
 ========================================= */
 
 function atualizarIconeMicrofone() {
-  $("myMicIcon").src = meuMicrofoneLigado
-    ? "ic_mute_off_1.png"
-    : "ic_mute_on_1.png";
+  const icone = $("myMicIcon");
+  const botao = $("myMicButton");
+
+  if (meuMicrofoneLigado) {
+    icone.src = "ic_mute_on_1.png";
+    icone.alt = "Microfone ligado";
+    botao.title = "Silenciar microfone";
+  } else {
+    icone.src = "ic_mute_off_1.png";
+    icone.alt = "Microfone silenciado";
+    botao.title = "Ativar microfone";
+  }
 }
 
 async function alternarMeuMicrofone() {
