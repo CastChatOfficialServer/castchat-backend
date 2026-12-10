@@ -670,6 +670,7 @@ button:disabled {
 }
 
   
+  audio[data-livekit-identity] { display: none; }
 </style>
 </head>
 
@@ -1121,15 +1122,12 @@ async function conectarLiveKit() {
   if (!data.token || !data.serverUrl) {
     throw new Error("O servidor não retornou os dados de conexão de voz.");
   }
-
   if (!window.LivekitClient) {
     throw new Error("A biblioteca LiveKit não carregou.");
   }
 
   if (liveRoom) {
-    try {
-      await liveRoom.disconnect();
-    } catch {}
+    try { await liveRoom.disconnect(); } catch {}
   }
 
   liveRoom = new LivekitClient.Room({
@@ -1137,30 +1135,54 @@ async function conectarLiveKit() {
     dynacast: true
   });
 
+  liveRoom.on(LivekitClient.RoomEvent.Connected, () => {
+    $("connectionStatus").textContent = "Voz conectada";
+  });
+
+  liveRoom.on(LivekitClient.RoomEvent.Disconnected, () => {
+    $("connectionStatus").textContent = "Voz desconectada";
+    atualizarIndicadoresDeVoz([]);
+  });
+
+  // Reproduz o áudio dos outros participantes.
   liveRoom.on(
-    LivekitClient.RoomEvent.Connected,
-    () => {
-      $("connectionStatus").textContent = "Voz conectada";
+    LivekitClient.RoomEvent.TrackSubscribed,
+    (track, publication, participant) => {
+      if (track.kind === LivekitClient.Track.Kind.Audio) {
+        const audioElement = track.attach();
+        audioElement.autoplay = true;
+        audioElement.setAttribute("playsinline", "");
+        audioElement.dataset.livekitIdentity = participant.identity;
+        document.body.appendChild(audioElement);
+        audioElement.play?.().catch(() => {
+          mostrarMensagem("Toque na tela para liberar a reprodução de áudio.");
+        });
+      }
     }
   );
 
   liveRoom.on(
-    LivekitClient.RoomEvent.Disconnected,
-    () => {
-      $("connectionStatus").textContent = "Voz desconectada";
+    LivekitClient.RoomEvent.TrackUnsubscribed,
+    (track) => {
+      if (track.kind === LivekitClient.Track.Kind.Audio) {
+        track.detach().forEach(element => element.remove());
+      }
     }
   );
 
-  await liveRoom.connect(data.serverUrl, data.token);
+  // Atualiza o aro verde de quem está falando.
+  liveRoom.on(
+    LivekitClient.RoomEvent.ActiveSpeakersChanged,
+    participantesAtivos => atualizarIndicadoresDeVoz(participantesAtivos)
+  );
+
+  await liveRoom.connect(data.serverUrl.replace(/\/+$/, ""), data.token);
 
   muteAllAtivo = Boolean(data.muteAll);
-
-  // Todos entram com o microfone desligado.
   meuMicrofoneLigado = false;
   atualizarIconeMicrofone();
   atualizarIconeMuteColetivo();
 }
-
 /* =========================================
    MICROFONE INDIVIDUAL
 ========================================= */
@@ -1172,55 +1194,68 @@ function atualizarIconeMicrofone() {
 }
 
 async function alternarMeuMicrofone() {
+  if (!liveRoom) {
+    mostrarMensagem("Você ainda não está conectado à sala de voz.");
+    return;
+  }
+
+  const novoEstado = !meuMicrofoneLigado;
+  const botao = $("myMicButton");
+  botao.disabled = true;
+
   try {
-    if (!liveRoom) {
-      mostrarMensagem("Você ainda não está conectado à sala de voz.");
-      return;
-    }
-
-    const novoEstado = !meuMicrofoneLigado;
-
     if (novoEstado && muteAllAtivo && !souAdmin) {
-      mostrarMensagem("O administrador silenciou os participantes.");
-      return;
+      throw new Error("O administrador silenciou os participantes.");
     }
 
     if (novoEstado) {
-      if (!minhaFaixaAudio) {
-        minhaFaixaAudio =
-          await LivekitClient.createLocalAudioTrack();
+      // Primeiro libera a publicação no backend; só depois publica a faixa.
+      await requisicaoDJ("/dj/mute", "POST", { muted: false });
 
-        await liveRoom.localParticipant.publishTrack(minhaFaixaAudio);
+      if (!minhaFaixaAudio) {
+        minhaFaixaAudio = await LivekitClient.createLocalAudioTrack();
       }
 
+      const publicacao = liveRoom.localParticipant.getTrackPublication
+        ? liveRoom.localParticipant.getTrackPublication(
+            LivekitClient.Track.Source.Microphone
+          )
+        : null;
+
+      if (!publicacao) {
+        await liveRoom.localParticipant.publishTrack(minhaFaixaAudio);
+      }
       await minhaFaixaAudio.unmute();
       meuMicrofoneLigado = true;
-
     } else {
       if (minhaFaixaAudio) {
         await minhaFaixaAudio.mute();
       }
-
+      // O backend também revoga a permissão de publicação.
+      await requisicaoDJ("/dj/mute", "POST", { muted: true });
       meuMicrofoneLigado = false;
     }
 
     atualizarIconeMicrofone();
-
-    // Sincronização visual depende da rota /dj/mute no backend.
-    try {
-      await requisicaoDJ("/dj/mute", "POST", {
-        muted: !meuMicrofoneLigado
-      });
-    } catch (erro) {
-      console.warn("Estado individual não sincronizado:", erro.message);
-    }
-
+    mostrarMensagem(meuMicrofoneLigado
+      ? "Microfone ligado."
+      : "Microfone desligado.");
   } catch (error) {
+    // Se a ativação falhar depois da liberação, volta a bloquear a publicação.
+    if (novoEstado) {
+      try { await requisicaoDJ("/dj/mute", "POST", { muted: true }); } catch {}
+      if (minhaFaixaAudio) {
+        try { await minhaFaixaAudio.mute(); } catch {}
+      }
+      meuMicrofoneLigado = false;
+      atualizarIconeMicrofone();
+    }
     console.error("Erro no microfone:", error);
     mostrarMensagem("Não foi possível alterar o microfone: " + error.message);
+  } finally {
+    botao.disabled = false;
   }
 }
-
 /* =========================================
    MUTE COLETIVO: UM ÚNICO BOTÃO
 ========================================= */
@@ -1250,11 +1285,10 @@ async function alternarMuteColetivo() {
     muteAllAtivo = novoEstado;
     atualizarIconeMuteColetivo();
 
-    if (novoEstado && !souOficial && !souDJ) {
+    if (novoEstado && !souAdmin) {
       if (minhaFaixaAudio) {
         await minhaFaixaAudio.mute();
       }
-
       meuMicrofoneLigado = false;
       atualizarIconeMicrofone();
     }
@@ -1292,6 +1326,12 @@ function ouvirSalaDJ() {
 
     dadosSala = doc.data();
     muteAllAtivo = Boolean(dadosSala.muteAll);
+
+    if (muteAllAtivo && !souAdmin && meuMicrofoneLigado) {
+      if (minhaFaixaAudio) minhaFaixaAudio.mute().catch(() => {});
+      meuMicrofoneLigado = false;
+      atualizarIconeMicrofone();
+    }
 
     atualizarIconeMuteColetivo();
     renderizarSala(dadosSala);
@@ -1396,6 +1436,8 @@ function preencherSlotVazio(i) {
   const badges = $(`slot-badges-${i}`);
 
   avatar.innerHTML = "";
+  avatar.dataset.uid = "";
+  avatar.classList.remove("voice-speaking");
   avatar.appendChild(
     criarImagem("ic_add_member.png", "add", "Vazio")
   );
@@ -1411,6 +1453,7 @@ function preencherSlot(i, usuario) {
 
   avatar.innerHTML = "";
   badges.innerHTML = "";
+  avatar.dataset.uid = normalizarUsuario(usuario);
 
   const perfil = perfilDoParticipante(usuario);
 
@@ -1451,8 +1494,10 @@ function renderizarAdmin(usuario) {
 
   avatar.innerHTML = "";
   badges.innerHTML = "";
+  avatar.dataset.uid = "";
 
   if (!usuario) {
+    avatar.classList.remove("voice-speaking");
     avatar.appendChild(
       criarImagem("ic_add_member.png", "avatar", "Aguardando DJ")
     );
@@ -1462,6 +1507,7 @@ function renderizarAdmin(usuario) {
   }
 
   const perfil = perfilDoParticipante(usuario);
+  avatar.dataset.uid = normalizarUsuario(usuario);
 
   avatar.appendChild(
     criarImagem(obterFoto(perfil), "avatar", obterNome(perfil))
@@ -1802,7 +1848,7 @@ async function responderConvite(aceitar) {
       mostrarMensagem("Convite aceito. Conectando à sala...");
 
       ouvirSalaDJ();
-      await conectarLiveKit();
+      if (!liveRoom) await conectarLiveKit();
 
       $("connectionStatus").textContent = "Voz conectada";
     }
@@ -2133,6 +2179,8 @@ window.addEventListener("beforeunload", () => {
   if (liveRoom) {
     liveRoom.disconnect();
   }
+
+  document.querySelectorAll("audio[data-livekit-identity]").forEach(el => el.remove());
 });
 
 iniciarDJClub();
