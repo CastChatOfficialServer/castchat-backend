@@ -1194,7 +1194,7 @@ function atualizarIconeMicrofone() {
 }
 
 async function alternarMeuMicrofone() {
-  if (!liveRoom) {
+  if (!liveRoom || liveRoom.state !== LivekitClient.ConnectionState.Connected) {
     mostrarMensagem("Você ainda não está conectado à sala de voz.");
     return;
   }
@@ -1209,29 +1209,22 @@ async function alternarMeuMicrofone() {
     }
 
     if (novoEstado) {
-      // Primeiro libera a publicação no backend; só depois publica a faixa.
+      // Libera a permissão no servidor antes de solicitar/publicar o microfone.
       await requisicaoDJ("/dj/mute", "POST", { muted: false });
 
-      if (!minhaFaixaAudio) {
-        minhaFaixaAudio = await LivekitClient.createLocalAudioTrack();
-      }
+      // A API do Room gerencia criação, publicação e ativação da faixa.
+      // Evita reutilizar uma LocalAudioTrack cujo contexto de áudio foi encerrado.
+      const publicacao = await liveRoom.localParticipant.setMicrophoneEnabled(true);
+      minhaFaixaAudio = publicacao?.track ||
+        liveRoom.localParticipant.getTrackPublication?.(
+          LivekitClient.Track.Source.Microphone
+        )?.track || null;
 
-      const publicacao = liveRoom.localParticipant.getTrackPublication
-        ? liveRoom.localParticipant.getTrackPublication(
-            LivekitClient.Track.Source.Microphone
-          )
-        : null;
-
-      if (!publicacao) {
-        await liveRoom.localParticipant.publishTrack(minhaFaixaAudio);
-      }
-      await minhaFaixaAudio.unmute();
       meuMicrofoneLigado = true;
     } else {
-      if (minhaFaixaAudio) {
-        await minhaFaixaAudio.mute();
-      }
-      // O backend também revoga a permissão de publicação.
+      // setMicrophoneEnabled(false) despublica/desativa a faixa gerenciada pelo SDK.
+      await liveRoom.localParticipant.setMicrophoneEnabled(false);
+      minhaFaixaAudio = null;
       await requisicaoDJ("/dj/mute", "POST", { muted: true });
       meuMicrofoneLigado = false;
     }
@@ -1241,12 +1234,14 @@ async function alternarMeuMicrofone() {
       ? "Microfone ligado."
       : "Microfone desligado.");
   } catch (error) {
-    // Se a ativação falhar depois da liberação, volta a bloquear a publicação.
     if (novoEstado) {
+      try {
+        if (liveRoom?.state === LivekitClient.ConnectionState.Connected) {
+          await liveRoom.localParticipant.setMicrophoneEnabled(false);
+        }
+      } catch {}
+      minhaFaixaAudio = null;
       try { await requisicaoDJ("/dj/mute", "POST", { muted: true }); } catch {}
-      if (minhaFaixaAudio) {
-        try { await minhaFaixaAudio.mute(); } catch {}
-      }
       meuMicrofoneLigado = false;
       atualizarIconeMicrofone();
     }
@@ -1256,6 +1251,7 @@ async function alternarMeuMicrofone() {
     botao.disabled = false;
   }
 }
+
 /* =========================================
    MUTE COLETIVO: UM ÚNICO BOTÃO
 ========================================= */
@@ -1286,9 +1282,10 @@ async function alternarMuteColetivo() {
     atualizarIconeMuteColetivo();
 
     if (novoEstado && !souAdmin) {
-      if (minhaFaixaAudio) {
-        await minhaFaixaAudio.mute();
+      if (liveRoom?.state === LivekitClient.ConnectionState.Connected) {
+        await liveRoom.localParticipant.setMicrophoneEnabled(false);
       }
+      minhaFaixaAudio = null;
       meuMicrofoneLigado = false;
       atualizarIconeMicrofone();
     }
@@ -1328,7 +1325,12 @@ function ouvirSalaDJ() {
     muteAllAtivo = Boolean(dadosSala.muteAll);
 
     if (muteAllAtivo && !souAdmin && meuMicrofoneLigado) {
-      if (minhaFaixaAudio) minhaFaixaAudio.mute().catch(() => {});
+      if (liveRoom?.state === LivekitClient.ConnectionState.Connected) {
+        liveRoom.localParticipant.setMicrophoneEnabled(false).catch(error => {
+          console.warn("Não foi possível desativar o microfone após o mute coletivo:", error);
+        });
+      }
+      minhaFaixaAudio = null;
       meuMicrofoneLigado = false;
       atualizarIconeMicrofone();
     }
@@ -2002,13 +2004,7 @@ async function sairDaSala() {
 
     if (temporizadorConvite) clearInterval(temporizadorConvite);
 
-    if (minhaFaixaAudio) {
-      try {
-        await minhaFaixaAudio.stop();
-      } catch {}
-
-      minhaFaixaAudio = null;
-    }
+    minhaFaixaAudio = null;
 
     if (liveRoom) {
       try {
