@@ -627,6 +627,49 @@ button:disabled {
     height: 24px;
   }
 }
+
+
+/* INDICADOR CIRCULAR DE VOZ */
+.admin-avatar.voice-speaking,
+.slot-avatar.voice-speaking {
+  border-color: #35ff75;
+  z-index: 2;
+}
+
+.admin-avatar.voice-speaking::before,
+.slot-avatar.voice-speaking::before {
+  content: "";
+  position: absolute;
+  inset: -5px;
+  border: 2px solid rgba(53, 255, 117, .9);
+  border-radius: 50%;
+  animation: voiceWave 1.2s ease-out infinite;
+  pointer-events: none;
+}
+
+.admin-avatar.voice-speaking::after,
+.slot-avatar.voice-speaking::after {
+  content: "";
+  position: absolute;
+  inset: -5px;
+  border: 2px solid rgba(53, 255, 117, .7);
+  border-radius: 50%;
+  animation: voiceWave 1.2s ease-out infinite .6s;
+  pointer-events: none;
+}
+
+@keyframes voiceWave {
+  0% {
+    transform: scale(1);
+    opacity: .9;
+  }
+  100% {
+    transform: scale(1.4);
+    opacity: 0;
+  }
+}
+
+  
 </style>
 </head>
 
@@ -2009,6 +2052,31 @@ $("chatForm").addEventListener("submit", async event => {
   });
 });
 
+
+function atualizarIndicadoresDeVoz(participantesAtivos = []) {
+  const idsFalando = new Set(
+    participantesAtivos.map(p => String(p.identity))
+  );
+
+  const adminID = $("adminAvatar").dataset.uid || "";
+
+  $("adminAvatar").classList.toggle(
+    "voice-speaking",
+    Boolean(adminID && idsFalando.has(adminID))
+  );
+
+  for (let i = 1; i <= 10; i++) {
+    const avatar = $(`slot-avatar-${i}`);
+    const uid = avatar.dataset.uid || "";
+
+    avatar.classList.toggle(
+      "voice-speaking",
+      Boolean(uid && idsFalando.has(uid))
+    );
+  }
+}
+
+  
 /* =========================================
    INICIALIZAÇÃO
 ========================================= */
